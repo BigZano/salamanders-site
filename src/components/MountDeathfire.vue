@@ -80,6 +80,9 @@ let lastW = 0
 let lastH = 0
 let builtW = 0 // the window size the scene on screen was built for
 let builtH = 0
+let fetchTries = 0 // how many times what a scene needs has been fetched again, after failing to come
+const FETCH_TRIES = 3 // then it waits for the next change of window
+let fetchTimer = 0
 
 // Dev switches in the URL, on the dev server only: ?moon=0..1 holds the moon there, ?trial=1|2|3 starts a Time of
 // Trial, ?visit=new forgets this browser's crossing, ?calm=0 measures no text, ?off=plume,fog leaves layers out.
@@ -100,14 +103,18 @@ function storage() {
 }
 
 // What a scene for one kind of device needs before it can be built: the scene's code and its two pictures, or,
-// failing the pictures, the painter. Fetched once for each kind.
+// failing the pictures, the painter. Fetched once for each kind; if it fails to come, it is forgotten, to be fetched
+// again.
 const kits = {}
 function kitFor(kind) {
   return (kits[kind] ??= (async () => {
     const [code, pictures] = await Promise.all([import('../lib/deathfire/scene.js'), loadBaked(kind)])
     const painter = pictures ? null : await import('../lib/deathfire/painters.js')
     return { createScene: code.createScene, pictures, painter }
-  })())
+  })().catch((err) => {
+    delete kits[kind]
+    throw err
+  }))
 }
 
 /** Where the home page's hero text ends: the bottom of its lowest button, in px down the page. Null if it is not there. */
@@ -147,6 +154,7 @@ async function layout() {
     // a new size of window: what was measured in the old one no longer holds
     heroText = null
     retries = 0
+    fetchTries = 0
   }
   lastW = w
   lastH = h
@@ -170,10 +178,39 @@ async function layout() {
   }
   if (plan.key === wanted) return false
   wanted = plan.key
-  const kit = await kitFor(plan.kind)
+  let kit
+  try {
+    kit = await kitFor(plan.kind)
+  } catch {
+    // Offline for a moment, or a deploy replaced the files under the page: try again in a while, a few times, and on
+    // the next change of window or page whatever happens.
+    if (wanted === plan.key) wanted = ''
+    if (!stopped && fetchTries < FETCH_TRIES) {
+      fetchTries++
+      clearTimeout(fetchTimer)
+      fetchTimer = setTimeout(layout, 3000 * fetchTries)
+    }
+    return false
+  }
   // (the component may have gone, or the window changed again, while the pictures were on their way)
   if (stopped || wanted !== plan.key) return false
   wanted = ''
+
+  // The new scene is built before anything of the old one is let go: if the build fails, the old one goes on drawing
+  // at its own size, and the next change of window or page tries again.
+  let built
+  try {
+    // (a short phone's scene is taller than the window: drawn from the top, its foot runs off the window)
+    built = kit.createScene(w, plan.h, {
+      ...plan.options,
+      lakeLevel: water.level,
+      ...(kit.pictures ? { mountain: kit.pictures.mountain, riverU: kit.pictures.mountain.meta.riverU, moonImage: kit.pictures.moon } : { painter: kit.painter }),
+      ...(layersOff.length ? { layers: Object.fromEntries(layersOff.map((name) => [name, false])) } : {}),
+    })
+  } catch (err) {
+    if (import.meta.env.DEV) console.error('Mount Deathfire: the scene failed to build', err)
+    return false
+  }
 
   dpr = ratio
   cv.width = Math.ceil(w * dpr)
@@ -186,12 +223,7 @@ async function layout() {
   }
   ctx = cv.getContext('2d')
   scene?.dispose()
-  scene = kit.createScene(w, h, {
-    ...plan.options,
-    lakeLevel: water.level,
-    ...(kit.pictures ? { mountain: kit.pictures.mountain, riverU: kit.pictures.mountain.meta.riverU, moonImage: kit.pictures.moon } : { painter: kit.painter }),
-    ...(layersOff.length ? { layers: Object.fromEntries(layersOff.map((name) => [name, false])) } : {}),
-  })
+  scene = built
   sceneKey = plan.key
   // (dev server only: the scene where it can be looked at. `scene.info.timing` is what each part of the build cost.)
   if (import.meta.env.DEV) window.__deathfire = { scene }
@@ -345,9 +377,9 @@ onMounted(async () => {
 
   if (!motionAllowed()) {
     mode.value = 'still'
-    layout()
-    // (no loop is watching the hero's text here: look once more when the page's fonts have come)
-    document.fonts?.ready?.then(() => !stopped && followHero())
+    // (no loop is watching the hero's text here: look once more when the page's fonts have come and the first scene
+    // is up, whichever is later. Looked at while that scene was still on its way, a move would be passed over.)
+    Promise.all([layout(), document.fonts?.ready]).then(() => !stopped && followHero())
     return
   }
 
@@ -362,6 +394,7 @@ onBeforeUnmount(() => {
   cancelAnimationFrame(raf)
   cancelAnimationFrame(relayoutPending)
   relayoutPending = 0
+  clearTimeout(fetchTimer)
   window.removeEventListener('resize', relayout)
   resizeObserver?.disconnect()
   resizeObserver = null
