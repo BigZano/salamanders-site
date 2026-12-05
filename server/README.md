@@ -142,7 +142,7 @@ image, then restart the API. An image with `deathwatch_access` needs `schema.sql
 ## Reliquarium (`/gallery/*`)
 
 Members-only galleries: gameplay clips polled from a Discord channel, and artwork
-uploaded on the site and approved before anyone sees it. Design:
+(uploaded on the site, or a picture posted in that channel) approved before anyone sees it. Design:
 `docs/superpowers/specs/2026-11-02-reliquarium-design.md`. Access is the
 XVIIIth Legion role (`REPORTER_ROLE_ID`), or being the guild owner or an
 Administrator. An approver is someone with access who also holds the Reclusiarch,
@@ -181,8 +181,8 @@ most 500; a rejection reason 1 to 500. A JSON body is at most 16 KB. No row is e
 deleted: every change writes a `gallery_events` row in the same transaction.
 
 **Storage** (`galleryPolicy.js`). R2's free tier is 10 GB, so the store holds at most 9 GB,
-counted from the rows' own sizes. Past 7 GB only `#gameplay` clips are copied; past 9 GB
-nothing is, and an art upload answers 507. A clip that does not fit is skipped before it is
+counted from the rows' own sizes. Past 7 GB only `#gameplay` clips and pictures (art) are
+copied; past 9 GB nothing is, and an art upload answers 507. A clip that does not fit is skipped before it is
 downloaded and named on the Review tab's poll line. A link holds no file and always goes in.
 A file whose item has been rejected, hidden or removed for 30 days leaves R2 once the nightly
 backup holds it (`galleryPurge.js`, run by `backup/salamanders-r2-backup`): the row and its
@@ -195,15 +195,17 @@ both are gone. A member's removal and the owner command also delete the row and 
 
 **The clips channel.** Posting in it is the publish step: the poll (every 2 minutes)
 copies each video or image attachment into R2, and records Medal / YouTube / Twitch links
-as embeds. A message tagged `#gameplay` (anywhere in its text, outside its links; the tag
-is taken out of the title) goes straight on the site, files and Medal links alike. Anything
-untagged, and every YouTube or Twitch link whatever its tag (nothing says the poster made
-the video), waits in the review queue, its file already copied so an approver can watch
-it. Attachments over 100 MB are skipped. An
+as embeds. Videos and links go in as clips (the Clips tab); a picture goes in as art (the
+Artwork tab, `galleryPolicy.js` `kindOf`) and always waits in the review queue, tagged or
+not, as an upload on the site does. A message tagged `#gameplay` (anywhere in its text,
+outside its links; the tag is taken out of the title) puts its video files and Medal links
+straight on the site. Any other clip, and every YouTube or Twitch link whatever its tag
+(nothing says the poster made the video), waits in the review queue, its file already
+copied so an approver can watch it. Attachments over 100 MB are skipped. An
 attachment that cannot be copied (a dead Discord link, a file R2 refuses, a copy that cannot
 finish in two minutes) is skipped too and named on the Review tab's poll line; the
 back-catalogue job can pick it up later. Deleting
-the message in Discord removes the clip from the site, or from the review queue (the newest
+the message in Discord removes its clips and pictures from the site, or from the review queue (the newest
 50 are checked every pass, all of them hourly); an approver can also hide one. The first pass only notes the
 newest message: clips posted before launch are not imported.
 

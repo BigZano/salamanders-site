@@ -53,9 +53,11 @@ describe('insertDiscordItem', () => {
     const out = await store(pool).insertDiscordItem(clip, POLL_ACTOR)
     expect(out).toEqual({ id: '42' })
     expect(sqls()).toEqual(['begin', has('insert into gallery_items'), has('insert into gallery_events'), 'commit'])
-    expect(log[1].sql).toContain("'clip'")
     expect(log[1].sql).toContain("'discord'")
-    expect(log[1].sql).toContain('values (\'clip\', \'discord\', $12,')
+    // The kind is a parameter, worked out from the media, never written into the statement.
+    expect(log[1].sql).toContain("values ($13, 'discord', $12,")
+    expect(log[1].sql).not.toContain("'clip'")
+    expect(log[1].sql).not.toContain("'art'")
     expect(log[1].params).toEqual([
       clip.messageId,
       clip.attachmentId,
@@ -69,6 +71,7 @@ describe('insertDiscordItem', () => {
       2048,
       clip.postedAt,
       'approved',
+      'clip',
     ])
     expect(log[2].params).toEqual(['42', 'stored', POLL_ACTOR.id, POLL_ACTOR.username, ''])
     expect(release).toHaveBeenCalledTimes(1)
@@ -99,14 +102,47 @@ describe('insertDiscordItem', () => {
       null,
       clip.postedAt,
       'approved',
+      'clip',
+    ])
+  })
+
+  it('stores an image posted in the clips channel as art, never as a clip', async () => {
+    const image = { ...clip, media: 'image', r2Key: 'clips/b.png', contentType: 'image/png', bytes: 512, status: 'pending' }
+    const { pool, log } = fakePool([['insert into gallery_items', [{ id: '45' }]]])
+    expect(await store(pool).insertDiscordItem(image, POLL_ACTOR)).toEqual({ id: '45' })
+    expect(log[1].params).toEqual([
+      clip.messageId,
+      clip.attachmentId,
+      clip.authorId,
+      clip.authorUsername,
+      clip.title,
+      'image',
+      'clips/b.png',
+      null,
+      'image/png',
+      512,
+      clip.postedAt,
+      'pending',
+      'art',
     ])
   })
 
   it('stores a clip that waits for review as pending', async () => {
     const { pool, log } = fakePool([['insert into gallery_items', [{ id: '44' }]]])
     await store(pool).insertDiscordItem({ ...clip, status: 'pending' }, POLL_ACTOR)
-    expect(log[1].params.at(-1)).toBe('pending')
+    expect(log[1].params[11]).toBe('pending')
   })
+
+  it.each([undefined, null, '', 'Image', 'audio', 'art', 'clip', 'toString'])(
+    'refuses a media of %j before any query: it would have no gallery to go in',
+    async (media) => {
+      const { pool, log } = fakePool()
+      const refused = store(pool).insertDiscordItem({ ...clip, media }, POLL_ACTOR)
+      await expect(refused).rejects.toThrow(TypeError)
+      await expect(refused).rejects.toThrow(`kindOf: not a gallery media: ${String(media)}`)
+      expect(log).toEqual([])
+    },
+  )
 
   it.each([undefined, null, '', 'rejected', 'hidden', 'removed', 'Approved', 'approved '])(
     'refuses a status of %j before any query: the poll only ever stores approved or pending',
@@ -615,14 +651,16 @@ describe('sync', () => {
 })
 
 describe('the sweep reads', () => {
-  // Pending clips are watched too: a link deleted in Discord must leave the review queue, not wait there.
-  const live = "where kind = 'clip' and source = 'discord' and status in ('approved', 'pending')"
+  // Pending rows are watched too: a link deleted in Discord must leave the review queue, not wait there. So is art
+  // the poll took from the channel: deleting the message takes the picture down as it does a clip.
+  const live = "where source = 'discord' and status in ('approved', 'pending')"
 
   it('watchedClipIds returns the newest 50 by default, newest first', async () => {
     const rows = [{ id: '9', discord_message_id: '300000000000000030' }]
     const { pool, log } = fakePool([['from gallery_items', rows]])
     expect(await store(pool).watchedClipIds()).toEqual(rows)
     expect(log[0].sql).toContain(`select id, discord_message_id from gallery_items ${live} order by id desc limit $1`)
+    expect(log[0].sql).not.toContain('kind')
     expect(log[0].params).toEqual([50])
   })
 
@@ -637,6 +675,7 @@ describe('the sweep reads', () => {
     const { pool, log } = fakePool([['from gallery_items', rows]])
     expect(await store(pool).watchedClipMessageIds()).toEqual(rows)
     expect(log[0].sql).toContain(`select id, discord_message_id from gallery_items ${live} order by id asc limit $1`)
+    expect(log[0].sql).not.toContain('kind')
     expect(log[0].params).toEqual([100])
   })
 

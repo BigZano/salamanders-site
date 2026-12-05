@@ -5,7 +5,7 @@ import { Upstream } from './discordRoles'
 import { R2Error, createR2 } from './r2'
 import { POLL_ACTOR } from './galleryStore'
 import { MAX_CLIP_BYTES } from './galleryParse'
-import { OTHER_CLIPS_CAP_BYTES, STORAGE_CAP_BYTES } from './galleryPolicy'
+import { OTHER_CLIPS_CAP_BYTES, STORAGE_CAP_BYTES, kindOf } from './galleryPolicy'
 
 const CHANNEL = '200000000000000100'
 const T0 = Date.parse('2026-11-02T12:00:00.000Z')
@@ -25,6 +25,7 @@ const video = (n, over = {}) => ({
   content_type: 'video/mp4',
   ...over,
 })
+const picture = (n, over = {}) => video(n, { url: `https://cdn.test/attachments/${n}/shot.png?ex=signed&hm=signed`, size: 5, content_type: 'image/png', ...over })
 const clip = (n) => message(n, { attachments: [video(n)] })
 const gameplayClip = (n, over = {}) => message(n, { attachments: [video(n, over)], content: '#gameplay' })
 const range = (from, to, make = message) => Array.from({ length: to - from + 1 }, (_, i) => make(from + i))
@@ -68,7 +69,8 @@ function fakeR2(order = []) {
 
 /**
  * In memory, with the real store's contract: setSync refuses an unknown or undefined key, a polled clip goes in
- * approved or pending only, and storedBytes is `held` plus the bytes of every row with a file.
+ * approved or pending only, its kind comes from its media (galleryPolicy.js kindOf), and storedBytes is `held` plus
+ * the bytes of every row with a file.
  */
 function fakeStore({ cursor, items = [], held = 0 } = {}, order = []) {
   const s = {
@@ -96,9 +98,10 @@ function fakeStore({ cursor, items = [], held = 0 } = {}, order = []) {
     },
     async insertDiscordItem(row, actor) {
       if (!['approved', 'pending'].includes(row.status)) throw new TypeError(`not a polled status: ${row.status}`)
+      const kind = kindOf(row.media)
       order.push(['insert', row.messageId, row.attachmentId])
       if (s.items.some((it) => it.messageId === row.messageId && it.attachmentId === row.attachmentId)) return 'exists'
-      const item = { ...row, id: s.items.length + 1 }
+      const item = { ...row, kind, id: s.items.length + 1 }
       s.items.push(item)
       s.events.push({ itemId: item.id, action: 'stored', actor })
       return { id: item.id }
@@ -195,7 +198,7 @@ describe('copying the channel', () => {
   })
 
   it('copies each attachment to r2 under clips/<msg>/<att>.<ext> before inserting, with its status, event stored', async () => {
-    const two = message(2, { attachments: [video(2), video(3, { content_type: 'image/png', size: 5 })], content: '#gameplay two shots' })
+    const two = message(2, { attachments: [video(2), picture(3)], content: '#gameplay two shots' })
     const { poll, discord, r2, store, order } = setup({ cursor: id(0), channel: [clip(1), two] })
     await poll.runOnce()
 
@@ -215,7 +218,8 @@ describe('copying the channel', () => {
     expect(download[2]).toBe(put.opts.signal)
 
     expect(store.items[2]).toMatchObject({
-      status: 'approved',
+      kind: 'art',
+      status: 'pending',
       messageId: id(2),
       attachmentId: attId(3),
       media: 'image',
@@ -226,7 +230,11 @@ describe('copying the channel', () => {
     })
     // The signed CDN link is not handed to the store.
     expect(store.items[0]).not.toHaveProperty('download')
-    expect(store.items.map((it) => it.status)).toEqual(['pending', 'approved', 'approved'])
+    expect(store.items.map((it) => [it.kind, it.status])).toEqual([
+      ['clip', 'pending'],
+      ['clip', 'approved'],
+      ['art', 'pending'],
+    ])
     expect(store.events).toEqual([1, 2, 3].map((itemId) => ({ itemId, action: 'stored', actor: POLL_ACTOR })))
     expect(store.sync).toMatchObject({ last_message_id: id(2), last_ok_at: iso(T0), last_error: null })
   })
@@ -761,6 +769,27 @@ describe('what goes on the site and what waits for review (galleryPolicy.js)', (
     ])
   })
 
+  it('a picture goes in as art and waits for review, tagged #gameplay or not, as an upload on the site does', async () => {
+    const { poll, store } = setup({
+      cursor: id(0),
+      channel: [message(1, { attachments: [picture(1)], content: '#gameplay' }), message(2, { attachments: [picture(2)] })],
+    })
+    await poll.runOnce()
+    expect(store.items.map((it) => [it.media, it.kind, it.status])).toEqual([
+      ['image', 'art', 'pending'],
+      ['image', 'art', 'pending'],
+    ])
+  })
+
+  it('a video beside a picture in one tagged message is still a clip on the site; the picture waits as art', async () => {
+    const { poll, store } = setup({ cursor: id(0), channel: [message(1, { attachments: [picture(1), video(2)], content: '#gameplay' })] })
+    await poll.runOnce()
+    expect(store.items.map((it) => [it.media, it.kind, it.status])).toEqual([
+      ['image', 'art', 'pending'],
+      ['video', 'clip', 'approved'],
+    ])
+  })
+
   it('a waiting clip whose message is deleted leaves the review queue, as an approved one leaves the site', async () => {
     const { poll, store, discord } = setup({ cursor: id(0), channel: [clip(1), gameplayClip(2)] })
     await poll.runOnce()
@@ -808,6 +837,24 @@ describe('the storage caps (galleryPolicy.js)', () => {
       `Skipped clips message ${id(1)} (could not copy an attachment: the Reliquarium is full, 9 GB stored)`,
     )
     expect(store.sync.last_ok_at).toBe(iso(T0))
+  })
+
+  it('past the lower cap still copies an untagged picture: art may use the whole cap, as an upload on the site may', async () => {
+    const { store, r2 } = await run({ held: OTHER_CLIPS_CAP_BYTES, channel: [message(1, { attachments: [picture(1)] })] })
+    expect(r2.puts.map((p) => p.key)).toEqual([`clips/${id(1)}/${attId(1)}.png`])
+    expect(store.items.map((it) => [it.kind, it.status])).toEqual([['art', 'pending']])
+    expect(store.sync.last_error).toBeNull()
+  })
+
+  it('copies a picture up to the full cap, to the byte, and past it skips it and says the store is full', async () => {
+    const fits = await run({ held: STORAGE_CAP_BYTES - 5, channel: [message(1, { attachments: [picture(1)] })] })
+    expect(fits.r2.puts).toHaveLength(1)
+    const full = await run({ held: STORAGE_CAP_BYTES - 4, channel: [message(1, { attachments: [picture(1)] })] })
+    expect(full.r2.puts).toEqual([])
+    expect(full.store.items).toEqual([])
+    expect(full.store.sync.last_error).toBe(
+      `Skipped clips message ${id(1)} (could not copy an attachment: the Reliquarium is full, 9 GB stored)`,
+    )
   })
 
   it('checks each file against what is held by then, so two that only fit apart are not both copied', async () => {
