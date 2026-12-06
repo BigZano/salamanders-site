@@ -32,6 +32,12 @@ describe('createNotifier', () => {
     })
   })
 
+  it('posts the content alone when it has no suffix', () => {
+    const fetchImpl = vi.fn().mockResolvedValue(new Response('{}'))
+    createNotifier({ url: HOOK, fetchImpl })('plain words')
+    expect(JSON.parse(fetchImpl.mock.calls[0][1].body).content).toBe('plain words')
+  })
+
   it('is a no-op without a url', () => {
     const fetchImpl = vi.fn()
     createNotifier({ url: null, fetchImpl })('x')
@@ -153,6 +159,7 @@ describe('postWebhook: what a failed post may say', () => {
     ['an empty string', ''],
     ['a number', 111],
     ['an object that prints as the address', { toString: () => HOOK }],
+    ['an object that prints as a code', { toString: () => 'ECONNREFUSED' }],
   ])('does not take %s for a code', async (_, code) => {
     const log = await post(vi.fn().mockRejectedValue(leaky(code)))
     expect(log.mock.calls).toEqual([['Test webhook: the webhook post failed']])

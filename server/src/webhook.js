@@ -18,14 +18,16 @@ const MARKDOWN = /[\\*_~`|>#[\]()]/g
 // All a log may quote of what a fetch threw: a code such as ECONNREFUSED.
 const CODE = /^[A-Z][A-Z0-9_]{0,39}$/
 
-/** The code of a failure when it is a plain one and no part of the address, else nothing. Reading it may itself throw. */
+/** The code of a failure when it is a plain one and no part of the address, else nothing. */
 function codeOf(failure, url) {
+  let code
   try {
-    const { code } = failure
-    return typeof code === 'string' && CODE.test(code) && !String(url).includes(code) ? code : ''
+    code = failure.code
   } catch {
-    return ''
+    // Nothing was thrown, or reading its code threw: there is no code.
   }
+  // A string and nothing that only prints as one: an object may print differently the next time it is asked.
+  return typeof code === 'string' && CODE.test(code) && !String(url).includes(code) ? code : ''
 }
 
 /**
