@@ -4134,7 +4134,9 @@ describe('validateReply: the regular expressions of the server\'s rules', () => 
     // not what this file can undo. A source with one of them is left out. A bold round an italic, and an italic round a bold, whole or at one
     // edge, are made: the form sends them with a run of three stars there (`**_free_**` and `_**free**_` as `***free***`), which the copy with
     // the italics as `_` reads with the `_` inside the bold, as `**_free_**` (see typed). So a refusal is told by the source written either
-    // way round as well: each bold and italic that touch, `_**` or `**_`, the other way.
+    // way round as well: each bold and italic that are one in the other and touch, `_**` or `**_`, the other way. Which marks those are, the
+    // tree says and the text does not: in `**free**_**nitro**_` the `**_` after `free` is a bold that closes and an italic that opens round the
+    // next bold, so it is the `_**` after it that is turned, to `**free****_nitro_**`, as the form's copy reads `**free**​***nitro***`.
     const lost = (nodes, italic = false) =>
       nodes.some(
         (node, k) =>
@@ -4156,7 +4158,20 @@ describe('validateReply: the regular expressions of the server\'s rules', () => 
     const item = fc
       .tuple(fc.constantFrom(...marks), fc.constantFrom('free', 'nitro', 'free nitro', 'free_nitro', 'zorp', 'claim'))
       .map(([[open, close], words]) => `${open}${words}${close}`)
-    const turned = (text) => text.replace(/_\*\*|\*\*_/g, (pair) => (pair === '_**' ? '**_' : '_**'))
+    // → the nodes as `written` with `_` writes them, with the marks of a bold or an italic that opens or closes with the other of the two in it
+    // put inside the other's: `head` and `tail` are the marks that the first and the last node are given inside theirs.
+    const OTHER = { em: 'strong', strong: 'em' }
+    const turned = (nodes, head = '', tail = '') =>
+      nodes
+        .map((node, k) => {
+          const [h, t] = [k === 0 ? head : '', k === nodes.length - 1 ? tail : '']
+          if (node.type === 'text') return h + node.value + t
+          const mark = MARKED[node.type] ?? '_'
+          const opens = node.children[0].type === OTHER[node.type]
+          const closes = node.children.at(-1).type === OTHER[node.type]
+          return (opens ? '' : mark + h) + turned(node.children, opens ? mark + h : '', closes ? t + mark : '') + (closes ? '' : t + mark)
+        })
+        .join('')
     const gap = fc.constantFrom(' ', ' ', '  ', '_', '__', '.', '-', ' _', '_ ', '', ' - ')
     const source = fc.tuple(item, fc.array(fc.tuple(gap, item), { maxLength: 4 })).map(([first, rest]) => first + rest.map(([g, i]) => g + i).join(''))
     const patterns = ['free[\\s_.-]*nitro', 'free[ _.-]+nitro', 'free_+nitro', 'free.nitro', 'free\\s+nitro', 'free[^a-z]nitro', '_free', 'nitro_', '_nitro_', '\\*free', 'e~~']
@@ -4180,7 +4195,7 @@ describe('validateReply: the regular expressions of the server\'s rules', () => 
           if (!r.ok) {
             refused++
             const under = written(tree[0].children, '_')
-            expect(holds(text) || holds(written(tree[0].children, '*')) || holds(under) || holds(turned(under)) || holds(sent), label).toBe(true)
+            expect(holds(text) || holds(written(tree[0].children, '*')) || holds(under) || holds(turned(tree[0].children)) || holds(sent), label).toBe(true)
           }
         }),
         { numRuns: 1_000 },
@@ -4189,6 +4204,26 @@ describe('validateReply: the regular expressions of the server\'s rules', () => 
       expect(lines).toBeGreaterThan(600)
       expect(refused).toBeGreaterThan(150)
       expect(runs).toBeGreaterThan(300)
+    })
+
+    it('refuses `**free**_**nitro**_` for `_nitro_`, which only the tree can turn: a bold that closes before an italic round a bold', async () => {
+      // Drawn once by the property above (seed 1658412049, path 476:6:6): the `**_` after `free` is not a bold round an italic, so turning the
+      // text as it stands (`**free_****nitro_**`) finds nothing, where the form's copy with `_` reads `**free****_nitro_**`.
+      const text = '**free**_**nitro**_'
+      const tree = parse(text, { dialect: 'extended' })
+      expect(onlyMarks(tree[0].children) && !lost(tree[0].children)).toBe(true)
+      expect(turned(tree[0].children)).toBe('**free****_nitro_**')
+      for (const form of ['v2', 'plain']) {
+        expect((await send(reply(text), { form })).ok, form).toBe(true)
+        expect(toDiscord(text, { form, authorId: U1, siteUrl: SITE, replyTo: null, images: [] }).parts[0].text.split('\n')[0], form).toBe('**free**​***nitro***')
+        expect(await by([withRegex(['_nitro_'], { name: 'No Nitro' })], text, { options: { form } }), form).toEqual({
+          ok: false,
+          status: 422,
+          error: 'Blocked by the server\'s AutoMod rule "No Nitro".',
+          rule: 'No Nitro',
+          match: null,
+        })
+      }
     })
   })
 
