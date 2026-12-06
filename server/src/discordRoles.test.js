@@ -210,6 +210,12 @@ describe('isAdmin', () => {
     expect(await make(route(guild({ roles: [{ id: ADMIN_ROLE, permissions: '8x' }] }))).roles.isAdmin(USER, [ADMIN_ROLE])).toBe(false)
     await expect(make({}).roles.isAdmin(USER, [])).rejects.toBeInstanceOf(Upstream)
   })
+
+  it.each([403, 500, 502])('throws Upstream on a %i, though its body names the owner and an Administrator role as a good answer would', async (status) => {
+    const failed = route({ ...guild({ owner_id: USER }), status })
+    await expect(make(failed).roles.isAdmin(USER, [ADMIN_ROLE])).rejects.toBeInstanceOf(Upstream)
+    await expect(make(failed).roles.isAdmin('300000000000000002', [ADMIN_ROLE])).rejects.toBeInstanceOf(Upstream)
+  })
 })
 
 describe('Discord unreachable', () => {
@@ -265,7 +271,8 @@ describe('memberOf', () => {
   })
 
   it('has no timeout unless the answer is a time', async () => {
-    for (const communication_disabled_until of [undefined, null, '', 'soon', 'not a time', 1893456000000, {}, [], true]) {
+    // The last two are no strings, yet Date.parse would read each of them as a time.
+    for (const communication_disabled_until of [undefined, null, '', 'soon', 'not a time', 1893456000000, {}, [], true, 2030, ['2030-05-01T10:20:30.000000+00:00']]) {
       const found = await at({ status: 200, body: { roles: [], communication_disabled_until } })
       expect(found.timeoutUntil, String(communication_disabled_until)).toBeNull()
     }
@@ -470,6 +477,8 @@ describe('guildAdmins', () => {
 
   it.each([
     ['500', { status: 500, body: {} }],
+    ['500 whose body is a whole guild, as a good answer would be', { ...guild(), status: 500 }],
+    ['403 whose body is a whole guild', { ...guild(), status: 403 }],
     ['200 without a roles list', { status: 200, body: { owner_id: '9' } }],
     ['200 with a JSON null body', { status: 200, raw: 'null' }],
     ['200 with a body that is not JSON', { status: 200, raw: '<html>bad gateway</html>' }],
