@@ -95,6 +95,23 @@ describe('reports routing', () => {
     expect((await call('admin', 'GET', '/reports/access')).body).toEqual({ reporter: true, reviewer: false, admin: true })
     expect((await call('stranger', 'GET', '/reports/access')).body).toEqual({ reporter: false, reviewer: false, admin: false })
   })
+
+  it('404s what it has no route for: a path that is no report, and a method a report or an action does not take', async () => {
+    const { call } = setup()
+    await call('member', 'POST', '/reports', GOOD)
+    const missing = { status: 404, body: { error: 'Not found.' } }
+    expect(await call('recl', 'GET', '/reports/abc')).toEqual(missing)
+    expect(await call('recl', 'DELETE', '/reports/1')).toEqual(missing)
+    expect(await call('recl', 'GET', '/reports/1/claim')).toEqual(missing)
+  })
+
+  it('passes on a failure that is not Discord being down', async () => {
+    const { call, store } = setup()
+    store.listAll = async () => {
+      throw new Error('the database is down')
+    }
+    await expect(call('recl', 'GET', '/reports')).rejects.toThrow('the database is down')
+  })
 })
 
 describe('filing', () => {
@@ -139,6 +156,23 @@ describe('filing', () => {
     expect((await call('member', 'POST', '/reports', GOOD)).status).toBe(201)
     await new Promise((r) => setTimeout(r))
     expect(log.mock.calls).toEqual([['Reports webhook: the webhook answered 404']])
+  })
+
+  it('rejects a body that is not JSON with 400', async () => {
+    const { call, store } = setup()
+    expect(await call('member', 'POST', '/reports')).toEqual({ status: 400, body: { error: 'Malformed report.' } })
+    expect(store.rows).toHaveLength(0)
+  })
+
+  it('links to the review page by its path alone when the site has no address', async () => {
+    const { call, fetchImpl } = setup({ siteUrl: undefined })
+    await call('member', 'POST', '/reports', GOOD)
+    expect(JSON.parse(fetchImpl.mock.calls[0][1].body).content).toBe('New member report #1 — review: /reports/review')
+  })
+
+  it('refuses the list of their own reports to someone who cannot file one', async () => {
+    const { call } = setup()
+    expect(await call('outsider', 'GET', '/reports/mine')).toEqual({ status: 403, body: { error: 'Reports are open to XVIIIth Legion members.' } })
   })
 
   it('posts nothing when no webhook is set', async () => {
@@ -239,6 +273,13 @@ describe('validate', () => {
     expect(out.witnesses).toBe('A B')
   })
 
+  it('takes a witness list of 1000 characters and a place of 200, and neither a character longer', () => {
+    expect(validate({ ...GOOD, witnesses: 'w'.repeat(1000) }).witnesses).toHaveLength(1000)
+    expect(validate({ ...GOOD, witnesses: 'w'.repeat(1001) })).toBe('Witness list is too long.')
+    expect(validate({ ...GOOD, medium: 'other', mediumOther: 'p'.repeat(200) }).mediumOther).toHaveLength(200)
+    expect(validate({ ...GOOD, medium: 'other', mediumOther: 'p'.repeat(201) })).toBe('Say where it happened.')
+  })
+
   it('checks lengths after cleaning and rejects rather than truncates', () => {
     expect(typeof validate({ ...GOOD, description: 'x'.repeat(4000) + '​'.repeat(50) })).toBe('object')
     expect(validate({ ...GOOD, description: '​‮' })).toMatch(/Describe what happened/)
@@ -253,6 +294,16 @@ describe('transition notes', () => {
     const res = await call('recl', 'POST', '/reports/1/resolve', { note: ' Warned him​ about the “slur-word”. ' })
     expect(res.status).toBe(200)
     expect(store.rows[0].resolutionNote).toBe('Warned him about the “slur-word”.')
+  })
+
+  it('takes a note of 4000 characters and refuses one a character longer', async () => {
+    const { store, call } = setup()
+    await call('member', 'POST', '/reports', GOOD)
+    await call('recl', 'POST', '/reports/1/claim')
+    expect(await call('recl', 'POST', '/reports/1/resolve', { note: 'n'.repeat(4001) })).toEqual({ status: 400, body: { error: 'Note is too long.' } })
+    expect(store.rows[0].status).toBe('under_review')
+    expect((await call('recl', 'POST', '/reports/1/resolve', { note: 'n'.repeat(4000) })).status).toBe(200)
+    expect(store.rows[0].resolutionNote).toHaveLength(4000)
   })
 
   it('a note that is only invisible characters counts as empty', async () => {
