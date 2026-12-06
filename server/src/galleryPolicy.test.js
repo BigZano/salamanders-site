@@ -7,8 +7,9 @@ import {
   PURGE_AFTER_DAYS,
   STORAGE_CAP_BYTES,
   capFor,
-  clipStatus,
   fits,
+  kindOf,
+  polledStatus,
 } from './galleryPolicy.js'
 
 describe('constants', () => {
@@ -35,36 +36,63 @@ describe('constants', () => {
   })
 })
 
-describe('clipStatus: what a polled clip goes in as', () => {
-  it('a #gameplay file or Medal link goes straight on the site', () => {
-    expect(clipStatus({ gameplay: true })).toBe('approved')
-    expect(clipStatus({ gameplay: true, host: 'medal' })).toBe('approved')
+describe('kindOf: which gallery a polled file or link belongs in', () => {
+  it('an image is art; a video or an embed link is a clip', () => {
+    expect(kindOf('image')).toBe('art')
+    expect(kindOf('video')).toBe('clip')
+    expect(kindOf('embed')).toBe('clip')
+  })
+
+  it.each(['', 'Image', 'image ', ' video', 'IMAGE', 'art', 'clip', 'audio', 'toString', '__proto__', 'constructor', undefined, null, 0, {}, ['image']])(
+    'refuses a media of %j it does not know',
+    (media) => {
+      expect(() => kindOf(media)).toThrow(TypeError)
+      expect(() => kindOf(media)).toThrow(`kindOf: not a gallery media: ${String(media)}`)
+    },
+  )
+})
+
+describe('polledStatus: what a polled file or link goes in as', () => {
+  it('a #gameplay clip file or Medal link goes straight on the site', () => {
+    expect(polledStatus({ kind: 'clip', gameplay: true })).toBe('approved')
+    expect(polledStatus({ kind: 'clip', gameplay: true, host: 'medal' })).toBe('approved')
+  })
+
+  it('art always waits for review, tagged or not, as an upload on the site does', () => {
+    for (const gameplay of [true, false]) expect(polledStatus({ kind: 'art', gameplay })).toBe('pending')
   })
 
   it('a YouTube or Twitch link waits for review even when tagged: nothing says the poster made it', () => {
-    expect(clipStatus({ gameplay: true, host: 'youtube' })).toBe('pending')
-    expect(clipStatus({ gameplay: true, host: 'twitch' })).toBe('pending')
+    expect(polledStatus({ kind: 'clip', gameplay: true, host: 'youtube' })).toBe('pending')
+    expect(polledStatus({ kind: 'clip', gameplay: true, host: 'twitch' })).toBe('pending')
   })
 
   it('anything untagged waits for review', () => {
-    for (const host of [undefined, 'medal', 'youtube', 'twitch']) expect(clipStatus({ gameplay: false, host })).toBe('pending')
+    for (const host of [undefined, 'medal', 'youtube', 'twitch']) expect(polledStatus({ kind: 'clip', gameplay: false, host })).toBe('pending')
   })
 
   it('only gameplay === true counts as tagged: a truthy stand-in is not a tag', () => {
-    for (const gameplay of [1, 'true', 'yes', {}, [], undefined, null]) expect(clipStatus({ gameplay })).toBe('pending')
+    for (const gameplay of [1, 'true', 'yes', {}, [], undefined, null]) expect(polledStatus({ kind: 'clip', gameplay })).toBe('pending')
   })
 
   it('a host it does not know is not a reason to skip review', () => {
-    expect(clipStatus({ gameplay: true, host: 'vimeo' })).toBe('pending')
-    expect(clipStatus({ gameplay: true, host: '' })).toBe('pending')
+    expect(polledStatus({ kind: 'clip', gameplay: true, host: 'vimeo' })).toBe('pending')
+    expect(polledStatus({ kind: 'clip', gameplay: true, host: '' })).toBe('pending')
   })
 
-  it('is approved for exactly the tagged files and tagged Medal links, over any row', () => {
+  it.each(['', 'Clip', 'Art', 'clips', 'image', 'video', undefined, null])('refuses a kind of %j it does not know', (kind) => {
+    for (const gameplay of [true, false]) {
+      expect(() => polledStatus({ kind, gameplay })).toThrow(TypeError)
+      expect(() => polledStatus({ kind, gameplay })).toThrow(`polledStatus: not a gallery kind: ${String(kind)}`)
+    }
+  })
+
+  it('is approved for exactly the tagged clip files and tagged Medal links, over any row', () => {
     const host = fc.constantFrom(undefined, 'medal', 'youtube', 'twitch', 'vimeo', '')
     fc.assert(
-      fc.property(fc.boolean(), host, (gameplay, h) => {
-        const expected = gameplay && (h === undefined || h === 'medal') ? 'approved' : 'pending'
-        expect(clipStatus({ gameplay, host: h })).toBe(expected)
+      fc.property(fc.constantFrom('clip', 'art'), fc.boolean(), host, (kind, gameplay, h) => {
+        const expected = kind === 'clip' && gameplay && (h === undefined || h === 'medal') ? 'approved' : 'pending'
+        expect(polledStatus({ kind, gameplay, host: h })).toBe(expected)
       }),
     )
   })

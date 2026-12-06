@@ -12,7 +12,7 @@ function discord(routes) {
     const r = routes[url.replace('https://d.test/api', '')] || { status: 404, body: {} }
     if (r.auth !== undefined && init.headers.Authorization !== r.auth) return new Response('{}', { status: 401 })
     // `raw` hands back a body as given (to model a reply that is not JSON); otherwise `body` is serialised.
-    return new Response(r.raw ?? JSON.stringify(r.body), { status: r.status })
+    return new Response(r.raw ?? JSON.stringify(r.body), { status: r.status, headers: r.headers })
   }
   return { fetchImpl }
 }
@@ -252,17 +252,37 @@ describe('memberOf', () => {
   it('returns the roles and when they joined, with the bot token', async () => {
     const route = { [`/v10/guilds/${GUILD}/members/${USER}`]: { status: 200, body: { roles: [PLAIN_ROLE], joined_at: '2025-01-01T00:00:00.000000+00:00' }, auth: 'Bot bot' } }
     const { roles } = make(route)
-    expect(await roles.memberOf(USER)).toEqual({ roles: [PLAIN_ROLE], joinedAt: '2025-01-01T00:00:00.000000+00:00' })
+    expect(await roles.memberOf(USER)).toEqual({ roles: [PLAIN_ROLE], joinedAt: '2025-01-01T00:00:00.000000+00:00', timeoutUntil: null, pending: false })
     await expect(make(route, { botToken: 'other' }).roles.memberOf(USER)).rejects.toBeInstanceOf(Upstream)
+  })
+
+  it('says until when a member is timed out, as Discord gives it', async () => {
+    const until = '2030-05-01T10:20:30.000000+00:00'
+    const body = { roles: [], joined_at: '2025-01-01T00:00:00.000000+00:00', communication_disabled_until: until }
+    expect(await at({ status: 200, body })).toEqual({ roles: [], joinedAt: '2025-01-01T00:00:00.000000+00:00', timeoutUntil: until, pending: false })
+  })
+
+  it('has no timeout unless the answer is a time', async () => {
+    for (const communication_disabled_until of [undefined, null, '', 'soon', 'not a time', 1893456000000, {}, [], true]) {
+      const found = await at({ status: 200, body: { roles: [], communication_disabled_until } })
+      expect(found.timeoutUntil, String(communication_disabled_until)).toBeNull()
+    }
   })
 
   it('is null for someone not in the guild', async () => {
     await expect(at({ status: 404, body: { message: 'Unknown Member' } })).resolves.toBeNull()
   })
 
+  it('says whether the member is still in Membership Screening, and only a pending that is true says so', async () => {
+    expect((await at({ status: 200, body: { roles: [], pending: true } })).pending).toBe(true)
+    for (const pending of [undefined, null, false, 0, 1, '', 'true', 'yes', [], {}]) {
+      expect((await at({ status: 200, body: { roles: [], pending } })).pending, String(pending)).toBe(false)
+    }
+  })
+
   it('has no join date unless it is a string', async () => {
     for (const joined_at of [undefined, null, 1735689600000, {}]) {
-      await expect(at({ status: 200, body: { roles: [], joined_at } })).resolves.toEqual({ roles: [], joinedAt: null })
+      await expect(at({ status: 200, body: { roles: [], joined_at } })).resolves.toEqual({ roles: [], joinedAt: null, timeoutUntil: null, pending: false })
     }
   })
 
@@ -278,6 +298,138 @@ describe('memberOf', () => {
   it('a network failure is a failure', async () => {
     const roles = createDiscordRoles({ fetchImpl: async () => { throw new Error('down') }, apiBase: 'https://d.test/api', guildId: GUILD, botToken: 'bot' })
     await expect(roles.memberOf(USER)).rejects.toBeInstanceOf(Upstream)
+  })
+
+  describe('when Discord says to wait (a 429)', () => {
+    const PATH = `/v10/guilds/${GUILD}/members/${USER}`
+    const SOMEONE_ELSE = '300000000000000002'
+    const GOOD = { status: 200, body: { roles: [PLAIN_ROLE] } }
+    const limited = (retryAfter, extra = {}) => ({ status: 429, body: { message: 'You are being rate limited.', retry_after: 9 }, headers: retryAfter === undefined ? {} : { 'Retry-After': String(retryAfter) }, ...extra })
+    // A lookup on a clock the test owns, and the routes it can change as it goes. Once Discord has said to wait, a test
+    // puts a good answer on the route: a lookup that fails all the same was not put to Discord, and one that is
+    // answered was.
+    function waiting(over = {}) {
+      const clock = { t: 1_000_000 }
+      const routes = { [PATH]: limited(3) }
+      const { roles } = make(routes, { now: () => clock.t, ...over })
+      return { roles, clock, routes }
+    }
+
+    it('is a failure, as it was, and within the wait every member lookup fails without Discord being asked, though it would answer', async () => {
+      const { roles, clock, routes } = waiting()
+      await expect(roles.memberOf(USER)).rejects.toBeInstanceOf(Upstream)
+      routes[PATH] = GOOD
+      routes[`/v10/guilds/${GUILD}/members/${SOMEONE_ELSE}`] = GOOD
+      clock.t += 2_999
+      await expect(roles.memberOf(USER)).rejects.toBeInstanceOf(Upstream)
+      await expect(roles.memberOf(SOMEONE_ELSE)).rejects.toBeInstanceOf(Upstream)
+    })
+
+    it('asks again at the very moment the wait is over, and is answered', async () => {
+      const { roles, clock, routes } = waiting()
+      await expect(roles.memberOf(USER)).rejects.toBeInstanceOf(Upstream)
+      routes[PATH] = GOOD
+      clock.t += 3_000
+      expect(await roles.memberOf(USER)).toMatchObject({ roles: [PLAIN_ROLE] })
+    })
+
+    it('waits what Retry-After says, a fraction of a second included, and a second when it says nothing usable', async () => {
+      const cases = [[0.5, 500], [1, 1000], [2.25, 2250], [59, 59_000], [undefined, 1000], ['', 1000], ['soon', 1000], ['-5', 1000], ['Infinity', 1000], ['NaN', 1000]]
+      for (const [header, ms] of cases) {
+        const { roles, clock, routes } = waiting()
+        routes[PATH] = limited(header)
+        await expect(roles.memberOf(USER)).rejects.toBeInstanceOf(Upstream)
+        routes[PATH] = GOOD
+        clock.t += ms - 1
+        await expect(roles.memberOf(USER), String(header)).rejects.toBeInstanceOf(Upstream)
+        clock.t += 1
+        expect(await roles.memberOf(USER), String(header)).toMatchObject({ roles: [PLAIN_ROLE] })
+      }
+    })
+
+    it('does not wait at all when Discord says 0', async () => {
+      const { roles, routes } = waiting()
+      routes[PATH] = limited(0)
+      await expect(roles.memberOf(USER)).rejects.toBeInstanceOf(Upstream)
+      routes[PATH] = GOOD
+      expect(await roles.memberOf(USER)).toMatchObject({ roles: [PLAIN_ROLE] })
+    })
+
+    it('waits a minute at most, whatever Discord says, so that a header cannot park the lookup for good', async () => {
+      for (const header of [61, 3600, 1e9]) {
+        const { roles, clock, routes } = waiting()
+        routes[PATH] = limited(header)
+        await expect(roles.memberOf(USER)).rejects.toBeInstanceOf(Upstream)
+        routes[PATH] = GOOD
+        clock.t += 59_999
+        await expect(roles.memberOf(USER), String(header)).rejects.toBeInstanceOf(Upstream)
+        clock.t += 1
+        expect(await roles.memberOf(USER), String(header)).toMatchObject({ roles: [PLAIN_ROLE] })
+      }
+    })
+
+    it('a second 429 after the wait waits again, from then', async () => {
+      const { roles, clock, routes } = waiting()
+      await expect(roles.memberOf(USER)).rejects.toBeInstanceOf(Upstream)
+      clock.t += 3_000
+      routes[PATH] = limited(5)
+      await expect(roles.memberOf(USER)).rejects.toBeInstanceOf(Upstream)
+      routes[PATH] = GOOD
+      clock.t += 4_999
+      await expect(roles.memberOf(USER)).rejects.toBeInstanceOf(Upstream)
+      clock.t += 1
+      expect(await roles.memberOf(USER)).toMatchObject({ roles: [PLAIN_ROLE] })
+    })
+
+    it('is told only by a 429: no other answer, however it says to wait, holds the next call back', async () => {
+      for (const status of [200, 403, 404, 500, 503]) {
+        const { roles, routes } = waiting()
+        routes[PATH] = { status, body: { roles: [] }, headers: { 'Retry-After': '30' } }
+        await roles.memberOf(USER).catch(() => {})
+        routes[PATH] = GOOD
+        expect(await roles.memberOf(USER), String(status)).toMatchObject({ roles: [PLAIN_ROLE] })
+      }
+    })
+
+    it('is told by a 429 whether or not it says it is global', async () => {
+      const { roles, clock, routes } = waiting()
+      routes[PATH] = limited(3, { headers: { 'Retry-After': '3', 'X-RateLimit-Global': 'true', 'X-RateLimit-Scope': 'global' } })
+      await expect(roles.memberOf(USER)).rejects.toBeInstanceOf(Upstream)
+      routes[PATH] = GOOD
+      clock.t += 2_999
+      await expect(roles.memberOf(USER)).rejects.toBeInstanceOf(Upstream)
+    })
+
+    it('holds back only the member lookup: the other lookups go on being answered, and so does a lookup of another instance on the same clock', async () => {
+      const { roles, clock, routes } = waiting()
+      routes['/users/@me'] = { status: 200, body: { id: USER, username: 'u' } }
+      routes[`/v10/guilds/${GUILD}`] = guild()
+      await expect(roles.memberOf(USER)).rejects.toBeInstanceOf(Upstream)
+      routes[PATH] = GOOD
+      expect(await roles.identify(req('Bearer tok'))).toEqual({ id: USER, username: 'u' })
+      await expect(roles.isAdmin(USER, [])).resolves.toBe(false)
+      await expect(roles.guildAdmins()).resolves.toMatchObject({ ownerId: '9' })
+      expect(await roles.rolesOf(USER)).toEqual([PLAIN_ROLE]) // the same route as the member lookup, and still asked
+      await expect(roles.memberOf(USER)).rejects.toBeInstanceOf(Upstream) // which is held back all the while
+      const other = make(routes, { now: () => clock.t })
+      expect(await other.roles.memberOf(USER)).toMatchObject({ roles: [PLAIN_ROLE] })
+    })
+
+    it('says in its failure that Discord asked for a wait, and names no member, token or address', async () => {
+      const { roles } = waiting()
+      await expect(roles.memberOf(USER)).rejects.toBeInstanceOf(Upstream)
+      const err = await roles.memberOf(USER).catch((e) => e)
+      expect(err).toBeInstanceOf(Upstream)
+      expect(err.message).toBe('Discord asked for a wait.')
+    })
+
+    it('uses the clock of the runtime when it is given none', async () => {
+      const routes = { [PATH]: limited(30) }
+      const { roles } = make(routes)
+      await expect(roles.memberOf(USER)).rejects.toBeInstanceOf(Upstream)
+      routes[PATH] = GOOD
+      await expect(roles.memberOf(USER)).rejects.toBeInstanceOf(Upstream)
+    })
   })
 })
 

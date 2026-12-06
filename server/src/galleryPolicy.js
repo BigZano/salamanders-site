@@ -18,12 +18,30 @@ export const PURGEABLE = Object.freeze(['rejected', 'hidden', 'removed'])
 
 // Links to these sites wait for review whatever the tag: nothing says the poster made the video.
 const ONLY_HOSTS_TRUSTED = new Set(['medal'])
+// Which gallery a polled file or link is shown in: a picture posted in the clips channel is art, as an upload on the
+// site is. A Map, so a name off Object.prototype ('toString', '__proto__') is not taken for a media.
+const KIND_OF_MEDIA = new Map([
+  ['image', 'art'],
+  ['video', 'clip'],
+  ['embed', 'clip'],
+])
+const KINDS = new Set(KIND_OF_MEDIA.values())
+
+/** The gallery kind of a polled row's media (galleryParse.js): 'art' for an image, 'clip' for a video or an embed link. */
+export function kindOf(media) {
+  const kind = KIND_OF_MEDIA.get(media)
+  if (kind === undefined) throw new TypeError(`kindOf: not a gallery media: ${String(media)}`)
+  return kind
+}
 
 /**
- * The status a polled clip goes in as. Approved only when the poster tagged it #gameplay and it is a file they
- * uploaded or a Medal link; anything else waits for an approver. `host` is set for an embed link only.
+ * The status a polled row goes in as. Art always waits for an approver, as an upload on the site does. A clip is
+ * approved only when the poster tagged it #gameplay and it is a file they uploaded or a Medal link; any other clip
+ * waits. `host` is set for an embed link only.
  */
-export function clipStatus({ gameplay, host }) {
+export function polledStatus({ kind, gameplay, host }) {
+  if (!KINDS.has(kind)) throw new TypeError(`polledStatus: not a gallery kind: ${String(kind)}`)
+  if (kind === 'art') return 'pending'
   const trustedSource = host === undefined || ONLY_HOSTS_TRUSTED.has(host)
   return gameplay === true && trustedSource ? 'approved' : 'pending'
 }
