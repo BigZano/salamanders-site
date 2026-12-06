@@ -134,6 +134,26 @@ test.describe('Reliquarium API', () => {
     await expect.poll(async () => (await queue()).filter((i) => i.title === untagged).length, { timeout: 10_000 }).toBe(0)
   })
 
+  test('a picture posted in the channel is art, not a clip: it waits for review even when tagged', async ({ request }) => {
+    const title = `E2E channel picture ${RUN}`
+    const messageId = await postInChannel(request, `#gameplay ${title}`, ['art.png'])
+    const queue = async () => (await (await get(request, '/gallery/review', CURATOR)).json()).items.filter((i) => i.title === title)
+    await expect.poll(async () => (await queue()).length, { timeout: 10_000 }).toBe(1)
+    const [waiting] = await queue()
+    expect(waiting).toMatchObject({ kind: 'art', source: 'discord', media: 'image', status: 'pending', contentType: 'image/png', bytes: PNG.length })
+    expect(await titled(request, '/gallery/art', title)).toEqual([])
+    expect(await titled(request, '/gallery/clips', title)).toEqual([])
+
+    expect((await post(request, `/gallery/items/${waiting.id}/approve`, CURATOR)).status()).toBe(200)
+    expect((await titled(request, '/gallery/art', title)).map((i) => i.id)).toEqual([waiting.id])
+    expect(await titled(request, '/gallery/clips', title)).toEqual([])
+
+    // Deleted in Discord: the picture leaves Artwork as a clip leaves Clips.
+    await request.post(`${MOCK}/__test/channel/delete/${messageId}`)
+    await expect.poll(async () => (await titled(request, '/gallery/art', title)).length, { timeout: 10_000 }).toBe(0)
+    expect((await eventsFor(request, waiting.id)).map((e) => e.action)).toContain('discord_deleted')
+  })
+
   test('deleting the message in Discord takes its clip off the site, on the record', async ({ request }) => {
     expect(clip, 'the clip from the poll test').toBeTruthy()
     const res = await request.post(`${MOCK}/__test/channel/delete/${clipMessageId}`)

@@ -14,9 +14,10 @@
  * a 408, a CDN 403 (an expired link is re-read fresh next pass; a blocked address must not skip every
  * clip: Ruling 25), and an R2 401/403/404 above all (bad or rotated credentials, a missing bucket), which
  * would otherwise skip every clip. An attachment already held is not downloaded again.
- * A clip goes in approved or pending as galleryPolicy.js says. A file is copied only while it fits under the cap
- * that policy sets for it (a #gameplay clip may use the whole store, any other clip only part of it); one that does
- * not fit is skipped like a refused copy, before a byte is downloaded. A link holds no file and always goes in.
+ * A picture goes in as art and a video or link as a clip (galleryPolicy.js kindOf), approved or pending as that policy
+ * says: art always waits for review. A file is copied only while it fits under the cap that policy sets for it (art
+ * and a #gameplay clip may use the whole store, any other clip only part of it); one that does not fit is skipped like
+ * a refused copy, before a byte is downloaded. A link holds no file and always goes in.
  * runOnce never rejects; two passes never overlap.
  */
 import { parseMessage } from './galleryParse.js'
@@ -24,7 +25,7 @@ import { Upstream } from './discordRoles.js'
 import { DownloadRefused } from './galleryDiscord.js'
 import { R2Error } from './r2.js'
 import { POLL_ACTOR } from './galleryStore.js'
-import { OTHER_CLIPS_CAP_BYTES, capFor, clipStatus, fits } from './galleryPolicy.js'
+import { OTHER_CLIPS_CAP_BYTES, capFor, fits, kindOf, polledStatus } from './galleryPolicy.js'
 
 const BATCH = 100
 const WINDOW = 50
@@ -68,12 +69,13 @@ export function createGalleryPoll({
   const stamp = () => new Date(now()).toISOString()
 
   async function storeRow({ download, ...parsed }) {
-    const row = { ...parsed, status: clipStatus(parsed) }
+    const kind = kindOf(parsed.media)
+    const row = { ...parsed, status: polledStatus({ kind, gameplay: parsed.gameplay, host: parsed.host }) }
     if (!download) return store.insertDiscordItem({ ...row, r2Key: null, contentType: null, bytes: null }, POLL_ACTOR)
     // A batch repeated after a crash: what is already held costs one lookup, not another copy.
     if (await store.hasDiscordItem(row.messageId, row.attachmentId)) return 'exists'
     const { url, size, contentType, ext } = download
-    const cap = capFor({ kind: 'clip', gameplay: row.gameplay })
+    const cap = capFor({ kind, gameplay: row.gameplay })
     if (!fits(await store.storedBytes(), size, cap)) {
       throw new CopyRefused(
         cap === OTHER_CLIPS_CAP_BYTES ? 'past 7 GB stored, only #gameplay clips are copied' : 'the Reliquarium is full, 9 GB stored',

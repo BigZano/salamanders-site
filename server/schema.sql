@@ -269,3 +269,193 @@ create table if not exists gallery_erasures (
   r2_key       text primary key,
   requested_at timestamptz not null default now()
 );
+
+-- Librarius: the guild's Discord forum, read on the site (see docs/superpowers/specs/2026-11-15-librarius-design.md).
+-- These tables are a copy of what Discord holds, and Discord stays the source: a delete in Discord deletes here, so
+-- the site never keeps what Discord has let go. Every id is a Discord snowflake, held as a bigint (pg hands it back
+-- as a string). The app role's default privileges (app-role.sql) already cover new tables and sequences.
+-- One counter numbers every message write and every delete, so a reader can ask for what changed after a number.
+create sequence if not exists librarius_rev;
+
+-- One row per forum post (a Discord thread). import_cursor is the newest message the import has stored for it;
+-- viewed_at is when a member last opened it, so the link refresh only looks after posts somebody reads.
+create table if not exists librarius_posts (
+  id             bigint primary key,
+  owner_id       bigint,
+  title          text not null,
+  tag_ids        text[] not null default '{}',
+  pinned         boolean not null default false,
+  locked         boolean not null default false,
+  archived       boolean not null default false,
+  created_at     timestamptz not null,
+  import_cursor  bigint,
+  viewed_at      timestamptz,
+  updated_at     timestamptz not null default now()
+);
+
+-- A post's messages, the opening one included (its id is the post's id). A message is not kept without its post.
+-- reply_to names a message that may not be stored, so it has no foreign key. rev is stamped on every write.
+create table if not exists librarius_messages (
+  id             bigint primary key,
+  post_id        bigint not null references librarius_posts (id) on delete cascade,
+  author_id      bigint not null,
+  author_name    text not null,
+  author_avatar  text,
+  webhook_id     bigint,
+  kind           smallint not null,
+  content        text not null,
+  embeds         jsonb not null default '[]',
+  stickers       jsonb not null default '[]',
+  reactions      jsonb not null default '[]',
+  reply_to       bigint,
+  created_at     timestamptz not null,
+  edited_at      timestamptz,
+  rev            bigint not null default nextval('librarius_rev')
+);
+
+create index if not exists librarius_messages_post_idx on librarius_messages (post_id, id);
+create index if not exists librarius_messages_rev_idx on librarius_messages (post_id, rev);
+
+-- A message's files. url is Discord's signed link and expires_at its expiry, which the link refresh keeps ahead of.
+create table if not exists librarius_attachments (
+  id            bigint primary key,
+  message_id    bigint not null references librarius_messages (id) on delete cascade,
+  position      smallint not null,
+  filename      text not null,
+  content_type  text,
+  size          integer not null,
+  width         integer,
+  height        integer,
+  url           text not null,
+  proxy_url     text,
+  expires_at    timestamptz
+);
+
+create index if not exists librarius_attachments_message_idx on librarius_attachments (message_id);
+create index if not exists librarius_attachments_expires_idx on librarius_attachments (expires_at);
+
+-- A deleted message, noted so a reader polling for changes learns of it. The message is gone, so there is no
+-- foreign key; the notes are pruned after a day.
+create table if not exists librarius_tombstones (
+  message_id  bigint not null,
+  post_id     bigint not null,
+  rev         bigint not null default nextval('librarius_rev'),
+  deleted_at  timestamptz not null default now()
+);
+
+create index if not exists librarius_tombstones_rev_idx on librarius_tombstones (post_id, rev);
+
+-- The newest message each member has seen in each post: what "N new" counts from.
+create table if not exists librarius_reads (
+  member_id  bigint not null,
+  post_id    bigint not null references librarius_posts (id) on delete cascade,
+  last_read  bigint not null,
+  primary key (member_id, post_id)
+);
+
+-- One row, and the check keeps it one: whether the full import has finished, and the outcome of the last pass
+-- (last_error is null when it succeeded).
+create table if not exists librarius_sync (
+  id           smallint primary key default 1 check (id = 1),
+  import_done  boolean not null default false,
+  last_run_at  timestamptz,
+  last_ok_at   timestamptz,
+  last_error   text
+);
+
+-- What the site sends to Discord (batch 2, librariusOutbox.js): a reply, an edit or a delete is a row here before anything
+-- is sent, so that a restart loses none of them and the worker can tell what it had begun. message_key names the message:
+-- a random key for a reply that has no id yet (its id is its first part's, once Discord has made it), the message's id for
+-- an edit or a delete. payload is what the worker needs, and what it has done so far (payload.progress). A row is never
+-- sent twice: see the module.
+create table if not exists librarius_outbox (
+  id           bigserial primary key,
+  kind         text not null check (kind in ('send', 'edit', 'delete')),
+  message_key  text not null,
+  author_id    bigint not null,
+  payload      jsonb not null,
+  state        text not null default 'pending' check (state in ('pending', 'sending', 'sent', 'blocked', 'failed')),
+  attempts     int not null default 0,
+  next_at      timestamptz not null default now(),
+  last_error   text,
+  created_at   timestamptz not null default now()
+);
+
+create index if not exists librarius_outbox_due_idx on librarius_outbox (next_at) where state = 'pending';
+create index if not exists librarius_outbox_key_idx on librarius_outbox (message_key);
+
+-- The Discord messages a site reply was sent as, in order: discord_id is the id of each, and message_id is the first one's,
+-- which is the reply's own id. Only a finished reply has rows here; they are how a part deleted or reacted to in Discord
+-- is known for a part of a reply of the site.
+create table if not exists librarius_parts (
+  message_id  bigint not null,
+  part_index  smallint not null,
+  discord_id  bigint primary key,
+  unique (message_id, part_index)
+);
+
+-- The pictures of a reply that is being written, held until it is sent or an hour has passed.
+create table if not exists librarius_uploads (
+  id            bigserial primary key,
+  author_id     bigint not null,
+  name          text not null,
+  content_type  text not null,
+  bytes         bytea not null,
+  created_at    timestamptz not null default now()
+);
+
+-- A note of what the site did in the Librarius (a reply sent, edited or deleted, one Discord blocked, one deleted in
+-- Discord), for the moderators. It never holds the text of a reply.
+create table if not exists librarius_events (
+  id          bigserial primary key,
+  at          timestamptz not null default now(),
+  actor_id    bigint not null,
+  action      text not null,
+  post_id     bigint,
+  message_id  bigint,
+  note        text
+);
+
+create index if not exists librarius_events_action_idx on librarius_events (action, at);
+
+-- librarius_messages exists once batch 1 is live, so these come as their own alter statements. origin says who made a
+-- message: 'discord' (a person in Discord) or 'site' (the outbox). A site message keeps the extended markdown it was
+-- written in (source) and how it was laid out (layout: the form, the reply link, the button link, the pictures), which an
+-- edit needs to cut it as it was. state is null, 'sending' while an edit or a delete is on its way, or 'blocked' when
+-- Discord refused an edit.
+alter table librarius_messages add column if not exists origin text not null default 'discord' check (origin in ('discord', 'site'));
+alter table librarius_messages add column if not exists source text;
+alter table librarius_messages add column if not exists state text check (state in ('sending', 'blocked'));
+alter table librarius_messages add column if not exists layout jsonb;
+
+-- Batch 2, the outbox across restarts and webhook changes. Every statement is safe to run again, on a database that has
+-- batch 2's tables or not. A part keeps the id of the webhook that sent it (librarius_parts.webhook_id), so that the import and
+-- the live feed know a message of a webhook that was since replaced as the site's own (and not store the later parts of a reply
+-- as messages of their own). A reply's parts go with their message (the foreign key), and there are three of them at most
+-- (part_index 0 to 2). A constraint is added only when it is missing, after the rows that would break it are deleted: parts
+-- whose message is not stored (nothing reads them), and places outside 0 to 2 (the code never writes one).
+alter table librarius_parts add column if not exists webhook_id bigint;
+
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conrelid = 'librarius_parts'::regclass and conname = 'librarius_parts_message_fk') then
+    delete from librarius_parts p where not exists (select 1 from librarius_messages m where m.id = p.message_id);
+    alter table librarius_parts add constraint librarius_parts_message_fk foreign key (message_id) references librarius_messages (id) on delete cascade;
+  end if;
+  if not exists (select 1 from pg_constraint where conrelid = 'librarius_parts'::regclass and conname = 'librarius_parts_index_check') then
+    delete from librarius_parts where part_index not between 0 and 2;
+    alter table librarius_parts add constraint librarius_parts_index_check check (part_index between 0 and 2);
+  end if;
+end
+$$;
+
+-- The one thing the worker holds in memory that a restart must not lose: until when the breaker has paused all sending (two
+-- Discord blocks within an hour), and until when a global 429 holds every webhook call. One row, and the check keeps it one.
+create table if not exists librarius_outbox_state (
+  id            smallint primary key default 1 check (id = 1),
+  paused_until  timestamptz,
+  global_until  timestamptz
+);
+
+-- The worker looks at the entries it left 'sending' at every start.
+create index if not exists librarius_outbox_sending_idx on librarius_outbox (state) where state = 'sending';

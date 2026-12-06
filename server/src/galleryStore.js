@@ -13,7 +13,7 @@
  */
 import { createInTx } from './inTx.js'
 import { PAGE_SIZE } from './galleryValidate.js'
-import { BACKUP_KEEP_DAYS, PURGEABLE, PURGE_AFTER_DAYS } from './galleryPolicy.js'
+import { BACKUP_KEEP_DAYS, PURGEABLE, PURGE_AFTER_DAYS, kindOf } from './galleryPolicy.js'
 
 /** Who the audit trail names for what the clips-channel poll does by itself (no Discord call needed). */
 export const POLL_ACTOR = Object.freeze({ id: 'clips-poll', username: 'Clips channel poll' })
@@ -25,9 +25,9 @@ const EVENTS_PAGE = 100
 const OWNER_REMOVABLE = ['pending', 'approved', 'rejected']
 // setSync accepts exactly these keys; they are the only column names that ever reach its statement.
 const SYNC_COLUMNS = ['last_message_id', 'last_run_at', 'last_ok_at', 'last_error']
-// The polled clips whose Discord message the poll keeps checking: a deleted message takes them off the site, or out
-// of the review queue.
-const WATCHED_CLIPS = "where kind = 'clip' and source = 'discord' and status in ('approved', 'pending')"
+// The polled rows, clips and art alike, whose Discord message the poll keeps checking: a deleted message takes them off
+// the site, or out of the review queue.
+const WATCHED_POLLED = "where source = 'discord' and status in ('approved', 'pending')"
 const POLLED_STATUSES = ['approved', 'pending']
 // A file R2 still holds for a row: it has a key, and the purge has not taken it.
 const FILE_KEPT = "r2_key is not null and r2_key <> '' and file_purged_at is null"
@@ -95,11 +95,12 @@ export function createGalleryStore(pool) {
 
   return {
     /**
-     * A clip the poll found. `row` is a parsed Candidate plus r2Key, contentType and bytes (all null for an
-     * embed) and status, approved or pending (galleryPolicy.js clipStatus). → { id }, or 'exists' when the
+     * A file or link the poll found. `row` is a parsed Candidate plus r2Key, contentType and bytes (all null for an
+     * embed) and status, approved or pending (galleryPolicy.js polledStatus). Its kind comes from its media
+     * (galleryPolicy.js kindOf): an image is art, a video or an embed a clip. → { id }, or 'exists' when the
      * message and attachment are already held. A TypeError, before any query, unless both Discord ids are
      * non-empty strings (a null attachment id would slip past the unique index and a re-poll would store the
-     * clip again) and the status is one of those two.
+     * clip again), the status is one of those two and the media is one kindOf knows.
      */
     insertDiscordItem: async (row, actor) => {
       needId(row.messageId, 'messageId')
@@ -107,12 +108,13 @@ export function createGalleryStore(pool) {
       if (!POLLED_STATUSES.includes(row.status)) {
         throw new TypeError(`insertDiscordItem: a polled clip goes in approved or pending, not ${String(row.status)}`)
       }
+      const kind = kindOf(row.media)
       return inTx(async (q) => {
         const { rows } = await q.query(
           `insert into gallery_items
              (kind, source, status, discord_message_id, discord_attachment_id, author_discord_id, author_username,
               title, note, media, r2_key, embed_url, content_type, bytes, posted_at)
-           values ('clip', 'discord', $12, $1, $2, $3, $4, $5, '', $6, $7, $8, $9, $10, $11)
+           values ($13, 'discord', $12, $1, $2, $3, $4, $5, '', $6, $7, $8, $9, $10, $11)
            on conflict (discord_message_id, discord_attachment_id) where discord_message_id is not null do nothing
            returning id`,
           [
@@ -128,6 +130,7 @@ export function createGalleryStore(pool) {
             row.bytes ?? null,
             row.postedAt,
             row.status,
+            kind,
           ],
         )
         if (!rows.length) return 'exists'
@@ -331,7 +334,7 @@ export function createGalleryStore(pool) {
     /** The newest approved or pending polled clips, for the poll to check against Discord. → [{ id, discord_message_id }]. */
     async watchedClipIds({ newest = 50 } = {}) {
       const { rows } = await pool.query(
-        `select id, discord_message_id from gallery_items ${WATCHED_CLIPS} order by id desc limit $1`,
+        `select id, discord_message_id from gallery_items ${WATCHED_POLLED} order by id desc limit $1`,
         [newest],
       )
       return rows
@@ -347,7 +350,7 @@ export function createGalleryStore(pool) {
       }
       params.push(limit)
       const { rows } = await pool.query(
-        `select id, discord_message_id from gallery_items ${WATCHED_CLIPS}${more} order by id asc limit $${params.length}`,
+        `select id, discord_message_id from gallery_items ${WATCHED_POLLED}${more} order by id asc limit $${params.length}`,
         params,
       )
       return rows

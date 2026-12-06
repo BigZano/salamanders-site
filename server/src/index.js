@@ -32,6 +32,22 @@ import { createGalleryHandler } from './galleryHandler.js'
 import { createGalleryPoll } from './galleryPoll.js'
 import { createGalleryStore } from './galleryStore.js'
 import { createHistoryStore } from './historyStore.js'
+import { createLibrariusAccess } from './librariusAccess.js'
+import { createCommand } from './librariusCommand.js'
+import { librariusConfig, repliesConfig } from './librariusConfig.js'
+import { createLibrariusDiscord } from './librariusDiscord.js'
+import { alongside } from './librariusDispatch.js'
+import { createGateway } from './librariusGateway.js'
+import { createLibrariusGuild } from './librariusGuild.js'
+import { createLibrariusHandler } from './librariusHandler.js'
+import { createImport } from './librariusImport.js'
+import { createIngest } from './librariusIngest.js'
+import { createLinkRefresh } from './librariusLinks.js'
+import { createOutbox } from './librariusOutbox.js'
+import { createLibrariusStore } from './librariusStore.js'
+import { createUploadSweeper } from './librariusSweeper.js'
+import { describe as describeFailure } from './librariusText.js'
+import { createWebhookClient } from './librariusWebhook.js'
 import { createMembership } from './membership.js'
 import { createMembershipHandler } from './membershipHandler.js'
 import { createPerksHandler } from './perks.js'
@@ -54,6 +70,21 @@ const BOT_TOKEN = process.env.DISCORD_BOT_TOKEN
 // Overridable so E2E runs can point both identity checks at a local fixture
 // instead of the real Discord API — see e2e/discord-mock.
 const DISCORD_API_BASE = process.env.DISCORD_API_BASE || 'https://discord.com/api'
+
+/** What a log may say of a failure: its name and message, with the bot token and every link cut out, in 200 characters. */
+const describeForLog = (err) => describeFailure(err, { secret: BOT_TOKEN })
+
+/**
+ * Log what nothing handled, the way every other failure is logged (no token, no link). The log line itself is guarded: a
+ * handler that throws ends the process all the same.
+ */
+function logUnhandled(kind, err) {
+  try {
+    console.error(`${kind}: ${describeForLog(err)}`)
+  } catch {
+    // The log is gone (a closed stderr, say): there is nowhere left to say it.
+  }
+}
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL })
 
@@ -182,6 +213,168 @@ const gallery = createGalleryHandler({
   configured: galleryConfigured,
 })
 
+// The Librarius, the guild's Discord forum read on the site — see librariusHandler.js. It is on only when the forum id
+// is a channel id AND the guild id and bot token are set: otherwise every /librarius route answers 503, and nothing of
+// it starts (no gateway connection, no timer, no import). Its roster is the one above.
+const librarius = librariusConfig(process.env)
+const librariusConfigured = librarius.configured && Boolean(GUILD_ID) && Boolean(BOT_TOKEN)
+if (librarius.report) console.warn(librarius.report)
+else if (librarius.configured && !librariusConfigured) {
+  console.warn(
+    'Librarius is not configured, so every /librarius route answers 503 and the gateway stays off: DISCORD_GUILD_ID and DISCORD_BOT_TOKEN are both needed.',
+  )
+}
+// Replying from the site, on top of that (librariusOutbox.js): on only when LIBRARIUS_WEBHOOK_URL is a webhook address. Off, the
+// read side is whole, every write route answers 503, /librarius/me says it cannot reply, and the outbox and the upload sweeper do not
+// start; the "Delete on site" command is not made in the guild, and one that is there still answers, that deleting from the site is
+// off (Ruling B12). The warnings say which setting, never its value (the address is a secret).
+const replies = repliesConfig(process.env, DISCORD_API_BASE)
+if (librariusConfigured) for (const line of replies.reports) console.warn(line)
+
+/** Do one startup step, and log it when it fails: nothing a step throws may reach the server. */
+async function librariusStep(what, run) {
+  try {
+    await run()
+  } catch (err) {
+    console.error(`Librarius: ${what}: ${describeForLog(err)}`)
+  }
+}
+
+// What stays when the Librarius is off, or when building it failed: a handler that answers 503 and touches nothing.
+let librariusRoutes = createLibrariusHandler({ roster, guildId: GUILD_ID, forumId: null, configured: false })
+let startLibrarius = async () => {}
+if (librariusConfigured) {
+  try {
+    const discord = createLibrariusDiscord({ apiBase: DISCORD_API_BASE, botToken: BOT_TOKEN, guildId: GUILD_ID })
+    const guild = createLibrariusGuild({ discord, forumId: librarius.forumId })
+    const access = createLibrariusAccess({ roles, guild, guildId: GUILD_ID })
+    const store = createLibrariusStore(pool)
+    // The replies' parts, made only when there is an address for the webhook: the outbox is the one writer to the forum, and the
+    // sweeper clears the pictures held for replies that were never sent. A failure to make them leaves the replies off and the read
+    // side on: no outbox is no webhook, to the handler.
+    let webhook = null
+    let outbox = null
+    let sweeper = null
+    if (replies.webhookUrl !== null) {
+      try {
+        webhook = createWebhookClient({ url: replies.webhookUrl, apiBase: DISCORD_API_BASE })
+        // The moderators hear of what a delete that ended for good left in Discord (librariusOutbox.js), in the channel of the reports
+        // webhook (leadership's), through a notifier of its own: the history one's suffix links the history page, which has nothing to do
+        // with this. With no address nobody is told, and the API's log has the line all the same. A post that fails is logged with no link
+        // in it: the address is a secret.
+        const reportsUrl = process.env.REPORTS_WEBHOOK_URL || null
+        const moderators =
+          reportsUrl === null
+            ? undefined
+            : createNotifier({ url: reportsUrl, log: (err) => console.error(`Librarius outbox: the moderators could not be told: ${describeForLog(err)}`) })
+        outbox = createOutbox({ store, webhook, discord, form: replies.form, guildId: GUILD_ID, notify: moderators })
+        sweeper = createUploadSweeper({ store })
+      } catch (err) {
+        outbox = sweeper = null
+        console.error(`Librarius: replying from the site could not be set up, so it stays off: ${describeForLog(err)}`)
+      }
+    }
+    // "Delete on site" in the Apps menu is made whenever the Librarius is, with the replies on or off (Ruling B12): on, it is made in
+    // the guild at READY and sends a member to the site; off, it is not made, and one made while they were on still answers within
+    // the three seconds, that deleting from the site is off. The replies also go off while the API runs, when Discord refuses the
+    // webhook and the outbox stops for good (the write routes are 503 then), so the command asks at each answer, not only now
+    // (rB11 M2); READY goes by what it is told now. A failure to make it leaves the command off and the rest as it is.
+    let command = null
+    try {
+      command = createCommand({ discord, store, guildId: GUILD_ID, repliesOn: () => outbox !== null && outbox.webhookRefused() === null })
+    } catch (err) {
+      console.error(`Librarius: the "Delete on site" command could not be set up, so it stays off: ${describeForLog(err)}`)
+    }
+    // What the webhook posts is the outbox's to store, whole: the import and the live feed must know it by its id, or a catch-up
+    // would store parts 2 and 3 of a reply as messages of their own, and the first part over the reply.
+    const webhookId = webhook === null ? null : webhook.id
+    // A part of a reply deleted in Discord takes the whole reply, and the store queues the deletion of the rest (store.siteDeleted). The
+    // import and the live feed then wake the outbox, which sleeps while it has nothing to do: without the kick, the rest would stay in
+    // Discord until the next write from the site. A kick before the outbox has started does nothing, and its start looks at all that is
+    // due. With the replies off there is no outbox, and nothing to wake.
+    const kickOutbox = outbox === null ? undefined : () => outbox.kick()
+    // The import may queue for Discord longer than a reader's request may: it is given a view of the REST client that
+    // waits up to a minute for its turn. Everything else keeps the five seconds.
+    const importer = createImport({
+      discord: discord.withMaxWait(60_000),
+      store,
+      forumId: librarius.forumId,
+      // Once the posts are listed, before the long read of their messages: the live feed takes in the posts it has just
+      // been told of. `ingest` is made below, and is only called once the import runs.
+      onPostsListed: () => ingest.load(),
+      webhookId,
+      kickOutbox,
+    })
+    const links = createLinkRefresh({ discord, store })
+    const ingest = createIngest({
+      store,
+      guild,
+      access,
+      forumId: librarius.forumId,
+      fetchMessage: discord.message,
+      // The gateway's READY starts the catch-up. A run already going is not shared: this queues one follow-up pass, which
+      // starts as the going one ends (librariusImport.js).
+      onReady: () => importer.run(),
+      webhookId,
+      kickOutbox,
+    })
+    // The command answers an interaction within the three seconds Discord gives, so it runs beside the live feed and never in front of it
+    // (librariusDispatch.js).
+    const onDispatch =
+      command === null
+        ? ingest.dispatch
+        : alongside(ingest.dispatch, command.dispatch, (err) =>
+            console.error(`Librarius: the command could not be handled: ${describeForLog(err)}`),
+          )
+    const gateway = createGateway({ discord, botToken: BOT_TOKEN, onDispatch })
+    librariusRoutes = createLibrariusHandler({
+      access,
+      store,
+      guild,
+      links,
+      importer,
+      roster,
+      guildId: GUILD_ID,
+      forumId: librarius.forumId,
+      configured: true,
+      // No outbox: the handler answers every write 503, and /librarius/me says that nobody can reply.
+      outbox,
+      form: replies.form,
+    })
+    // Run once the server is listening, and in this order: the repair of the replies of the site, the posts it listens to, the import (not waited for: it can
+    // take minutes), the import's timer (its first run is the one just started), the link timer, the gateway, and, with a
+    // webhook, the outbox and the upload sweeper. A step that fails is logged and the rest go on: the catch-up that follows READY
+    // loads the posts again, so a failed load only delays the live feed, and the import's timer tries a failed import again.
+    // Three things that the replies need are not steps of their own. The outbox takes the advisory lock (one process sends) as it
+    // starts, never rejects, and asks for the lock again every 30 seconds when another API holds it. The upload sweeper prunes the
+    // outbox on its own timer (at its first sweep, then hourly), and a prune that fails is logged and tried at the next sweep. The
+    // child process that runs the AutoMod patterns (librariusRegexWorker.js) starts the first time a reply is checked against a rule
+    // that has one; one that runs over its time is killed and the next reply gets a new one, and one that cannot run is logged once
+    // and makes that reply be refused, never sent unchecked (librariusSend.js).
+    startLibrarius = async () => {
+      // What an image that did not know the replies, or a webhook that was replaced, let the import write over them is put right before
+      // anything reads or writes the forum, and once is enough (it does nothing when there is nothing to put right). It runs with the
+      // replies off too: the damage is there whether or not they are on.
+      await librariusStep('the replies of the site could not be repaired', async () => {
+        const fixed = await store.repairSiteMessages()
+        if (fixed.removed + fixed.restored > 0) console.warn(`Librarius: repaired the replies of the site: ${fixed.restored} put right, ${fixed.removed} parts that had been stored as messages removed.`)
+      })
+      // The roster supplies the names and avatars on a page: warm it now (not waited for), so that a reader's first
+      // request does not wait on it.
+      librariusStep('the roster could not be warmed', () => roster.current())
+      await librariusStep('the posts could not be loaded', () => ingest.load())
+      librariusStep('the import could not start', () => importer.run())
+      await librariusStep('the import timer could not start', () => importer.start())
+      await librariusStep('the link refresh could not start', () => links.start())
+      await librariusStep('the gateway could not start', () => gateway.start())
+      if (outbox !== null) await librariusStep('the outbox could not start', () => outbox.start())
+      if (sweeper !== null) await librariusStep('the upload sweeper could not start', () => sweeper.start())
+    }
+  } catch (err) {
+    console.error(`Librarius: could not be set up, so every /librarius route answers 503: ${describeForLog(err)}`)
+  }
+}
+
 // Perk corrections, version history, privilege revocation — see perks.js.
 // The webhook is the reports one: leadership watches a single channel.
 const history = createHistoryStore(pool)
@@ -292,6 +485,8 @@ Bun.serve({
       if (deathwatchRes) return cors(deathwatchRes)
       const galleryRes = await gallery(request, url)
       if (galleryRes) return cors(galleryRes)
+      const librariusRes = await librariusRoutes(request, url)
+      if (librariusRes) return cors(librariusRes)
       const perksRes = await perks(request, url)
       if (perksRes) return cors(perksRes)
       const rosterPublicRes = await rosterPublicRoutes(request, url)
@@ -317,3 +512,14 @@ Bun.serve({
 })
 
 console.log(`Builds API listening on :${PORT}`)
+
+// A rejection nobody waited for, or an exception nobody caught, must not take a running API down: Bun exits on either
+// unless something is listening. Both are logged and never thrown again. They are registered only now that the server is
+// listening, and not at the top: a failure while starting (the port taken, a constructor that throws) has to end the
+// process, so that docker's `unless-stopped` starts it again. With the handler already in place that failure would be
+// logged and swallowed, and a timer (the gallery poll's) would keep a process alive with nothing listening.
+process.on('unhandledRejection', (reason) => logUnhandled('Unhandled rejection', reason))
+process.on('uncaughtException', (err) => logUnhandled('Uncaught exception', err))
+
+// Not waited for, and after Bun.serve: a slow database or a failing step must never keep the server from listening.
+startLibrarius().catch((err) => console.error(`Librarius: startup failed: ${describeForLog(err)}`))
