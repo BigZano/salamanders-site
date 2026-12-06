@@ -196,8 +196,10 @@ describe('isAdmin', () => {
   })
 
   it('reads no roles at all (someone not in the guild) as only @everyone', async () => {
-    expect(await make(route(guild())).roles.isAdmin(USER, null)).toBe(false)
-    expect(await make(route(guild({ roles: [{ id: GUILD, permissions: '8' }] }))).roles.isAdmin(USER, null)).toBe(true)
+    for (const none of [null, undefined]) {
+      expect(await make(route(guild())).roles.isAdmin(USER, none), String(none)).toBe(false)
+      expect(await make(route(guild({ roles: [{ id: GUILD, permissions: '8' }] }))).roles.isAdmin(USER, none), String(none)).toBe(true)
+    }
   })
 
   it('throws Upstream, not a TypeError, on a 200 whose body is not JSON', async () => {

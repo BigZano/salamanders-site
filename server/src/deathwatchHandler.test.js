@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { createDeathwatchHandler, namedIn } from './deathwatchHandler'
 import { createDeathwatchAccess } from './deathwatchAccess'
-import { Upstream } from './discordRoles'
+import { createDiscordRoles, Upstream } from './discordRoles'
 import { MAX_ACTIVE_ACCESS, MAX_BODY_BYTES } from './deathwatchValidate'
 import { etagOf } from './deathwatchEtag'
 
@@ -694,6 +694,35 @@ describe('the access list', () => {
     })
     expect((await list(call)).map((r) => r.id)).toEqual([USERS.desk.id, USERS.granted.id, USERS.granted.id])
     expect(store.events).toEqual([])
+  })
+
+  it('keeps everyone missing from the roster while Discord says to wait (a 429), and removes them only on its answer once the wait is over', async () => {
+    const missing = [USERS.granted.id, USERS.plain.id]
+    const { call, store, roles } = setup({ roster: rosterOf(everyone().filter((p) => !missing.includes(p.id))) })
+    store.give(USERS.granted.id, 'deathwatch')
+    store.give(USERS.plain.id, 'desk')
+    // The real lookup (discordRoles.js) on a clock the test owns, for the two missing people. Its Discord says to wait
+    // three seconds, and after that says of anyone that they are not in the server.
+    const clock = { t: 1_000_000 }
+    const discord = { limited: true }
+    const fetchImpl = async () => new Response('{}', discord.limited ? { status: 429, headers: { 'Retry-After': '3' } } : { status: 404 })
+    const real = createDiscordRoles({ fetchImpl, apiBase: 'https://d.test/api', guildId: '200000000000000100', botToken: 'bot', now: () => clock.t })
+    const live = roles.memberOf.getMockImplementation()
+    roles.memberOf.mockImplementation(async (id) => (missing.includes(id) ? real.memberOf(id) : live(id)))
+    const everyRow = [USERS.desk.id, USERS.granted.id, USERS.plain.id]
+    // The first is told to wait and the second is not asked at all: neither is proof of anything.
+    expect((await list(call)).map((r) => r.id)).toEqual(everyRow)
+    // Discord would now say both have left, but until the wait is over it is not asked, so still nothing is proved.
+    discord.limited = false
+    clock.t += 2_999
+    expect((await list(call)).map((r) => r.id)).toEqual(everyRow)
+    expect(store.events).toEqual([])
+    clock.t += 1
+    expect((await list(call)).map((r) => r.id)).toEqual([USERS.desk.id])
+    expect(store.events).toEqual([
+      { id: USERS.granted.id, kind: 'deathwatch', actor: 'left-guild', action: 'removed' },
+      { id: USERS.plain.id, kind: 'desk', actor: 'left-guild', action: 'removed' },
+    ])
   })
 
   it('forgets cached verdicts when it removes someone, so their access ends at once', async () => {
