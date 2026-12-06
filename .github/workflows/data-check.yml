@@ -25,6 +25,10 @@ jobs:
         with:
           node-version: 24.22.1
       - run: bun install --frozen-lockfile
+        env:
+          # `bun install` installs husky, which would put the repo's git hooks in the runner's checkout. The pre-push hook is
+          # the merge gate for a person's machine; here it would run on the pull request branch's push and stop it.
+          HUSKY: '0'
 
       - name: Check official patch feed
         id: patch
