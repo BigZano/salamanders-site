@@ -10,6 +10,7 @@
  */
 import { Upstream } from './discordRoles.js'
 import { sanitizeText } from './perkCorrectionsCore.js'
+import { postWebhook } from './webhook.js'
 
 export const MEDIUMS = ['text', 'voice', 'dm', 'other']
 const DATE = /^\d{4}-\d{2}-\d{2}$/
@@ -37,15 +38,14 @@ export function createReportsHandler({ roles, store, reporterRoleId, reviewerRol
 
   function notify(id) {
     if (!webhookUrl) return
-    fetchImpl(webhookUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      // Id and link only — the report itself stays behind the role check.
-      body: JSON.stringify({
-        content: `New member report #${id} — review: ${siteUrl || ''}/reports/review`,
-        allowed_mentions: { parse: [] },
-      }),
-    }).catch(log)
+    // Id and link only — the report itself stays behind the role check. A post that fails logs no part of the webhook's URL.
+    postWebhook({
+      url: webhookUrl,
+      content: `New member report #${id} — review: ${siteUrl || ''}/reports/review`,
+      what: 'Reports webhook',
+      fetchImpl,
+      log,
+    })
   }
 
   async function route(request, url, user) {

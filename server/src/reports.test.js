@@ -122,12 +122,29 @@ describe('filing', () => {
     expect((await call('member', 'POST', '/reports', { ...GOOD, medium: 'carrier pigeon' })).status).toBe(400)
   })
 
-  it('still files when the webhook fails', async () => {
+  it('still files when the webhook fails, and logs one fixed line that holds none of its address', async () => {
+    // What Bun's fetch throws: the whole address, password and all, in `path`. Here it is in the message and the cause too.
+    const hook = 'https://discord.test/api/webhooks/111111111111111111/INVENTED-TOKEN'
+    const down = Object.assign(new TypeError(`Unable to connect to ${hook}`, { cause: new Error(hook) }), { path: hook, code: 'ECONNREFUSED' })
     const log = vi.fn()
-    const { call } = setup({ fetchImpl: vi.fn().mockRejectedValue(new Error('down')), log })
+    const { call } = setup({ webhookUrl: hook, fetchImpl: vi.fn().mockRejectedValue(down), log })
     expect((await call('member', 'POST', '/reports', GOOD)).status).toBe(201)
     await new Promise((r) => setTimeout(r))
-    expect(log).toHaveBeenCalled()
+    expect(log.mock.calls).toEqual([['Reports webhook: the webhook post failed (ECONNREFUSED)']])
+  })
+
+  it('still files when the webhook answers with a refusal, and logs its status only', async () => {
+    const log = vi.fn()
+    const { call } = setup({ fetchImpl: vi.fn().mockResolvedValue(new Response('{"message":"Unknown Webhook"}', { status: 404 })), log })
+    expect((await call('member', 'POST', '/reports', GOOD)).status).toBe(201)
+    await new Promise((r) => setTimeout(r))
+    expect(log.mock.calls).toEqual([['Reports webhook: the webhook answered 404']])
+  })
+
+  it('posts nothing when no webhook is set', async () => {
+    const { call, fetchImpl } = setup({ webhookUrl: null })
+    expect((await call('member', 'POST', '/reports', GOOD)).status).toBe(201)
+    expect(fetchImpl).not.toHaveBeenCalled()
   })
 
   it('shows a reporter only their own reports, status fields only', async () => {
