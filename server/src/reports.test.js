@@ -2,8 +2,9 @@ import { describe, it, expect, vi } from 'vitest'
 import { createReportsHandler, validate } from './reports'
 import { Upstream } from './discordRoles'
 
-const MEMBER = '1377787723976409211'
-const RECLUSIARCH = '1323334632904855592'
+// Invented role ids: the handler is given the two it checks for, so nothing here depends on the guild's own.
+const MEMBER = '200000000000000001'
+const RECLUSIARCH = '200000000000000002'
 const USERS = {
   member: { id: '100000000000000001', username: 'member', roles: [MEMBER] },
   recl: { id: '100000000000000002', username: 'recl', roles: [MEMBER, RECLUSIARCH] },
