@@ -29,6 +29,13 @@ describe('pre-push hook', () => {
     expect(lines.filter((line) => /node_modules\/\.bin\/bun/.test(line))).toEqual([])
   })
 
+  it('says so and stops when no Bun is on the PATH, before it runs anything', () => {
+    const guard = at('command -v bun')
+    expect(guard).toBeGreaterThan(at('export PATH="$PWD/node_modules/.bin:$PATH"'))
+    expect(guard).toBeLessThan(at('librariusRegexSmoke.js'))
+    expect(hook).toMatch(/if ! command -v bun >\/dev\/null 2>&1; then\n(?:  echo "[^"\n]+" >&2\n)+  exit 1\nfi\n/)
+  })
+
   it('runs no mutation testing', () => {
     expect(lines.filter((line) => /mutation|stryker/i.test(line))).toEqual([])
   })

@@ -7,6 +7,11 @@
 # Bun is the one on the PATH, as for every line below: it is not a dependency, so `bun install` puts none in node_modules,
 # and a path into it is one a fresh clone does not have. One that is there all the same comes first on the PATH and wins.
 export PATH="$PWD/node_modules/.bin:$PATH"
+if ! command -v bun >/dev/null 2>&1; then
+  echo "pre-push: bun is not on PATH. The Librarius regex smoke check only proves anything on Bun, and the rest of the gate" >&2
+  echo "runs through it too: install Bun (https://bun.sh/, see CONTRIBUTING.md) or put it on PATH, then push again." >&2
+  exit 1
+fi
 bun server/src/librariusRegexSmoke.js || exit 1
 bun run build >/dev/null && node scripts/check-csp.mjs dist || exit 1
 bun run test || exit 1
