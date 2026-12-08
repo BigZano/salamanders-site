@@ -5,9 +5,9 @@
  * from the host, with the working directory the `server/` folder of the checkout that holds `.env` (Bun reads `.env`
  * from there; a worktree has none), and this file's path after it:
  *
- *   ../node_modules/.bin/bun src/librariusProbeRun.js                 the run
- *   ../node_modules/.bin/bun src/librariusProbeRun.js --automod       the run, and step 7 as well
- *   ../node_modules/.bin/bun src/librariusProbeRun.js --dry-run       prints what it would send; calls nothing
+ *   bun src/librariusProbeRun.js                 the run
+ *   bun src/librariusProbeRun.js --automod       the run, and step 7 as well
+ *   bun src/librariusProbeRun.js --dry-run       prints what it would send; calls nothing
  *
  * Settings: DISCORD_BOT_TOKEN, DISCORD_GUILD_ID, LIBRARIUS_CHANNEL_ID and LIBRARIUS_PROBE_CHANNEL_ID (the test forum);
  * DISCORD_API_BASE as everywhere else. It exits 2, before it sends or creates anything, when LIBRARIUS_PROBE_CHANNEL_ID is

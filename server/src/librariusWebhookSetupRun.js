@@ -5,9 +5,9 @@
  * folder of the checkout that holds `.env` (Bun reads `.env` from there; a worktree has none), and this file's path after
  * it:
  *
- *   ../node_modules/.bin/bun src/librariusWebhookSetupRun.js                     makes the webhook
- *   ../node_modules/.bin/bun src/librariusWebhookSetupRun.js --print-existing    also prints the address of one that is there
- *   ../node_modules/.bin/bun src/librariusWebhookSetupRun.js --dry-run           says what it would call; calls nothing
+ *   bun src/librariusWebhookSetupRun.js                     makes the webhook
+ *   bun src/librariusWebhookSetupRun.js --print-existing    also prints the address of one that is there
+ *   bun src/librariusWebhookSetupRun.js --dry-run           says what it would call; calls nothing
  *
  * Settings: DISCORD_BOT_TOKEN, DISCORD_GUILD_ID and LIBRARIUS_CHANNEL_ID (the Librarius forum); DISCORD_API_BASE as
  * everywhere else. It exits 2, before it calls anything, when one of them is missing or is not what it should be or when an
