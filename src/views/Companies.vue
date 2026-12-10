@@ -4,6 +4,7 @@ import companies from '../data/companies.json'
 import PageHeader from '../components/PageHeader.vue'
 import DeathwatchBanner from '../components/company/DeathwatchBanner.vue'
 import CompanyArticle from '../components/company/CompanyArticle.vue'
+import IndexReturn from '../components/company/IndexReturn.vue'
 import HighCommandPlaceholder from '../components/company/HighCommandPlaceholder.vue'
 import RanksPlaceholder from '../components/company/RanksPlaceholder.vue'
 import ToolsPlaceholder from '../components/company/ToolsPlaceholder.vue'
@@ -191,6 +192,7 @@ function backToIndex() {
         @toggle="open.toggle('unassigned')"
       />
     </template>
+    <IndexReturn @index="backToIndex" />
   </section>
 </template>
 
