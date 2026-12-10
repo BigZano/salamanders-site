@@ -2021,12 +2021,12 @@ describe('automodMatcher: keywords of several pieces and joiners that are no let
   it('finds the first match that the list of every span says, through gaps of up to 60 and the decoys of middle pieces (the property)', () => {
     // Long runs of `x` between the pieces, so that the first place of a middle piece is often too far from the next piece, where a later one is not.
     // A decoy is a place of a middle piece too far from the next piece, before one that is not (`a x25 b x25 b x40 c` for `a*b*c`). The texts are
-    // built from a keyword: each piece, with a second place of it now and then, and runs of `x` of any length up to 58 between them, with a
+    // built from a keyword: each piece, with a second place of it every other time or so, and runs of `x` of any length up to 58 between them, with a
     // joiner or a space put in at times; the other keywords and the allow list are made of the same pieces.
     const piece = fc.constantFrom('a', 'b', 'c', 'ab', 'bc', 'a-', '1')
     const keyword = fc.record({ pieces: fc.array(piece, { minLength: 2, maxLength: 4 }), lead: fc.boolean(), trail: fc.boolean() })
     const run = fc.integer({ min: 0, max: 58 }).map((n) => 'x'.repeat(n))
-    const step = fc.tuple(fc.constantFrom(0, 0, 0, 1), run, run, fc.constantFrom('', '', '', '', '-', ' ', 'a', 'c'))
+    const step = fc.tuple(fc.constantFrom(0, 1), run, run, fc.constantFrom('', '', '', '', '-', ' ', 'a', 'c'))
     const built = keyword.chain((k) =>
       fc.tuple(
         fc.constant(k),
