@@ -59,6 +59,7 @@ const { findMessage, openableKeys, allOpen, toggleAll, toggleInfirmary, jumpToBr
   infirmaryOpen,
   viewerId,
   loadInfirmary,
+  clearSearch: () => (query.value = ''),
 })
 // Dev only, with the fixture on: links that flip the page between its scenes.
 const devScenes = import.meta.env.DEV && import.meta.env.VITE_ROSTER_FIXTURE ? SCENES : null

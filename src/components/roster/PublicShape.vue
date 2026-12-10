@@ -20,7 +20,8 @@ const styleOf = (item) => ({ '--h': item.heat.h, '--hp': item.heat.hp, '--hn': i
 
 <template>
   <div class="rs-shape">
-    <RosterRank v-if="extraHeads" class="rs-shape-heads" :row="extraHeads" :branch="branch" :image-ready="false" />
+    <!-- a public bar is always embedded under a company: "Ranks" is its h3, so these heads sit at h4 -->
+    <RosterRank v-if="extraHeads" class="rs-shape-heads" :row="extraHeads" :branch="branch" :image-ready="false" :level="4" />
     <ul v-if="items.length" class="rs-shape-rows">
       <li
         v-for="item in items"

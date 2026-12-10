@@ -12,6 +12,8 @@ defineProps({
   imageReady: { type: Boolean, default: true },
   spine: { type: Boolean, default: true },
   withTier: { type: Boolean, default: true },
+  // the heading level of each rank's label, handed on to RosterRank
+  level: { type: Number, default: 3 },
 })
 
 const styleOf = (item) => ({ '--s': item.s, '--h': item.heat.h, '--hp': item.heat.hp, '--hn': item.heat.hn })
@@ -33,11 +35,11 @@ const styleOf = (item) => ({ '--s': item.s, '--h': item.heat.h, '--hp': item.hea
           <RosterMember v-for="m in item.members" :key="m.id" :member="m" :branch="branch" :image-ready="imageReady" />
         </ul>
       </div>
-      <RosterRank v-else-if="item.type === 'lateral'" :row="item.row" :branch="branch" :with-tier="withTier" :image-ready="imageReady" />
+      <RosterRank v-else-if="item.type === 'lateral'" :row="item.row" :branch="branch" :with-tier="withTier" :image-ready="imageReady" :level="level" />
       <div v-else-if="item.rows.length > 1" class="rs-peers">
-        <RosterRank v-for="r in item.rows" :key="r.rank.key" :row="r" :branch="branch" :with-tier="withTier" :image-ready="imageReady" />
+        <RosterRank v-for="r in item.rows" :key="r.rank.key" :row="r" :branch="branch" :with-tier="withTier" :image-ready="imageReady" :level="level" />
       </div>
-      <RosterRank v-else :row="item.rows[0]" :branch="branch" :with-tier="withTier" :image-ready="imageReady" />
+      <RosterRank v-else :row="item.rows[0]" :branch="branch" :with-tier="withTier" :image-ready="imageReady" :level="level" />
     </div>
   </div>
 </template>

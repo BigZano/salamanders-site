@@ -13,7 +13,7 @@ defineProps({
 <template>
   <section v-if="banner.hero" class="rs-high-command surface" data-jump="high-command" aria-label="High Command">
     <div class="rs-hero-block">
-      <p class="rs-dais-label">High Command</p>
+      <h2 class="rs-dais-label">High Command</h2>
       <div class="rs-row" :data-rank="banner.hero.rank.key">
         <h3 class="rs-hero-rank">{{ banner.hero.rank.label }}</h3>
         <ul class="rs-hero-list">
@@ -61,6 +61,7 @@ defineProps({
   margin: 0 0 0.9rem;
   font-family: var(--font-mono);
   font-size: max(0.68rem, var(--text-floor));
+  font-weight: 400; /* a heading for the outline, set as the small label it was */
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--color-gold);

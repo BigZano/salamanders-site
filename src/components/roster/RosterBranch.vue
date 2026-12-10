@@ -24,6 +24,10 @@ const embedded = computed(() => props.variant === 'embedded')
 const title = computed(() => (embedded.value ? 'Ranks' : props.branch.label))
 // a real branch (own page or embedded) as against the Unassigned panel
 const ofBranch = computed(() => props.variant !== 'unassigned')
+// The title's heading level. Embedded, the bar sits under its company's h2; Unassigned sits under the
+// Muster's h2. The head label and the ranks in the ladder are one level below the title, so none of them
+// reads as the title's sibling.
+const level = computed(() => (props.variant === 'branch' ? 2 : 3))
 
 // Avatars inside the body are requested the first time the branch opens, and kept
 // after: a closed body costs no image requests, and re-closing doesn't unload them.
@@ -48,7 +52,7 @@ const bodyId = `rs-body-${props.branch.key}`
   >
     <div class="rs-bar">
       <span v-if="!embedded" class="rs-sigil" aria-hidden="true">{{ branch.sigil }}</span>
-      <component :is="embedded ? 'h3' : 'h2'" class="rs-title">
+      <component :is="`h${level}`" class="rs-title">
         <span v-if="embedded" class="stud" aria-hidden="true" />
         <button
           v-if="branch.openable"
@@ -65,7 +69,7 @@ const bodyId = `rs-body-${props.branch.key}`
       </component>
 
       <div v-if="branch.head" class="rs-head">
-        <h3 class="rs-head-label">{{ branch.head.rank.label }}</h3>
+        <component :is="`h${level + 1}`" class="rs-head-label">{{ branch.head.rank.label }}</component>
         <span v-if="branch.head.vacant" class="rs-vacant">
           <svg viewBox="0 0 32 32" aria-hidden="true"><polygon points="8,3 24,3 30,16 24,29 8,29 2,16" /></svg>
           Vacant
@@ -95,6 +99,7 @@ const bodyId = `rs-body-${props.branch.key}`
             :image-ready="opened"
             :spine="ofBranch"
             :with-tier="ofBranch"
+            :level="level + 1"
           />
         </slot>
       </div>

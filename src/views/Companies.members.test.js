@@ -380,6 +380,39 @@ describe('Companies: Find me, Expand all, status links and deep links', () => {
     expect(isOpen(w, 'company-6')).toBe(true)
   })
 
+  it('Find me clears a search that hides the viewer’s company, then opens it and centres their chip', async () => {
+    asViewer(brother)
+    const w = await render()
+    await w.find('.c-search').setValue('forge')
+    await w.find('.rs-find').trigger('click')
+    await flushPromises()
+    expect(w.find('.c-search').element.value).toBe('')
+    expect(isOpen(w, 'company-3')).toBe(true)
+    expect(scrolled.some((el) => el.dataset?.id === brother)).toBe(true)
+  })
+
+  it('a status link clears a search that hides its branch, then opens and scrolls to it', async () => {
+    const w = await render()
+    await w.find('.c-search').setValue('forge')
+    const vacant = w.findAll('.rs-status button').find((b) => b.text().includes('vacant post'))
+    await vacant.trigger('click')
+    await flushPromises()
+    expect(w.find('.c-search').element.value).toBe('')
+    expect(isOpen(w, 'company-6')).toBe(true)
+    expect(scrolled.some((el) => el.dataset?.jump === 'company-6')).toBe(true)
+  })
+
+  it('a status link keeps a search that already shows its branch', async () => {
+    const w = await render()
+    const vacant = w.findAll('.rs-status button').find((b) => b.text().includes('vacant post'))
+    const company6 = companies.find((c) => c.branch === 'company-6')
+    await w.find('.c-search').setValue(company6.title)
+    await vacant.trigger('click')
+    await flushPromises()
+    expect(w.find('.c-search').element.value).toBe(company6.title)
+    expect(isOpen(w, 'company-6')).toBe(true)
+  })
+
   it('a /companies#third link scrolls to that company and opens its bar once the roster arrives', async () => {
     window.history.replaceState(null, '', '/companies#third')
     const w = await render()

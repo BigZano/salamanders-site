@@ -16,6 +16,12 @@ describe('RosterBanner', () => {
     expect(root.attributes('aria-label')).toBe('High Command')
   })
 
+  it('heads the section with an h2, so its rank h3s sit under it and not straight under the page h1', () => {
+    const w = render()
+    expect(w.find('h2').text()).toBe('High Command')
+    expect(w.find('h3.rs-hero-rank').text()).toBe(banner.hero.rank.label)
+  })
+
   it('puts the hero first, with its rank label and id', () => {
     const w = render()
     const first = w.find('li.rs-member')
