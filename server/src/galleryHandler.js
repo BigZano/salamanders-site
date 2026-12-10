@@ -1,6 +1,5 @@
 /**
- * The Reliquarium routes (members-only art and clips galleries; see
- * docs/superpowers/specs/2026-11-02-reliquarium-design.md). Modeled on deathwatchHandler.js.
+ * The Reliquarium routes (members-only art and clips galleries). Modeled on deathwatchHandler.js.
  *
  * Gates, in order: an unknown route is 404; an unconfigured Reliquarium (no R2 or no clips channel) is 503;
  * then galleryAccess.js gives a live verdict: none is 401, Discord down is 503. /gallery/me answers any

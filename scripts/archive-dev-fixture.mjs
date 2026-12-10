@@ -8,7 +8,7 @@
  * ARCHIVE_DEV_PORT overrides Vite's port (default 5173).
  *
  * If the docker e2e stack has run on this machine, e2e/.archive and public/archive-e2e may be root-owned and
- * this script cannot replace them; clear them first (see the e2e notes in docs/handoff).
+ * this script cannot replace them; clear them first.
  */
 import { rm, writeFile } from 'node:fs/promises'
 import { randomBytes } from 'node:crypto'

@@ -1,8 +1,7 @@
 /**
  * The roster as data. Pure: raw Discord guild-member objects in, the order of
  * battle out; no I/O, no clock. Placement is by role; the one place a name
- * decides is servitor detection (routeOf). Rules and ladder:
- * docs/superpowers/specs/2026-10-13-roster-design.md and rosterLadder.js.
+ * decides is servitor detection (routeOf). The ladder is in rosterLadder.js.
  */
 import {
   ALL_RANKS,

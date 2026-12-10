@@ -1,7 +1,6 @@
 /**
  * Snapshot the retired accolade roles and their holders into archive-export/legacy-accolades.json,
- * the gitignored input of the Legacy Accolades page (see
- * docs/superpowers/specs/2026-10-16-legacy-accolades-design.md). Read-only against Discord.
+ * the gitignored input of the Legacy Accolades page. Read-only against Discord.
  *
  *   DISCORD_BOT_TOKEN=... node scripts/snapshot-legacy-accolades.mjs --roles <id>,<id>,... [--prune] [--fresh] [--out <file>]
  *

@@ -47,8 +47,7 @@ then `seal --publish`) requires updating `ARCHIVE_KEY` here and redeploying.
 XVIIILegion members file; Reclusiarchs claim, resolve or escalate (via a
 pre-filled link to High Command's official form); Administrators read and can
 reopen. Roles are checked live against Discord on every request. Reports and
-their `report_events` audit rows are kept permanently. Design:
-`docs/superpowers/specs/2026-09-26-member-reports-design.md`.
+their `report_events` audit rows are kept permanently.
 
 Env: `REPORTS_WEBHOOK_URL` (secret; leadership channel ping, id + link only),
 optional `REPORTER_ROLE_ID` / `RECLUSIARCH_ROLE_ID` overrides.
@@ -88,9 +87,8 @@ is refused with the position of the fault (`company 3, entry 2`), not the text.
 
 ## Deathwatch (`/deathwatch/*`)
 
-The Discord-role-gated Deathwatch area ("Watch Fortress Ebonhold"). Design:
-`docs/superpowers/specs/2026-10-20-deathwatch-design.md`. Access comes from Discord roles, asked live (the bot only
-reads them: it never gives or removes a role), and from what the Watch Commander gives people by hand in
+The Discord-role-gated Deathwatch area ("Watch Fortress Ebonhold"). Access comes from Discord roles, asked live (the bot
+only reads them: it never gives or removes a role), and from what the Watch Commander gives people by hand in
 Administratum → Access (`deathwatch_access`). Commander status comes only from the Commander role. Reads (`/me`,
 `/data`, `/deployment`, `/members`, `GET /access`) reuse a verdict for 30 seconds; every write checks Discord afresh,
 and every access change drops the cached verdicts. Any Discord failure answers 503: the area fails closed.
@@ -142,8 +140,7 @@ image, then restart the API. An image with `deathwatch_access` needs `schema.sql
 ## Reliquarium (`/gallery/*`)
 
 Members-only galleries: gameplay clips polled from a Discord channel, and artwork
-(uploaded on the site, or a picture posted in that channel) approved before anyone sees it. Design:
-`docs/superpowers/specs/2026-11-02-reliquarium-design.md`. Access is the
+(uploaded on the site, or a picture posted in that channel) approved before anyone sees it. Access is the
 XVIIIth Legion role (`REPORTER_ROLE_ID`), or being the guild owner or an
 Administrator. An approver is someone with access who also holds the Reclusiarch,
 Captain, Legion Hierarchy or curator role, or is an Administrator. Roles are asked

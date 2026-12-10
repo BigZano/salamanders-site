@@ -28,7 +28,7 @@ create table if not exists builds (
 create index if not exists builds_class_name_idx on builds (class_name);
 create index if not exists builds_author_idx on builds (author_discord_id);
 
--- Member incident reports (see docs/superpowers/specs/2026-09-26-member-reports-design.md).
+-- Member incident reports.
 -- Kept permanently: nothing in the API deletes a report or an event.
 create table if not exists reports (
   id                   bigserial primary key,
@@ -66,8 +66,7 @@ create table if not exists report_events (
 
 create index if not exists report_events_report_idx on report_events (report_id);
 
--- Perk corrections and version history
--- (see docs/superpowers/specs/2026-09-27-perk-corrections-design.md).
+-- Perk corrections and version history.
 -- Nothing in the API deletes from these tables.
 alter table builds add column if not exists deleted_at timestamptz;
 alter table builds add column if not exists deleted_by text;
@@ -122,7 +121,7 @@ create table if not exists privilege_revocations (
 create unique index if not exists privilege_revocations_open_idx
   on privilege_revocations (discord_id) where lifted_at is null;
 
--- Deathwatch area (see docs/superpowers/specs/2026-10-20-deathwatch-design.md).
+-- Deathwatch area.
 -- The API deletes only deathwatch_docs rows (op 'delete'); the history keeps what they held.
 create table if not exists deathwatch_docs (
   col         text not null check (col in ('teams', 'cfg', 'archive')),
@@ -192,7 +191,7 @@ create table if not exists company_notables (
   updated_at  timestamptz not null default now()
 );
 
--- Reliquarium: members-only art and clips galleries (see docs/superpowers/specs/2026-11-02-reliquarium-design.md).
+-- Reliquarium: members-only art and clips galleries.
 -- Nothing in the API deletes from these three tables; status and the event trail carry the history.
 -- A Discord message with several attachments is several rows sharing discord_message_id; an embed row uses the
 -- link's URL as its attachment id.
