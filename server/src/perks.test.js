@@ -4,7 +4,7 @@ import { createPrivileges, ROLE_IDS as R } from './privileges'
 import { Upstream } from './discordRoles'
 
 const USERS = {
-  member: { id: '100000000000000001', username: 'member', roles: ['1377787723976409211'] },
+  member: { id: '100000000000000001', username: 'member', roles: ['200000000000000001'] },
   tm: { id: '100000000000000002', username: 'tm', roles: [R.techmarine] },
   tm2: { id: '100000000000000006', username: 'tm2', roles: [R.techmarine] },
   forge: { id: '100000000000000003', username: 'forge', roles: [R.forge] },

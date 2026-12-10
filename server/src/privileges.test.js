@@ -9,7 +9,7 @@ describe('privilegesFrom', () => {
     ['mechadendrite', [R.mechadendrite], { editor: true, historyViewer: true, moderator: true, revoker: null }],
     ['forge', [R.forge], { editor: true, historyViewer: true, moderator: true, revoker: 'forge' }],
     ['hierarchy', [R.hierarchy], { editor: true, historyViewer: true, moderator: false, revoker: null }],
-    ['plain member', ['1377787723976409211'], { editor: false, historyViewer: false, moderator: false, revoker: null }],
+    ['plain member', ['200000000000000001'], { editor: false, historyViewer: false, moderator: false, revoker: null }],
   ])('%s', (_, roles, want) => {
     expect(p(roles)).toMatchObject(want)
   })
