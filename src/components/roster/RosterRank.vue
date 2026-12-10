@@ -10,6 +10,8 @@ defineProps({
   // data-tier belongs to branch rows only
   withTier: { type: Boolean, default: false },
   imageReady: { type: Boolean, default: true },
+  // the label's heading level: one below whatever titles the rows (a bar embedded in a company starts lower)
+  level: { type: Number, default: 3 },
 })
 </script>
 
@@ -20,9 +22,9 @@ defineProps({
     :data-tier="withTier ? row.rank.tier : undefined"
     :data-lateral="row.rank.lateral ? '' : undefined"
   >
-    <h3 class="rs-rank-label">
+    <component :is="`h${level}`" class="rs-rank-label">
       {{ row.rank.label }}<span class="rs-count">{{ row.members.length }}</span>
-    </h3>
+    </component>
     <ul class="rs-chips">
       <RosterMember v-for="m in row.members" :key="m.id" :member="m" :branch="branch" :image-ready="imageReady" />
     </ul>
