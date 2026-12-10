@@ -20,6 +20,22 @@ describe('pre-push hook', () => {
     }
   })
 
+  // Bun is not a dependency of this repository: `bun install` puts none in node_modules, so a path into it is one a fresh
+  // clone and a CI runner do not have. The hook's PATH line still lets a Bun that someone did put there win.
+  it('runs the smoke check on the Bun the PATH has, first, and names no Bun inside node_modules', () => {
+    expect(lines[at('librariusRegexSmoke.js')]).toBe('bun server/src/librariusRegexSmoke.js || exit 1')
+    expect(at('librariusRegexSmoke.js')).toBeLessThan(at('bun run build'))
+    expect(at('export PATH="$PWD/node_modules/.bin:$PATH"')).toBeLessThan(at('librariusRegexSmoke.js'))
+    expect(lines.filter((line) => /node_modules\/\.bin\/bun/.test(line))).toEqual([])
+  })
+
+  it('says so and stops when no Bun is on the PATH, before it runs anything', () => {
+    const guard = at('command -v bun')
+    expect(guard).toBeGreaterThan(at('export PATH="$PWD/node_modules/.bin:$PATH"'))
+    expect(guard).toBeLessThan(at('librariusRegexSmoke.js'))
+    expect(hook).toMatch(/if ! command -v bun >\/dev\/null 2>&1; then\n(?:  echo "[^"\n]+" >&2\n)+  exit 1\nfi\n/)
+  })
+
   it('runs no mutation testing', () => {
     expect(lines.filter((line) => /mutation|stryker/i.test(line))).toEqual([])
   })

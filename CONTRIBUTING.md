@@ -120,9 +120,10 @@ request is squashed (see Review and merge), so get it right. Small branches are 
 - **On `git commit`** the hook checks that no archive files, raw Discord exports, Deathwatch tracker backups or copies
   of the guild's member list are staged, and runs the tests. It is quick. Do not skip it: it is the only local check that stops them being
   committed.
-- **On `git push`** the hook also builds the site, checks its Content-Security-Policy and runs coverage, which the
-  maintainers call the full gate. That can take several minutes. Passing it is **not** required to merge, and CI does
-  not run it. If it is too slow, fails on code you did not touch, or you are pushing work in progress, push with
+- **On `git push`** the hook also runs a 2-second check of the Librarius on Bun, builds the site, checks its
+  Content-Security-Policy and runs coverage, which the maintainers call the full gate. It runs the `bun` on your PATH
+  (the one you installed in One-time setup) and stops with a message if there is none. That can take several minutes.
+  Passing it is **not** required to merge, and CI does not run it. If it is too slow, fails on code you did not touch, or you are pushing work in progress, push with
   `git push --no-verify` and say so in the pull request.
 - **Mutation testing** is in neither hook. The maintainers run it once, when a piece of work is finished, on the lines
   that work changed: `bun run test:mutation:changed main` (or the branch the work started from).

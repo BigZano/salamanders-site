@@ -398,20 +398,22 @@ never the Librarius, and prints what Discord answered to each. It is not part of
 
 Run it on the host, from the `server/` folder of the checkout that holds `server/.env` (`<main checkout>`: Bun reads `.env`
 from the working directory, and a worktree has none), with the path of the probe after it. While batch 2 is still in its own
-worktree (`<worktree>`), give the path from there. First a dry run, which prints what it would send and calls nothing:
+worktree (`<worktree>`), give the path from there. `bun` here and below is the Bun on the host's PATH: Bun is not one of
+this repository's dependencies, so `bun install` puts none in `node_modules` (if you keep one there all the same, call it
+by its path, `../node_modules/.bin/bun`). First a dry run, which prints what it would send and calls nothing:
 
 ```sh
-cd <main checkout>/server && ../node_modules/.bin/bun <worktree>/server/src/librariusProbeRun.js --dry-run
+cd <main checkout>/server && bun <worktree>/server/src/librariusProbeRun.js --dry-run
 ```
 
 then the real run, which is the same without `--dry-run`:
 
 ```sh
-cd <main checkout>/server && ../node_modules/.bin/bun <worktree>/server/src/librariusProbeRun.js
+cd <main checkout>/server && bun <worktree>/server/src/librariusProbeRun.js
 ```
 
 and add ` --automod` to it for step 7 as well (a keyword that your moderators' AutoMod alert channel may show). Once batch 2
-has landed on `main`, the path is the merged one, `cd <main checkout>/server && ../node_modules/.bin/bun src/librariusProbeRun.js`,
+has landed on `main`, the path is the merged one, `cd <main checkout>/server && bun src/librariusProbeRun.js`,
 with the same arguments.
 
 | Variable | Value |
@@ -733,7 +735,7 @@ merge of the site's half; the start-up, command and log checks can run as soon a
    path is `src/librariusWebhookSetupRun.js`. First a dry run, which says on the screen what it would call, and calls nothing:
 
    ```sh
-   cd <main checkout>/server && ../node_modules/.bin/bun <worktree>/server/src/librariusWebhookSetupRun.js --dry-run
+   cd <main checkout>/server && bun <worktree>/server/src/librariusWebhookSetupRun.js --dry-run
    ```
 
    To see a run that calls something, without Discord, it can be tried against the e2e stack's Discord mock (optional). The
@@ -743,9 +745,9 @@ merge of the site's half; the start-up, command and log checks can run as soon a
 
    ```sh
    cd "$(mktemp -d)"
-   <main checkout>/node_modules/.bin/bun <worktree>/e2e/discord-mock/server.js &
+   bun <worktree>/e2e/discord-mock/server.js &
    sleep 2
-   DISCORD_API_BASE=http://localhost:4400 DISCORD_BOT_TOKEN=unused-in-e2e DISCORD_GUILD_ID=<e2e guild id> LIBRARIUS_CHANNEL_ID=<e2e forum id> <main checkout>/node_modules/.bin/bun <worktree>/server/src/librariusWebhookSetupRun.js --print-existing
+   DISCORD_API_BASE=http://localhost:4400 DISCORD_BOT_TOKEN=unused-in-e2e DISCORD_GUILD_ID=<e2e guild id> LIBRARIUS_CHANNEL_ID=<e2e forum id> bun <worktree>/server/src/librariusWebhookSetupRun.js --print-existing
    kill %1
    ```
 
@@ -762,7 +764,7 @@ merge of the site's half; the start-up, command and log checks can run as soon a
    cd <main checkout>/server
    sed -i '/^LIBRARIUS_WEBHOOK_URL=$/d' .env
    [ -z "$(tail -c 1 .env)" ] || echo >> .env
-   ../node_modules/.bin/bun <worktree>/server/src/librariusWebhookSetupRun.js >> .env
+   bun <worktree>/server/src/librariusWebhookSetupRun.js >> .env
    grep -c '^LIBRARIUS_WEBHOOK_URL=' .env
    ```
 

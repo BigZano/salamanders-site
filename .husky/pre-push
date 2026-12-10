@@ -4,8 +4,15 @@
 # suite, then 100% coverage on the gated units, then (locally, where the plaintext exists) a build scan against real-content
 # sentinels. Mutation testing is not part of it: it runs once, when a piece of work is finished, on the lines that work
 # changed (bun run test:mutation:changed <base-ref>).
+# Bun is the one on the PATH, as for every line below: it is not a dependency, so `bun install` puts none in node_modules,
+# and a path into it is one a fresh clone does not have. One that is there all the same comes first on the PATH and wins.
 export PATH="$PWD/node_modules/.bin:$PATH"
-node_modules/.bin/bun server/src/librariusRegexSmoke.js || exit 1
+if ! command -v bun >/dev/null 2>&1; then
+  echo "pre-push: bun is not on PATH. The Librarius regex smoke check only proves anything on Bun, and the rest of the gate" >&2
+  echo "runs through it too: install Bun (https://bun.sh/, see CONTRIBUTING.md) or put it on PATH, then push again." >&2
+  exit 1
+fi
+bun server/src/librariusRegexSmoke.js || exit 1
 bun run build >/dev/null && node scripts/check-csp.mjs dist || exit 1
 bun run test || exit 1
 bun run test:coverage || exit 1
