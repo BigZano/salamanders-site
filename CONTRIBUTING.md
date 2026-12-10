@@ -69,10 +69,8 @@ milestones.
   git switch -c dw/standings upstream/feat/deathwatch
   ```
 
-  Read the design (`docs/superpowers/specs/2026-10-20-deathwatch-design.md`) and the build plan
-  (`docs/superpowers/plans/2026-10-20-deathwatch-foundation-and-shell.md`) first, and keep to the plan's file layout;
-  if a change does not fit it, ask before inventing a new one. `docs/handoff/2026-10-20-deathwatch-shell.md` says
-  what the area has so far. No `v-html` anywhere in the Deathwatch code: text from the database is shown by normal
+  Look at what the area already has first, keep to its existing file layout, and if a change does not fit it, ask
+  before inventing a new one. No `v-html` anywhere in the Deathwatch code: text from the database is shown by normal
   Vue interpolation.
 
   The **Download backup** button on the Manage pages saves a file full of real names. Keep it out of your repository

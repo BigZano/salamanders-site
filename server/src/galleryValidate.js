@@ -1,8 +1,7 @@
 /**
- * Limits and request validation for the Reliquarium (members-only art and clips galleries; see
- * docs/superpowers/specs/2026-11-02-reliquarium-design.md). Pure. Each parse returns clean fields, or an
- * error message string, the way deathwatchValidate.js does. A result holds only the fields that were parsed,
- * never an echo of whatever else the request carried.
+ * Limits and request validation for the Reliquarium (members-only art and clips galleries). Pure. Each parse
+ * returns clean fields, or an error message string, the way deathwatchValidate.js does. A result holds only the
+ * fields that were parsed, never an echo of whatever else the request carried.
  *
  * Free text must also be something Postgres can store: it rejects U+0000 and unpaired surrogates, as
  * deathwatchValidate.js does for its documents.

@@ -1,7 +1,7 @@
 /**
  * Member reports: XVIIIth Legion members file, Reclusiarchs review and either
  * resolve or escalate to High Command's official form, Admins watch and hold
- * a reopen failsafe. See docs/superpowers/specs/2026-09-26-member-reports-design.md.
+ * a reopen failsafe.
  *
  * Every role is checked live against Discord (discordRoles.js) on every
  * request; every uncertain path fails closed. Storage sits behind `store`

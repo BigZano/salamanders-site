@@ -2,8 +2,7 @@
  * Perk corrections: in-game fixes layered over the wiki bake. Pure, no I/O.
  * The API uses it to validate and to build the public document; the site
  * imports this same file (../../server/src/…) to render, so both sides apply
- * corrections identically. See
- * docs/superpowers/specs/2026-09-27-perk-corrections-design.md.
+ * corrections identically.
  *
  * Every weapon perk comes back with a stable `key`: its index in the bake,
  * or `c<correction id>` for an added perk. Saved builds reference perks by
@@ -27,8 +26,7 @@ const HORIZONTAL_WS = /[^\S\n]+/g
 
 /**
  * The one sanitizer every user-supplied text field goes through, on both the
- * API and the site, before validation or storage (spec amendment 2026-09-27,
- * see docs/superpowers/specs/2026-09-27-perk-corrections-design.md). Order:
+ * API and the site, before validation or storage. Order:
  * normalize line endings to \n, NFC-normalize, strip C0/C1 controls (tab and
  * newline are deferred to the whitespace step below, not stripped here),
  * strip every invisible format/filler character, normalize to NFC *again*

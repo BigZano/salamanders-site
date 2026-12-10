@@ -1,6 +1,6 @@
 /**
- * Legacy Accolades: validation and the view model for the sealed `legacy` payload
- * (docs/superpowers/specs/2026-10-16-legacy-accolades-design.md). Pure: no I/O, no globals.
+ * Legacy Accolades: validation and the view model for the sealed `legacy` payload. Pure: no I/O,
+ * no globals.
  * `auditLegacy` is what keeps a bad file out of the sealed bundle; `legacyView` is what the page renders.
  */
 export const LEGACY_FILE = 'legacy-accolades.json'

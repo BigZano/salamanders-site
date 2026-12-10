@@ -3,7 +3,7 @@
  * Node/Bun (seal script, tests) via WebCrypto. Layout of a sealed file:
  *   "LAR" 0x01 ‖ 12-byte nonce ‖ AES-256-GCM ciphertext ‖ 16-byte tag
  * AAD binds each file to "<format>|<logical path>" so ciphertexts can't be
- * swapped between names. See docs/superpowers/specs/2026-09-24-legion-archive-design.md.
+ * swapped between names.
  */
 export const FORMAT_VERSION = 1
 const MAGIC = Uint8Array.of(0x4c, 0x41, 0x52, FORMAT_VERSION)

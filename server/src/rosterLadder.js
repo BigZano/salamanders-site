@@ -1,8 +1,7 @@
 /**
  * The roster's role table: which Discord roles place a member, and in what
- * order. Rules: docs/superpowers/specs/2026-10-13-roster-design.md. Role ids
- * are the live guild's as of 2026-10-13 (ids are not secret; privileges.js and
- * index.js already carry them). Order within every list is the hierarchy,
+ * order. Role ids are the live guild's as of 2026-10-13 (ids are not secret;
+ * privileges.js and index.js already carry them). Order within every list is the hierarchy,
  * highest first. `tier` numbers a rank within its own list; ranks sharing a
  * tier are peers. A `variant` is a role that is the same rank as its owner,
  * within a company (Firedrake is 1st Company, Scout is 7th).
