@@ -266,7 +266,7 @@ if (librariusConfigured) {
         const moderators =
           reportsUrl === null
             ? undefined
-            : createNotifier({ url: reportsUrl, log: (err) => console.error(`Librarius outbox: the moderators could not be told: ${describeForLog(err)}`) })
+            : createNotifier({ url: reportsUrl, what: 'Librarius outbox: the moderators could not be told' })
         outbox = createOutbox({ store, webhook, discord, form: replies.form, guildId: GUILD_ID, notify: moderators })
         sweeper = createUploadSweeper({ store })
       } catch (err) {
@@ -379,7 +379,7 @@ if (librariusConfigured) {
 // The webhook is the reports one: leadership watches a single channel.
 const history = createHistoryStore(pool)
 const privileges = createPrivileges({ roles, store: history })
-const notify = createNotifier({ url: process.env.REPORTS_WEBHOOK_URL || null, suffix: ` · ${ALLOWED_ORIGIN}/history` })
+const notify = createNotifier({ url: process.env.REPORTS_WEBHOOK_URL || null, suffix: ` · ${ALLOWED_ORIGIN}/history`, what: 'History webhook' })
 const perks = createPerksHandler({
   roles,
   privileges,

@@ -10,6 +10,8 @@ export default {
     'server/src/librariusForm.js',
     'server/src/librariusSend.js',
     'server/src/librariusWebhook.js',
+    'server/src/webhook.js',
+    'server/src/reports.js',
     'server/src/librariusOutboxStore.js',
     'server/src/librariusOutbox.js',
     'server/src/librariusUploads.js',
