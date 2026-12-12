@@ -64,8 +64,9 @@ describe('routeOf', () => {
   it('lets any placing role beat a servitor-looking name', () => {
     const placing = [
       L.HIGH_COMMAND[2].id, L.CAPTAIN.id, L.VENERABLE_DREADNOUGHT.id, L.DREADNOUGHTS[0].id,
-      L.SPECIALTIES[0].head.id, L.SPECIALTIES[3].head.id, L.SPECIALTIES[1].ranks[1].id,
-      cr('battle-brother'), L.COMPANY_RANKS[4].variants[0].id, L.SPECIALTIES[3].ranks[0].variants[0].id, co(5),
+      L.SPECIALTIES[0].head.id, L.SPECIALTIES[3].head.id, L.SPECIALTIES[1].ranks[1].id, L.SPECIALTIES[3].ranks[0].id,
+      cr('battle-brother'), L.COMPANY_RANKS[4].variants[0].id,
+      L.SPECIALTIES[3].ranks.find((r) => r.key === 'company-chaplain').variants[0].id, co(5),
     ]
     for (const role of placing) expect(route([LEG, role], { name: 'Servitor Prime' }), role).toBe('roster')
   })
@@ -120,16 +121,17 @@ const LEG = L.LEGION_ROLE
 const spec = (key) => L.SPECIALTIES.find((s) => s.key === key)
 /**
  * Everyone placed anywhere in the main roster, flattened, each member once: acting
- * duplicates are dropped, and so is a High Command Captain's second appearance as
- * their company's head (the banner entry counts). Only that exact copy is dropped: a
- * banner member in a head row of any other company still counts.
+ * duplicates are dropped, and so is a High Command member's second appearance as a
+ * head — of their own company as its Captain, or of a specialty whose head role they
+ * hold (the banner entry counts). Only those exact copies are dropped: a banner
+ * member in a head row of any other company still counts.
  */
 const placed = (r) => {
   const banner = r.highCommand.flatMap((x) => x.members)
   const inBanner = new Set(banner.map((m) => m.id))
   return [
     ...banner,
-    ...r.branches.flatMap((b) => [...b.head.members.filter((m) => !m.acting && !(inBanner.has(m.id) && m.company === b.number)), ...b.aside, ...b.rows.flatMap((x) => x.members)]),
+    ...r.branches.flatMap((b) => [...b.head.members.filter((m) => !m.acting && !(inBanner.has(m.id) && (m.company === b.number || b.kind === 'specialty'))), ...b.aside, ...b.rows.flatMap((x) => x.members)]),
     ...r.unassigned.rows.flatMap((x) => x.members),
   ]
 }
@@ -242,8 +244,9 @@ describe('buildRoster: heads and branches', () => {
   })
 
   it('puts a Venerable Dreadnought in their own branch ahead of a Reclusiarch', () => {
-    const r = build(mem([LEG, L.VENERABLE_DREADNOUGHT.id, spec('reclusiam').head.id], { name: 'VD Recl' }))
+    const r = build(mem([LEG, L.VENERABLE_DREADNOUGHT.id, spec('reclusiam').ranks[0].id], { name: 'VD Recl' }))
     expect(names(branch(r, 'venerable-dreadnoughts').head.members)).toEqual(['VD Recl'])
+    expect(branch(r, 'reclusiam').rows).toEqual([])
     expect(branch(r, 'reclusiam').head.vacant).toBe(true)
     expect(placed(r)).toHaveLength(1)
   })
@@ -256,8 +259,9 @@ describe('buildRoster: heads and branches', () => {
   })
 
   it('draws a Dreadnought with a company aside ahead of a Reclusiarch', () => {
-    const r = build(mem([LEG, L.DREADNOUGHTS[0].id, spec('reclusiam').head.id, co(2)], { name: 'Dread Recl' }))
+    const r = build(mem([LEG, L.DREADNOUGHTS[0].id, spec('reclusiam').ranks[0].id, co(2)], { name: 'Dread Recl' }))
     expect(names(branch(r, 'company-2').aside)).toEqual(['Dread Recl'])
+    expect(branch(r, 'reclusiam').rows).toEqual([])
     expect(branch(r, 'reclusiam').head.vacant).toBe(true)
     expect(placed(r)).toHaveLength(1)
   })
@@ -309,14 +313,21 @@ describe('buildRoster: heads and branches', () => {
 })
 
 describe('buildRoster: specialties', () => {
-  it('heads Reclusiam with Reclusiarchs, ahead of specialty ranks but behind Captain', () => {
+  it('files Reclusiarchs as the top Reclusiam row; a Captain with a company outranks the rank', () => {
+    const reclusiarch = spec('reclusiam').ranks[0]
     const r = build(
-      mem([LEG, spec('reclusiam').head.id, spec('forge').ranks[1].id], { name: 'Recl' }),
-      mem([LEG, spec('reclusiam').head.id, L.CAPTAIN.id, co(2)], { name: 'Recl Cap' }),
+      mem([LEG, reclusiarch.id], { name: 'Recl' }),
+      mem([LEG, reclusiarch.id, L.CAPTAIN.id, co(2)], { name: 'Recl Cap' }),
     )
-    expect(names(branch(r, 'reclusiam').head.members)).toEqual(['Recl'])
+    expect(branch(r, 'reclusiam').rows.map((x) => [x.rank.key, names(x.members)])).toEqual([['reclusiarch-chaplain', ['Recl']]])
     expect(names(branch(r, 'company-2').head.members)).toEqual(['Recl Cap'])
-    expect(branch(r, 'forge').rows).toEqual([])
+    expect(branch(r, 'reclusiam').head.vacant).toBe(true)
+  })
+
+  it('places a Reclusiarch who also holds another specialty rank by specialty order', () => {
+    const r = build(mem([LEG, spec('reclusiam').ranks[0].id, spec('forge').ranks[1].id], { name: 'Recl Smith' }))
+    expect(names(rowOf(branch(r, 'forge'), 'techmarine'))).toEqual(['Recl Smith'])
+    expect(branch(r, 'reclusiam').rows).toEqual([])
   })
 
   it('builds each specialty waterfall in list order, with a company tag from roles', () => {
@@ -336,7 +347,7 @@ describe('buildRoster: specialties', () => {
   })
 
   it('files Company, Firedrake and Igniax Chaplains in the Reclusiam waterfall; Firedrake implies 1st when no company role', () => {
-    const [chap, igniax] = spec('reclusiam').ranks
+    const [, chap, igniax] = spec('reclusiam').ranks
     const r = build(
       mem([LEG, chap.id, co(3)], { name: 'Company C' }),
       mem([LEG, chap.variants[0].id], { name: 'Firedrake C' }),
@@ -578,6 +589,55 @@ describe('buildRoster: High Command Captains', () => {
     const v = owner.variants[0]
     const r = build(mem([LEG, hc(3), L.CAPTAIN.id, v.id], { name: 'Variant Master' }))
     expect(names(branch(r, `company-${v.company}`).head.members)).toEqual(['Variant Master'])
+  })
+})
+
+describe('buildRoster: High Command specialty heads', () => {
+  it('copies the Lord Chaplain into the Reclusiam head, while staying in the banner', () => {
+    const lc = mem([LEG, L.HIGH_COMMAND[4].id, co(4)], { name: 'Sanctity' })
+    const r = build(lc, mem([LEG, spec('reclusiam').ranks[0].id], { name: 'Recl' }))
+    const head = branch(r, 'reclusiam').head
+    expect(head.vacant).toBe(false)
+    expect(head.rank).toEqual({ key: 'lord-chaplain', label: 'Lord Chaplain', tier: 1 })
+    expect(head.members.map((m) => [m.name, m.company])).toEqual([['Sanctity', 4]])
+    expect(head.members[0]).not.toHaveProperty('acting')
+    expect(names(r.highCommand.at(-1).members)).toEqual(['Sanctity'])
+    expect(placed(r)).toHaveLength(2)
+  })
+
+  it('a Lord Chaplain who is also a Captain with a company heads both, and keeps the banner seat', () => {
+    const r = build(mem([LEG, L.HIGH_COMMAND[4].id, L.CAPTAIN.id, co(4), cmd(4)], { name: 'Sanctity Cap' }))
+    expect(names(branch(r, 'company-4').head.members)).toEqual(['Sanctity Cap'])
+    expect(names(branch(r, 'reclusiam').head.members)).toEqual(['Sanctity Cap'])
+    expect(names(r.highCommand[0].members)).toEqual(['Sanctity Cap'])
+    expect(placed(r)).toHaveLength(1)
+  })
+
+  it('any High Command member holding a specialty-head role also heads that specialty', () => {
+    const r = build(mem([LEG, L.HIGH_COMMAND[3].id, spec('librarius').head.id], { name: 'Master Lib' }))
+    expect(names(branch(r, 'librarius').head.members)).toEqual(['Master Lib'])
+    expect(names(r.highCommand[0].members)).toEqual(['Master Lib'])
+    expect(placed(r)).toHaveLength(1)
+  })
+
+  it('copies two Lord Chaplains sorted by name, deterministically', () => {
+    const a = mem([LEG, L.HIGH_COMMAND[4].id], { name: 'zeta' })
+    const b = mem([LEG, L.HIGH_COMMAND[4].id], { name: 'Alpha' })
+    expect(names(branch(build(a, b), 'reclusiam').head.members)).toEqual(['Alpha', 'zeta'])
+    expect(build(a, b)).toEqual(build(b, a))
+  })
+
+  it('does not copy an Infirmary-routed Lord Chaplain into the Reclusiam head', () => {
+    const r = build(mem([LEG, L.INFIRMARY_ROLE, L.HIGH_COMMAND[4].id], { name: 'Resting' }))
+    expect(branch(r, 'reclusiam').head.vacant).toBe(true)
+    expect(r.highCommand).toEqual([])
+  })
+
+  it('a lone Lord Chaplain leaves the Reclusiam rows empty but the head filled; Reclusiarchs alone leave it vacant', () => {
+    const lone = branch(build(mem([LEG, L.HIGH_COMMAND[4].id])), 'reclusiam')
+    expect(lone.rows).toEqual([])
+    expect(lone.head.vacant).toBe(false)
+    expect(branch(build(mem([LEG, spec('reclusiam').ranks[0].id])), 'reclusiam').head.vacant).toBe(true)
   })
 })
 

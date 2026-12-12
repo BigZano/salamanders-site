@@ -45,7 +45,8 @@ export function syntheticGuild(scale = 1) {
   const add = (roles, opts) => person([L.LEGION_ROLE, ...roles], opts)
 
   // High Command, with a Pyre Guard standing in as 2nd Company's acting head,
-  // and the Chapter Master also the 4th Company's Captain (banner and head row).
+  // the Chapter Master also the 4th Company's Captain (banner and head row),
+  // and the Lord Chaplain heading the Reclusiam (banner and that branch's head).
   add([L.HIGH_COMMAND[0].id])
   add([L.HIGH_COMMAND[2].id, co(2), cmd(2)])
   add([L.HIGH_COMMAND[2].id])
@@ -77,14 +78,14 @@ export function syntheticGuild(scale = 1) {
   add([L.DREADNOUGHTS[0].id, co(4)])
   add([L.DREADNOUGHTS[1].id, co(1)])
 
-  // Specialties, some with company tags.
+  // Specialties, some with company tags. The Reclusiam gets no head member here: the High Command Lord Chaplain above heads it.
   for (const s of L.SPECIALTIES) {
-    for (let i = 0; i < (s.key === 'forge' ? 2 : 1); i++) add([s.head.id, ...(i === 0 ? [] : [co(1)])])
+    if (s.key !== 'reclusiam') for (let i = 0; i < (s.key === 'forge' ? 2 : 1); i++) add([s.head.id, ...(i === 0 ? [] : [co(1)])])
     s.ranks.forEach((r, ri) => {
       for (let i = 0; i < 2 * scale; i++) add([r.id, ...(i === 0 ? [co(((ri + i) % 7) + 1)] : [])])
     })
   }
-  add([spec('reclusiam').ranks[0].variants[0].id]) // a Firedrake Chaplain with no company role
+  add([spec('reclusiam').ranks.find((r) => r.key === 'company-chaplain').variants[0].id]) // a Firedrake Chaplain with no company role
 
   // Legion members with no company or specialty role, and one with no rank at all.
   for (let i = 0; i < 4; i++) add([cr('battle-brother').id])

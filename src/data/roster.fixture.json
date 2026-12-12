@@ -2071,14 +2071,14 @@
         "label": "Reclusiam",
         "head": {
           "rank": {
-            "key": "reclusiarch-chaplain",
-            "label": "Reclusiarch Chaplain",
+            "key": "lord-chaplain",
+            "label": "Lord Chaplain",
             "tier": 1
           },
           "members": [
             {
-              "id": "900000000000000201",
-              "name": "Kaelen Marrow",
+              "id": "900000000000000004",
+              "name": "Fabrian Ashgrave",
               "avatar": null,
               "company": null
             }
@@ -2089,26 +2089,47 @@
         "rows": [
           {
             "rank": {
-              "key": "company-chaplain",
-              "label": "Company Chaplain",
+              "key": "reclusiarch-chaplain",
+              "label": "Reclusiarch Chaplain",
               "tier": 1
             },
             "members": [
               {
-                "id": "900000000000000202",
-                "name": "Lucan Marrow",
+                "id": "900000000000000201",
+                "name": "Kaelen Marrow",
                 "avatar": null,
                 "company": 1
               },
               {
+                "id": "900000000000000202",
+                "name": "Lucan Marrow",
+                "avatar": null,
+                "company": null
+              }
+            ]
+          },
+          {
+            "rank": {
+              "key": "company-chaplain",
+              "label": "Company Chaplain",
+              "tier": 2
+            },
+            "members": [
+              {
                 "id": "900000000000000203",
                 "name": "Marcian Marrow",
+                "avatar": null,
+                "company": 2
+              },
+              {
+                "id": "900000000000000204",
+                "name": "Nerius Marrow",
                 "avatar": null,
                 "company": null
               },
               {
-                "id": "900000000000000206",
-                "name": "Perrin Marrow",
+                "id": "900000000000000207",
+                "name": "Quintus Marrow",
                 "avatar": null,
                 "company": 1
               }
@@ -2118,18 +2139,18 @@
             "rank": {
               "key": "igniax-chaplain",
               "label": "Igniax Chaplain",
-              "tier": 2
+              "tier": 3
             },
             "members": [
               {
-                "id": "900000000000000204",
-                "name": "Nerius Marrow",
-                "avatar": null,
-                "company": 2
-              },
-              {
                 "id": "900000000000000205",
                 "name": "Octavian Marrow",
+                "avatar": null,
+                "company": 3
+              },
+              {
+                "id": "900000000000000206",
+                "name": "Perrin Marrow",
                 "avatar": null,
                 "company": null
               }
@@ -2166,8 +2187,8 @@
               "company": null
             },
             {
-              "id": "900000000000000207",
-              "name": "Quintus Marrow",
+              "id": "900000000000000211",
+              "name": "Evander Nightshade",
               "avatar": null,
               "company": null
             }
@@ -2181,8 +2202,8 @@
           },
           "members": [
             {
-              "id": "900000000000000211",
-              "name": "Evander Nightshade",
+              "id": "900000000000000212",
+              "name": "Fabrian Nightshade",
               "avatar": null,
               "company": null
             }
@@ -2192,19 +2213,19 @@
     },
     "servitors": [
       {
-        "id": "900000000000000213",
+        "id": "900000000000000214",
         "name": "Eye Servo Skull",
         "avatar": null,
         "company": null
       },
       {
-        "id": "900000000000000214",
+        "id": "900000000000000215",
         "name": "Rune Viewing Servitor",
         "avatar": null,
         "company": null
       },
       {
-        "id": "900000000000000212",
+        "id": "900000000000000213",
         "name": "Smith-Servitor",
         "avatar": null,
         "company": null,
@@ -2218,8 +2239,8 @@
     "count": 6,
     "members": [
       {
-        "id": "900000000000000218",
-        "name": "Lucan Nightshade",
+        "id": "900000000000000219",
+        "name": "Marcian Nightshade",
         "avatar": null,
         "company": 2,
         "rank": {
@@ -2229,8 +2250,8 @@
         "legion": true
       },
       {
-        "id": "900000000000000217",
-        "name": "Kaelen Nightshade",
+        "id": "900000000000000218",
+        "name": "Lucan Nightshade",
         "avatar": null,
         "company": 3,
         "rank": {
@@ -2240,8 +2261,8 @@
         "legion": true
       },
       {
-        "id": "900000000000000221",
-        "name": "Octavian Nightshade",
+        "id": "900000000000000222",
+        "name": "Perrin Nightshade",
         "avatar": null,
         "company": 4,
         "rank": {
@@ -2251,8 +2272,8 @@
         "legion": false
       },
       {
-        "id": "900000000000000219",
-        "name": "Marcian Nightshade",
+        "id": "900000000000000220",
+        "name": "Nerius Nightshade",
         "avatar": null,
         "company": 7,
         "rank": {
@@ -2262,16 +2283,16 @@
         "legion": true
       },
       {
-        "id": "900000000000000220",
-        "name": "Nerius Nightshade",
+        "id": "900000000000000221",
+        "name": "Octavian Nightshade",
         "avatar": null,
         "company": null,
         "rank": null,
         "legion": true
       },
       {
-        "id": "900000000000000222",
-        "name": "Perrin Nightshade",
+        "id": "900000000000000223",
+        "name": "Quintus Nightshade",
         "avatar": null,
         "company": null,
         "rank": null,

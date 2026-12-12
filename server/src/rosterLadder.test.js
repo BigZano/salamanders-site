@@ -17,7 +17,8 @@ function meanings() {
   add(L.VENERABLE_DREADNOUGHT.id, 'venerable-dreadnought')
   for (const r of L.DREADNOUGHTS) add(r.id, `dreadnought:${r.key}`)
   for (const s of L.SPECIALTIES) {
-    add(s.head.id, `head:${s.key}`)
+    // A head that is a High Command seat (the Reclusiam's Lord Chaplain) is that seat, not a second meaning.
+    if (!L.HIGH_COMMAND.some((r) => r.id === s.head.id)) add(s.head.id, `head:${s.key}`)
     for (const r of s.ranks) {
       add(r.id, `${s.key}:${r.key}`)
       for (const v of r.variants ?? []) add(v.id, `variant:${r.key}`)
@@ -98,9 +99,14 @@ describe('ranks', () => {
       forge: ['master-of-the-forge', 'mechadendrite-expert', 'techmarine', 'tech-adept'],
       librarius: ['chief-librarian', 'epistolary', 'codicier', 'lexicanium'],
       apothecarion: ['chief-apothecary', 'apothecary-biologis', 'apothecary', 'helix-adept'],
-      reclusiam: ['reclusiarch-chaplain', 'company-chaplain', 'igniax-chaplain'],
+      reclusiam: ['lord-chaplain', 'reclusiarch-chaplain', 'company-chaplain', 'igniax-chaplain'],
     })
-    expect(L.SPECIALTIES.map((s) => s.headFirst)).toEqual([true, true, true, false])
+  })
+
+  it("the Reclusiam's head is the Lord Chaplain's own role, at branch tier 1", () => {
+    const reclusiam = L.SPECIALTIES.find((s) => s.key === 'reclusiam')
+    expect(reclusiam.head).toEqual({ id: '1322056087867883567', key: 'lord-chaplain', label: 'Lord Chaplain', tier: 1 })
+    expect(L.HIGH_COMMAND.at(-1).id).toBe(reclusiam.head.id)
   })
 
   it('labels the Master of Sanctity role "Lord Chaplain"', () => {
@@ -148,9 +154,10 @@ describe('derived sets', () => {
     expect(keys.indexOf('master-of-the-forge')).toBeLessThan(keys.indexOf('captain'))
     expect(keys.indexOf('captain')).toBeLessThan(keys.indexOf('venerable-dreadnought'))
     expect(keys.indexOf('venerable-dreadnought')).toBeLessThan(keys.indexOf('dreadnought'))
-    expect(keys.indexOf('dreadnought')).toBeLessThan(keys.indexOf('reclusiarch-chaplain'))
-    expect(keys.indexOf('reclusiarch-chaplain')).toBeLessThan(keys.indexOf('techmarine'))
     expect(keys.indexOf('techmarine')).toBeLessThan(keys.indexOf('lieutenant'))
+    expect(keys.indexOf('helix-adept')).toBeLessThan(keys.indexOf('reclusiarch-chaplain'))
+    expect(keys.indexOf('reclusiarch-chaplain')).toBeLessThan(keys.indexOf('lieutenant'))
+    expect(keys.filter((k) => k === 'lord-chaplain')).toHaveLength(1)
     expect(keys.at(-1)).toBe('scout')
   })
 
@@ -163,13 +170,16 @@ describe('derived sets', () => {
     }
   })
 
-  it('COMMAND_TIER_ROLES is High Command, Captain, the four heads, Legion Hierarchy and every Command role', () => {
-    const expected = [
+  it('COMMAND_TIER_ROLES is High Command, Captain, the heads, the Reclusiarch, Legion Hierarchy and every Command role', () => {
+    const reclusiarch = L.SPECIALTIES[3].ranks[0]
+    expect(reclusiarch.key).toBe('reclusiarch-chaplain')
+    const expected = new Set([
       ...L.HIGH_COMMAND.map((r) => r.id), L.CAPTAIN.id, ...L.SPECIALTIES.map((s) => s.head.id),
-      L.LEGION_HIERARCHY_ROLE, ...L.COMPANIES.flatMap((c) => c.commandRoleIds),
-    ]
+      reclusiarch.id, L.LEGION_HIERARCHY_ROLE, ...L.COMPANIES.flatMap((c) => c.commandRoleIds),
+    ])
     expect([...L.COMMAND_TIER_ROLES].sort()).toEqual([...expected].sort())
-    expect(L.COMMAND_TIER_ROLES.size).toBe(5 + 1 + 4 + 1 + 9)
+    expect(L.COMMAND_TIER_ROLES.has(reclusiarch.id)).toBe(true)
+    expect(L.COMMAND_TIER_ROLES.size).toBe(20)
     for (const id of [L.VENERABLE_DREADNOUGHT.id, L.LEGION_ROLE, L.INFIRMARY_ROLE]) expect(L.COMMAND_TIER_ROLES.has(id)).toBe(false)
   })
 })

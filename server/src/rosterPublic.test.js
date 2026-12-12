@@ -66,6 +66,13 @@ describe('publicRoster', () => {
     }
   })
 
+  it('serialises a copied specialty head as name-only members, not vacant', () => {
+    const lordChaplain = { nick: 'Sanctity', roles: ['1377787723976409211', '1322056087867883567'], user: { id: '200000000000000098', username: 'u98', global_name: null } }
+    const pub = publicRoster(buildRoster([lordChaplain], { guildId: GUILD }))
+    const reclusiam = pub.branches.find((b) => b.key === 'reclusiam')
+    expect(reclusiam.head).toEqual({ rank: { key: 'lord-chaplain', label: 'Lord Chaplain', tier: 1 }, vacant: false, members: [{ name: 'Sanctity' }] })
+  })
+
   it('carries no snowflake, avatar url or flag anywhere in a real-shaped roster', () => {
     const json = JSON.stringify(publicRoster(realRoster()))
     expect(json).not.toMatch(/\d{17,20}/)
