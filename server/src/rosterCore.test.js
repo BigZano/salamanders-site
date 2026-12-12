@@ -346,16 +346,28 @@ describe('buildRoster: specialties', () => {
     expect(rows[2].members[0].company).toBe(2)
   })
 
-  it('files Company, Firedrake and Igniax Chaplains in the Reclusiam waterfall; Firedrake implies 1st when no company role', () => {
-    const [, chap, igniax] = spec('reclusiam').ranks
+  it('files Company and Firedrake Chaplains, then Judiciars, in the Reclusiam waterfall; Firedrake implies 1st when no company role', () => {
+    const [, chap, judiciar] = spec('reclusiam').ranks
     const r = build(
+      mem([LEG, judiciar.id, co(2)], { name: 'Judiciar' }),
       mem([LEG, chap.id, co(3)], { name: 'Company C' }),
       mem([LEG, chap.variants[0].id], { name: 'Firedrake C' }),
-      mem([LEG, igniax.id], { name: 'Igniax' }),
     )
     const rows = branch(r, 'reclusiam').rows
-    expect(rows.map((x) => x.rank.key)).toEqual(['company-chaplain', 'igniax-chaplain'])
+    expect(rows.map((x) => [x.rank.key, x.rank.label, x.rank.tier])).toEqual([['company-chaplain', 'Company Chaplain', 2], ['judiciar', 'Judiciar', 3]])
     expect(rows[0].members.map((m) => [m.name, m.company])).toEqual([['Company C', 3], ['Firedrake C', 1]])
+    expect(rows[1].members.map((m) => [m.name, m.company])).toEqual([['Judiciar', 2]])
+  })
+
+  it('does not count the Igniax Chaplain role: its holder is placed by their other roles alone', () => {
+    const IGNIAX = '1341223740897366091'
+    const r = build(
+      mem([LEG, IGNIAX, co(4), cr('battle-brother')], { name: 'Igniax Brother' }),
+      mem([LEG, IGNIAX], { name: 'Igniax Only' }),
+    )
+    expect(branch(r, 'reclusiam').rows).toEqual([])
+    expect(names(rowOf(branch(r, 'company-4'), 'battle-brother'))).toEqual(['Igniax Brother'])
+    expect(names(rowOf({ rows: r.unassigned.rows }, 'no-rank'))).toEqual(['Igniax Only'])
   })
 
   it('takes the first specialty branch, in order, when someone holds ranks in two', () => {

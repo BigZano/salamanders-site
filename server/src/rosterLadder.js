@@ -71,7 +71,7 @@ export const SPECIALTIES = [
       rank('1322056087859499048', 'company-chaplain', 'Company Chaplain', 2, {
         variants: [{ id: '1391154164595294349', company: 1 }], // Firedrake Chaplain
       }),
-      rank('1341223740897366091', 'igniax-chaplain', 'Igniax Chaplain', 3),
+      rank('1322056087838523411', 'judiciar', 'Judiciar', 3), // the Igniax Chaplain role is deliberately not a rank here: it places no one
     ],
   },
 ]

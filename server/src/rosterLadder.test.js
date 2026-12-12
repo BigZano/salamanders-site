@@ -99,7 +99,7 @@ describe('ranks', () => {
       forge: ['master-of-the-forge', 'mechadendrite-expert', 'techmarine', 'tech-adept'],
       librarius: ['chief-librarian', 'epistolary', 'codicier', 'lexicanium'],
       apothecarion: ['chief-apothecary', 'apothecary-biologis', 'apothecary', 'helix-adept'],
-      reclusiam: ['lord-chaplain', 'reclusiarch-chaplain', 'company-chaplain', 'igniax-chaplain'],
+      reclusiam: ['lord-chaplain', 'reclusiarch-chaplain', 'company-chaplain', 'judiciar'],
     })
   })
 
@@ -107,6 +107,12 @@ describe('ranks', () => {
     const reclusiam = L.SPECIALTIES.find((s) => s.key === 'reclusiam')
     expect(reclusiam.head).toEqual({ id: '1322056087867883567', key: 'lord-chaplain', label: 'Lord Chaplain', tier: 1 })
     expect(L.HIGH_COMMAND.at(-1).id).toBe(reclusiam.head.id)
+  })
+
+  it('the Judiciar role is the bottom Reclusiam rung, and the Igniax Chaplain role places no one', () => {
+    expect(L.SPECIALTIES.find((s) => s.key === 'reclusiam').ranks.at(-1)).toEqual({ id: '1322056087838523411', key: 'judiciar', label: 'Judiciar', tier: 3 })
+    expect(L.PLACING_ROLES.has('1322056087838523411')).toBe(true)
+    expect(L.PLACING_ROLES.has('1341223740897366091')).toBe(false)
   })
 
   it('labels the Master of Sanctity role "Lord Chaplain"', () => {
