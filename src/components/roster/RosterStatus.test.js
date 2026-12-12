@@ -72,3 +72,9 @@ describe('RosterStatus: the actions', () => {
     expect(render({ message: 'You are not on the roll.' }).find('[role="status"]').text()).toBe('You are not on the roll.')
   })
 })
+
+describe('RosterStatus: where it stands', () => {
+  it('stands on the dense panel, not straight on the drawing: on a phone it lies over the crown', () => {
+    expect(render().find('.rs-status-block').classes()).toContain('surface')
+  })
+})

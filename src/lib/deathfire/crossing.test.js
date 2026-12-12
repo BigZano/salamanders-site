@@ -141,6 +141,16 @@ describe('the Time of Trial', () => {
     expect(steps.every((a) => a.trial === 0)).toBe(true)
   })
 
+  it('does not come for a pass that happened while the tab was away, coming back just after it', () => {
+    const s = sky({ remembered: START - 4.5 * MIN })
+    expect(s.run(1)[0].phase).toBeCloseTo(0.3, 2)
+    s.jump(3.2 * MIN) // back a few seconds past the closest pass, inside the window a seen pass is allowed
+    const steps = s.run(10)
+    expect(steps[0].phase).toBeGreaterThan(0.5)
+    expect(steps[0].phase).toBeLessThan(0.53)
+    expect(steps.every((a) => a.trial === 0)).toBe(true)
+  })
+
   it.each([
     [0.04, 3],
     [0.2, 2],
@@ -169,14 +179,42 @@ describe('the Time of Trial', () => {
     expect(steps.at(-1).trial).toBeCloseTo(0.8, 6)
   })
 
-  it('ends, and the moon goes on by the visitor\'s clock', () => {
+  it('ends, and the moon goes on from there at the visitor\'s pace', () => {
     const s = sky({ remembered: START - 3 * MIN })
-    s.run(1)
+    const p0 = s.run(1)[0].phase
     s.startTrial(1)
     const steps = s.run(trialLength(1) + 2)
     expect(steps.some((a) => a.trial > 0.5)).toBe(true)
     expect(steps.at(-1).trial).toBe(0)
-    expect(steps.at(-1).phase).toBeCloseTo((3 * MIN + (trialLength(1) + 3) * 1000) / CYCLE_MS, 6)
+    // (the trial's first step finds the moon where it was, a step behind the wall clock; after the trial the moon goes
+    // on from where the trial left it, not from the wall clock's place)
+    expect(steps.at(-1).phase).toBeCloseTo(p0 + (trialLength(1) + 1) / 900, 6)
+    const [next] = s.run(1)
+    expect(next.phase - steps.at(-1).phase).toBeCloseTo(1 / 900, 9)
+  })
+
+  it('ends with the moon where the trial left it, though the tab was away while it raged', () => {
+    const s = sky({ remembered: START - 3 * MIN })
+    const p0 = s.run(1)[0].phase
+    s.startTrial(1)
+    s.run(5)
+    s.jump(2 * MIN) // away: the trial, the moon's clock, stood still
+    const steps = s.run(trialLength(1) + 2)
+    expect(steps.at(-1).trial).toBe(0)
+    // no leap of the two minutes away when the visitor's clock takes the moon back
+    expect(steps.at(-1).phase).toBeCloseTo(p0 + (trialLength(1) + 6) / 900, 6)
+    const [next] = s.run(1)
+    expect(next.phase - steps.at(-1).phase).toBeCloseTo(1 / 900, 9)
+  })
+
+  it('remembers the crossing as the trial left it, so another page goes on from there', () => {
+    const s = sky({ remembered: START - 3 * MIN })
+    s.run(1)
+    s.startTrial(1)
+    s.jump(2 * MIN)
+    const last = s.run(trialLength(1) + 2).at(-1).phase
+    const again = createSky({ now: () => START + 2 * MIN + (trialLength(1) + 3) * 1000, storage: { getItem: (k) => s.kept.get(k) ?? null, setItem: () => {} } })
+    expect(again.step(0, false).phase).toBeCloseTo(last, 6)
   })
 
   it('can be ended at once', () => {
