@@ -1,6 +1,6 @@
 import { computed, nextTick, shallowRef } from 'vue'
-import { HIGH_COMMAND_ID, branchKeyOfArticle, fragmentId } from './companyKeys'
 import { scrollBehavior } from './motion'
+import { findMeTarget, hashTarget, openableKeysOf } from './rosterActions'
 import { openNow, withReaderPinned } from './pinReader'
 
 /**
@@ -19,7 +19,7 @@ import { openNow, withReaderPinned } from './pinReader'
  */
 export function useRosterActions({ root, view, open, infirmaryOpen, viewerId, loadInfirmary, clearSearch }) {
   const findMessage = shallowRef('')
-  const openableKeys = computed(() => view.value?.openableKeys ?? [])
+  const openableKeys = computed(() => openableKeysOf(view.value))
   const allOpen = computed(() => open.allOpen(openableKeys.value))
 
   const branchEls = () => (root.value ? [...root.value.querySelectorAll('.rs-branch, .rs-unassigned')] : [])
@@ -71,13 +71,14 @@ export function useRosterActions({ root, view, open, infirmaryOpen, viewerId, lo
   async function findMe() {
     findMessage.value = ''
     const id = viewerId.value
-    const key = id ? view.value?.index?.get(id) : undefined
-    if (!key) {
-      findMessage.value = 'You are not on the roll. Check your Legion and rank roles in Discord.'
+    const target = findMeTarget(view.value, id)
+    if (target.message) {
+      findMessage.value = target.message
       return
     }
+    const { key } = target
     await reveal(key)
-    if (key === HIGH_COMMAND_ID) {
+    if (!target.bar) {
       targetOf(key)?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' })
       return
     }
@@ -121,9 +122,9 @@ export function useRosterActions({ root, view, open, infirmaryOpen, viewerId, lo
   let scrolled = false
   let opened = false
   async function applyHash() {
-    const id = fragmentId(location.hash)
-    const key = id ? branchKeyOfArticle(id) : null
-    if (!key) return
+    const target = hashTarget(location.hash)
+    if (!target) return
+    const { id, key } = target
     if (!scrolled) {
       scrolled = true
       scrollNow(id, { behavior: 'instant' })
