@@ -32,6 +32,7 @@ export const useRosterPublic = defineStore('rosterPublic', {
         if (fixture) {
           // Dev scenes: `undefined` is the "loading" scene (it never answers), `null` the "error" scene.
           if (fixture.public === undefined) return await new Promise(() => {})
+          // Stryker disable next-line ConditionalExpression,StringLiteral: without the throw, buildPublicView(null) below throws in the same try, and the catch keeps no message
           if (fixture.public === null) throw new Error('fixture error scene')
           data = fixture.public
         } else {

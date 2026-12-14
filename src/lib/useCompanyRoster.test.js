@@ -62,6 +62,7 @@ describe('useCompanyRoster: who sees what', () => {
     expect(roster.view.value.branches[0].ladder).toBeDefined()
     expect(api.requests).toEqual([member])
     expect(roster.updated.value).toMatch(/\d/)
+    expect(roster.updated.value.split(':')).toHaveLength(2) // hours and minutes, no seconds
     expect(roster.note.value).toBe('')
   })
 
@@ -127,6 +128,7 @@ describe('useCompanyRoster: who sees what', () => {
     await useRosterPublic().load() // the store outlives the page: this is the first visit's copy
     const { roster } = host()
     expect(roster.mode.value).toBe('public')
+    expect(roster.loading.value).toBe(false) // nothing decided yet, but something to show
     expect(roster.note.value).toBe('')
     roster.start()
     await flushPromises()
@@ -170,6 +172,8 @@ describe('useCompanyRoster: who sees what', () => {
     await minutesPass(1)
     expect(roster.mode.value).toBe('public')
     expect(roster.note.value).toBe('')
+    await minutesPass(2)
+    expect(api.requests).toEqual([member, pub, member]) // the public copy in hand is kept, not fetched again
   })
 
   it('keeps the full view, with no note, when a refresh fails and a roster is in hand, and takes the next snapshot when the server is back', async () => {
@@ -277,6 +281,81 @@ describe('useCompanyRoster: polling', () => {
 })
 
 describe('useCompanyRoster: signing out, and a public failure', () => {
+  it('holds the places on signing out until the public view is in', async () => {
+    vi.useFakeTimers()
+    const { roster } = host()
+    roster.start()
+    await minutesPass(0)
+    expect(roster.loading.value).toBe(false)
+    const publicAnswer = api.on('public').hold()
+    auth.token = null
+    auth.member = null
+    useRoster().reset()
+    await minutesPass(0)
+    expect(roster.mode.value).toBe('none')
+    expect(roster.loading.value).toBe(true)
+    publicAnswer.release(PUBLIC)
+    await minutesPass(0)
+    expect(roster.mode.value).toBe('public')
+    expect(roster.loading.value).toBe(false)
+  })
+
+  it('holds the places again on a change of member while it decides, even with nothing on screen', async () => {
+    vi.useFakeTimers()
+    api.on('roster').fail()
+    api.on('public').fail()
+    const { roster } = host()
+    roster.start()
+    await minutesPass(0)
+    expect(roster.mode.value).toBe('none')
+    expect(roster.loading.value).toBe(false)
+    const answer = api.next('roster').hold()
+    auth.member = { id: '200000000000000003', isMember: true }
+    await minutesPass(0)
+    expect(roster.loading.value).toBe(true)
+    answer.fail()
+    await minutesPass(0)
+    expect(roster.loading.value).toBe(false)
+    expect(api.requests).toEqual([member, pub, member, pub])
+  })
+
+  it('can be used outside a component without a warning', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const roster = useCompanyRoster({ infirmaryOpen: ref(false) })
+    expect(roster.mode.value).toBe('none')
+    expect(warn.mock.calls).toEqual([])
+    warn.mockRestore()
+  })
+
+  // The Companies page imports this module lazily, so some test files first load it inside a test. Load it afresh here
+  // too, so what the module sets up as it loads (the note's words) is pinned by a test of its own.
+  it('says the same from a fresh load of the module', async () => {
+    vi.resetModules()
+    const fresh = await import('./useCompanyRoster')
+    api.next('roster').fail()
+    let roster
+    hosts.push(mount({ setup() { roster = fresh.useCompanyRoster({ infirmaryOpen: ref(false) }); return () => null } }))
+    roster.start()
+    await flushPromises()
+    expect(roster.mode.value).toBe('public')
+    expect(roster.note.value).toBe(UNAVAILABLE)
+  })
+
+  it('does nothing on a change of member before start(), and nothing after stop()', async () => {
+    vi.useFakeTimers()
+    const { roster } = host()
+    auth.member = null
+    await minutesPass(1)
+    expect(api.requests).toEqual([])
+    expect(roster.loading.value).toBe(true)
+    roster.start()
+    await minutesPass(0)
+    roster.stop()
+    auth.member = { id: '200000000000000003', isMember: true }
+    await minutesPass(2)
+    expect(api.requests).toEqual([member])
+  })
+
   it('signing out on the page switches to the public view at once and stops asking for the roster', async () => {
     vi.useFakeTimers()
     const { roster } = host()

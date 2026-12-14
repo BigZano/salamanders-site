@@ -127,5 +127,10 @@ describe('legacyRosterTarget', () => {
 
   it('takes a route with no hash at all', () => {
     expect(go(undefined)).toEqual({ path: '/companies', hash: '', query: {} })
+    expect(go(null)).toEqual({ path: '/companies', hash: '', query: {} })
+  })
+
+  it('drops an article id: /roster only ever linked branch keys', () => {
+    expect(go('#third')).toEqual({ path: '/companies', hash: '', query: {} })
   })
 })

@@ -32,6 +32,7 @@ export function useCompanyRoster({ infirmaryOpen }) {
   const mode = computed(() => (store.roster ? 'full' : pub.snapshot ? 'public' : 'none'))
   // nothing to show yet, and still working out what to show
   const loading = computed(() => mode.value === 'none' && !decided.value)
+  // Stryker disable next-line ConditionalExpression: in mode 'none' the public store has no snapshot, and it sets its view only with its snapshot, so pub.view is null there too
   const view = computed(() => (mode.value === 'full' ? store.view : mode.value === 'public' ? pub.view : null))
   // Whether the last load to finish failed. Not store.status, which is 'loading' while a retry is out: the note
   // would drop for the length of every request and come back, and the page shift by a line each minute.

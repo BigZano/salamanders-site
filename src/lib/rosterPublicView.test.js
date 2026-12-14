@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import fixture from '../data/roster.fixture.json'
 import { publicRoster } from '../../server/src/rosterPublic.js'
 import { buildRosterView, heatAt } from './rosterView'
@@ -164,5 +164,131 @@ describe('buildPublicView: the cases the fixture does not pin', () => {
     const before = structuredClone(input)
     expect(buildPublicView(input).branches[0].head.members[0].name).toBe('<b>x</b>')
     expect(input).toEqual(before)
+  })
+})
+
+describe('buildPublicView: the whole shape, keys present and absent', () => {
+  const at = (h, hp, hn) => ({ h: heatAt(h), hp: heatAt(hp), hn: heatAt(hn) })
+
+  const cap = { key: 'captain', label: 'CAPTAIN', tier: 1 }
+  const people = [{ id: 'pub-company-3-captain-0', name: 'Cap A' }]
+  const input = () => hand([branch('company-3', { aside: 1, rows: [{ rank: rank('sergeant', 3), count: 2 }, { rank: rank('terminator', 4, { lateral: true }), count: 1 }] })])
+  const whole = () => ({
+    fetchedAt: 'f',
+    stale: false,
+    banner: { hero: null, court: [] },
+    openableKeys: ['company-3'],
+    branches: [
+      {
+        key: 'company-3',
+        kind: 'company',
+        label: 'company-3',
+        number: 3,
+        sigil: 'III',
+        count: 5,
+        openable: true,
+        head: { rank: cap, vacant: false, members: people, shown: people, more: 0 },
+        ladder: [],
+        shape: [
+          { key: 'aside', label: 'Honoured Dreadnoughts', count: 1, aside: true, s: 0, heat: at(0.5, 0, 1) },
+          { key: 'sergeant', label: 'SERGEANT', count: 2, tier: 3, s: 1, heat: at(1, 0, 2) },
+          { key: 'terminator', label: 'TERMINATOR', count: 1, tier: 4, lateral: true, s: 2, heat: at(1.5, 1, 2) },
+        ],
+        extraHeads: null,
+      },
+    ],
+  })
+
+  it('gives a branch exactly these fields, with no ladder and no optional keys it was not sent', () => {
+    expect(buildPublicView(input())).toStrictEqual(whole())
+  })
+
+  // The Companies page imports this module lazily, so some test files first load it inside a test. Load it afresh here too,
+  // so what the module sets up as it loads (the Honoured Dreadnoughts label, the rank and people helpers) is pinned by a test of its own.
+  it('builds the same from a fresh load of the module', async () => {
+    vi.resetModules()
+    const fresh = await import('./rosterPublicView')
+    expect(fresh.buildPublicView(input())).toStrictEqual(whole())
+    const banner = fresh.buildPublicView(hand([], [{ rank: rank('chapter-master'), members: [{ name: 'M1', acting: true }] }])).banner
+    expect(banner).toStrictEqual({ hero: { rank: { key: 'chapter-master', label: 'CHAPTER-MASTER', tier: 1 }, member: { id: 'pub-high-command-chapter-master-0', name: 'M1', acting: true } }, court: [] })
+  })
+
+  it('pins the heat of a ladder of two with a lateral between and after, step by step', () => {
+    const b = buildPublicView(hand([branch('company-3', { rows: [
+      { rank: rank('a', 2), count: 1 },
+      { rank: rank('lat', 3, { lateral: true }), count: 1 },
+      { rank: rank('b', 4), count: 1 },
+      { rank: rank('lat2', 5, { lateral: true }), count: 1 },
+    ] })])).branches[0]
+    expect(b.shape.map((s) => s.heat)).toEqual([at(0.5, 0, 1), at(0.75, 0.5, 1), at(1, 0.5, 1.5), at(1.25, 1, 1.5)])
+  })
+
+  it('grades only laterals as half steps on a ramp of one', () => {
+    const b = buildPublicView(hand([branch('company-3', { rows: [{ rank: rank('lat', 3, { lateral: true }), count: 2 }] })])).branches[0]
+    expect(b.shape).toStrictEqual([{ key: 'lat', label: 'LAT', count: 2, tier: 3, lateral: true, s: 0, heat: at(0.5, 0, 1) }])
+  })
+
+  it('marks no one acting who was not sent as acting', () => {
+    const view = buildPublicView(hand([branch('company-3', { head: { rank: rank('captain'), vacant: false, members: [{ name: 'A', acting: false }, { name: 'B', acting: true }] } })]))
+    expect(view.branches[0].head.members).toStrictEqual([{ id: 'pub-company-3-captain-0', name: 'A' }, { id: 'pub-company-3-captain-1', name: 'B', acting: true }])
+  })
+
+  it('names the High Command banner with local keys by rank', () => {
+    const banner = buildPublicView(hand([], [{ rank: rank('chapter-master'), members: [{ name: 'M1' }, { name: 'M2', acting: true }] }, { rank: rank('pyre-guard', 2), members: [{ name: 'P1' }] }])).banner
+    expect(banner).toStrictEqual({
+      hero: { rank: { key: 'chapter-master', label: 'CHAPTER-MASTER', tier: 1 }, member: { id: 'pub-high-command-chapter-master-0', name: 'M1' } },
+      court: [
+        { rank: { key: 'chapter-master', label: 'CHAPTER-MASTER', tier: 1 }, members: [{ id: 'pub-high-command-chapter-master-1', name: 'M2', acting: true }] },
+        { rank: { key: 'pyre-guard', label: 'PYRE-GUARD', tier: 2 }, members: [{ id: 'pub-high-command-pyre-guard-0', name: 'P1' }] },
+      ],
+    })
+  })
+})
+
+describe('buildPublicView: hostile snapshots, as the code takes them today', () => {
+  it('takes an empty snapshot as nothing to show', () => {
+    expect(buildPublicView(hand([], []))).toStrictEqual({ fetchedAt: 'f', stale: false, banner: { hero: null, court: [] }, branches: [], openableKeys: [] })
+  })
+
+  it('keeps a rank counted as 0 as a row, on the ramp like any other', () => {
+    const b = buildPublicView(hand([branch('company-3', { rows: [{ rank: rank('sergeant', 3), count: 0 }] })])).branches[0]
+    expect(b.shape.map((s) => [s.key, s.count, s.heat])).toEqual([['sergeant', 0, { h: heatAt(1), hp: heatAt(0), hn: heatAt(2) }]])
+    expect(b.count).toBe(1)
+    expect(b.openable).toBe(true)
+  })
+
+  it('shows no Honoured Dreadnoughts row for an aside of 0', () => {
+    const view = buildPublicView(hand([branch('company-3', { aside: 0 }), branch('company-4', { aside: 1 })]))
+    const b = view.branches[0]
+    expect(view.openableKeys).toEqual(['company-4']) // only the branch with something to open
+    expect(b.shape).toEqual([])
+    expect(b.openable).toBe(false)
+    expect(b.count).toBe(1)
+  })
+
+  it('keeps branches that share a key, in the order sent', () => {
+    const view = buildPublicView(hand([
+      branch('company-3', { label: 'first', rows: [{ rank: rank('sergeant', 3), count: 1 }] }),
+      branch('company-3', { label: 'second', rows: [{ rank: rank('sergeant', 3), count: 2 }] }),
+    ]))
+    expect(view.branches.map((b) => [b.key, b.label, b.count])).toEqual([['company-3', 'first', 2], ['company-3', 'second', 3]])
+    expect(view.openableKeys).toEqual(['company-3', 'company-3'])
+  })
+
+  it('names three or more holders of a vacant head on the bar, but counts none and keeps no extra heads', () => {
+    const b = buildPublicView(hand([branch('company-6', { head: { rank: rank('captain'), vacant: true, members: [{ name: 'A' }, { name: 'B' }, { name: 'C' }] } })])).branches[0]
+    expect(b.head.vacant).toBe(true)
+    expect(b.head.shown.map((m) => m.name)).toEqual(['A', 'B'])
+    expect(b.head.more).toBe(1)
+    expect(b.extraHeads).toBeNull()
+    expect(b.count).toBe(0)
+    expect(b.openable).toBe(false)
+  })
+
+  it('gives a head of three exactly one extra, keyed past the two shown', () => {
+    const b = buildPublicView(hand([branch('company-1', { head: { rank: rank('captain'), vacant: false, members: [{ name: 'A' }, { name: 'B' }, { name: 'C' }] } })])).branches[0]
+    expect(b.extraHeads).toStrictEqual({ rank: { key: 'captain', label: 'CAPTAIN', tier: 1 }, members: [{ id: 'pub-company-1-captain-2', name: 'C' }] })
+    expect(b.head.more).toBe(1)
+    expect(b.openable).toBe(true)
   })
 })

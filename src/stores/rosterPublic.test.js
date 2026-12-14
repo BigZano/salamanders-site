@@ -31,6 +31,20 @@ describe('rosterPublic store', () => {
     expect(s).toMatchObject({ status: 'idle', snapshot: null, view: null })
   })
 
+  // The Companies page imports this store lazily, so some test files first load it inside a test. Load it afresh here
+  // too, so what the module sets up as it loads (the store's id, state and actions) is pinned by a test of its own.
+  it('works the same from a fresh load of the module', async () => {
+    vi.resetModules()
+    const fresh = await import('./rosterPublic')
+    api.on('public').answer(SNAP)
+    const s = fresh.useRosterPublic()
+    expect(s.$id).toBe('rosterPublic')
+    expect(s).toMatchObject({ status: 'idle', snapshot: null, view: null })
+    await s.load()
+    expect(s.status).toBe('ready')
+    expect(s.view.branches[0].head.members[0].name).toBe('Cap A')
+  })
+
   it.each([
     ['an empty object', {}],
     ['null', null],
@@ -64,6 +78,21 @@ describe('rosterPublic store', () => {
     api.on('public').fail()
     const s = useRosterPublic()
     await s.load()
+    expect(s).toMatchObject({ status: 'error', snapshot: null, view: null })
+  })
+
+  it('goes loading again on a later load, and drops the snapshot and view it had when that load fails', async () => {
+    api.on('public').answer(SNAP)
+    const s = useRosterPublic()
+    await s.load()
+    expect(s.status).toBe('ready')
+    const held = api.on('public').hold()
+    const run = s.load()
+    await flushPromises()
+    expect(s.status).toBe('loading')
+    expect(s.snapshot).toEqual(SNAP) // kept on screen while it asks
+    held.fail()
+    await run
     expect(s).toMatchObject({ status: 'error', snapshot: null, view: null })
   })
 
