@@ -69,7 +69,8 @@ describe('RosterBranch: opening', () => {
   it('keeps the body in the DOM but inert while closed; open has no inert attribute at all', async () => {
     const w = render({ branch: branch('company-3'), open: false })
     expect(w.find('.rs-body').exists()).toBe(true)
-    expect(w.find('.rs-body').attributes('inert')).toBeDefined()
+    // shut: inert, or hidden until found where find-in-page can reach it (jsdom reports that support)
+    expect(w.find('.rs-body').attributes('inert') ?? w.find('.rs-body').attributes('hidden')).toMatch(/^(|until-found)$/)
     expect(w.findAll('.rs-row').length).toBeGreaterThan(0)
     await w.setProps({ open: true })
     expect(w.find('.rs-body').attributes('inert')).toBeUndefined()
