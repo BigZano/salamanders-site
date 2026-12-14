@@ -1,36 +1,22 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-import { reactive, ref } from 'vue'
+import { ref } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 
 let auth
 vi.mock('../stores/auth', () => ({ useAuth: () => auth }))
-vi.mock('./rosterApi', () => ({ getRoster: vi.fn(), getInfirmary: vi.fn(), getPublicRoster: vi.fn() }))
-import * as api from './rosterApi'
+vi.mock('./rosterApi', async () => (await import('../test-utils/rosterKit')).rosterApiModule)
+import { api, legion, minutesPass, PUBLIC, ROSTER, signedOut } from '../test-utils/rosterKit'
 import { useRoster } from '../stores/roster'
 import { useRosterPublic } from '../stores/rosterPublic'
 import { useCompanyRoster } from './useCompanyRoster'
 
-const apiError = (status, message = 'nope') => Object.assign(new Error(message), { status })
-const rank = { key: 'captain', label: 'Captain', tier: 1 }
-const ROSTER = {
-  fetchedAt: '2026-01-01T12:00:00.000Z',
-  stale: false,
-  viewer: { infirmary: false },
-  highCommand: [],
-  branches: [
-    { key: 'company-3', kind: 'company', label: '3rd Battle Company', number: 3, head: { rank, members: [{ id: '900000000000000001', name: 'Cap', avatar: null, company: 3 }], vacant: false }, aside: [], rows: [] },
-  ],
-  unassigned: { rows: [] },
-  servitors: [],
-}
-const PUBLIC = {
-  fetchedAt: '2026-01-01T12:00:00.000Z',
-  stale: false,
-  highCommand: [],
-  branches: [{ key: 'company-3', kind: 'company', label: '3rd Battle Company', number: 3, head: { rank, vacant: false, members: [{ name: 'Cap' }] }, aside: 0, rows: [{ rank: { key: 'sergeant', label: 'Sergeant', tier: 3 }, count: 4 }] }],
-}
+const UNAVAILABLE = 'The live roster is unavailable. Showing the public view.'
+// the requests, as the fake API records them
+const member = { what: 'roster', token: 'tok' }
+const pub = { what: 'public', token: null }
+const sick = { what: 'infirmary', token: 'tok' }
 
 const hosts = []
 function host({ infirmaryOpen = ref(false) } = {}) {
@@ -39,15 +25,11 @@ function host({ infirmaryOpen = ref(false) } = {}) {
   hosts.push(w)
   return { w, roster, infirmaryOpen }
 }
-const MINUTE = 60_000
 
 beforeEach(() => {
   setActivePinia(createPinia())
-  vi.resetAllMocks()
-  auth = reactive({ token: 'tok', member: { id: '1' }, signedIn: true, signIn: vi.fn() })
-  api.getRoster.mockResolvedValue(ROSTER)
-  api.getInfirmary.mockResolvedValue({ count: 0, members: [] })
-  api.getPublicRoster.mockResolvedValue(PUBLIC)
+  api.reset()
+  auth = legion()
 })
 afterEach(() => {
   hosts.splice(0).forEach((w) => w.unmount())
@@ -56,8 +38,7 @@ afterEach(() => {
 
 describe('useCompanyRoster: who sees what', () => {
   it('a signed-out visitor gets the public view, and the member roster is never requested', async () => {
-    auth.token = null
-    auth.member = null
+    auth = signedOut()
     const { roster } = host()
     expect(roster.mode.value).toBe('none')
     expect(roster.loading.value).toBe(true) // nothing decided before start
@@ -65,8 +46,7 @@ describe('useCompanyRoster: who sees what', () => {
     await flushPromises()
     expect(roster.mode.value).toBe('public')
     expect(roster.loading.value).toBe(false)
-    expect(api.getRoster).not.toHaveBeenCalled()
-    expect(api.getPublicRoster).toHaveBeenCalledTimes(1)
+    expect(api.requests).toEqual([pub])
     expect(roster.view.value.branches[0].shape[0]).toMatchObject({ label: 'Sergeant', count: 4 })
     expect(roster.updated.value).toBe('')
     expect(roster.stale.value).toBe(false)
@@ -80,13 +60,13 @@ describe('useCompanyRoster: who sees what', () => {
     expect(roster.loading.value).toBe(false)
     expect(roster.view.value.summary.total).toBe(1)
     expect(roster.view.value.branches[0].ladder).toBeDefined()
-    expect(api.getPublicRoster).not.toHaveBeenCalled()
+    expect(api.requests).toEqual([member])
     expect(roster.updated.value).toMatch(/\d/)
     expect(roster.note.value).toBe('')
   })
 
   it('reports the snapshot as out of date', async () => {
-    api.getRoster.mockResolvedValue({ ...ROSTER, stale: true })
+    api.on('roster').answer({ ...ROSTER, stale: true })
     const { roster } = host()
     roster.start()
     await flushPromises()
@@ -95,59 +75,55 @@ describe('useCompanyRoster: who sees what', () => {
 
   it('a signed-in account without the Legion role (403) gets the public view and is not asked again', async () => {
     vi.useFakeTimers()
-    api.getRoster.mockRejectedValue(apiError(403, 'The roster is open to the XVIIIth Legion.'))
+    api.on('roster').refuse(403, 'The roster is open to the XVIIIth Legion.')
     const { roster } = host()
     roster.start()
-    await vi.advanceTimersByTimeAsync(0)
+    await minutesPass(0)
     expect(roster.mode.value).toBe('public')
     expect(roster.note.value).toBe('')
-    await vi.advanceTimersByTimeAsync(3 * MINUTE)
-    expect(api.getRoster).toHaveBeenCalledTimes(1)
-    expect(api.getPublicRoster).toHaveBeenCalledTimes(1)
+    await minutesPass(3)
+    expect(api.requests).toEqual([member, pub])
   })
 
   it('when the server is down on the first load, shows the public view with a note, and keeps trying', async () => {
     vi.useFakeTimers()
-    api.getRoster.mockRejectedValueOnce(apiError(503, 'down'))
+    api.next('roster').fail()
     const { roster } = host()
     roster.start()
-    await vi.advanceTimersByTimeAsync(0)
+    await minutesPass(0)
     expect(roster.mode.value).toBe('public')
-    expect(roster.note.value).toBe('The live roster is unavailable. Showing the public view.')
-    await vi.advanceTimersByTimeAsync(MINUTE) // the next poll succeeds
-    expect(api.getRoster).toHaveBeenCalledTimes(2)
+    expect(roster.note.value).toBe(UNAVAILABLE)
+    await minutesPass(1) // the next poll succeeds
     expect(roster.mode.value).toBe('full')
     expect(roster.note.value).toBe('')
-    expect(api.getPublicRoster).toHaveBeenCalledTimes(1) // fetched once, not per poll
+    expect(api.requests).toEqual([member, pub, member]) // the public roster fetched once, not per poll
   })
 
   it('keeps the note up while it retries, so the page does not shift by a line every minute', async () => {
     vi.useFakeTimers()
-    api.getRoster.mockRejectedValueOnce(apiError(503, 'down'))
+    api.next('roster').fail()
     const { roster } = host()
     roster.start()
-    await vi.advanceTimersByTimeAsync(0)
-    expect(roster.note.value).toBe('The live roster is unavailable. Showing the public view.')
-    let answer
-    api.getRoster.mockReturnValueOnce(new Promise((resolve, reject) => (answer = { resolve, reject })))
-    await vi.advanceTimersByTimeAsync(MINUTE) // the retry is out, and has not come back
-    expect(api.getRoster).toHaveBeenCalledTimes(2)
-    expect(roster.note.value).toBe('The live roster is unavailable. Showing the public view.')
-    answer.reject(apiError(503, 'still down'))
-    await vi.advanceTimersByTimeAsync(0)
-    expect(roster.note.value).toBe('The live roster is unavailable. Showing the public view.')
-    api.getRoster.mockReturnValueOnce(new Promise((resolve, reject) => (answer = { resolve, reject })))
-    await vi.advanceTimersByTimeAsync(MINUTE)
-    expect(roster.note.value).toBe('The live roster is unavailable. Showing the public view.')
-    answer.resolve(ROSTER) // back: the full view, and the note goes with the answer
-    await vi.advanceTimersByTimeAsync(0)
+    await minutesPass(0)
+    expect(roster.note.value).toBe(UNAVAILABLE)
+    let answer = api.next('roster').hold()
+    await minutesPass(1) // the retry is out, and has not come back
+    expect(api.requests).toEqual([member, pub, member])
+    expect(roster.note.value).toBe(UNAVAILABLE)
+    answer.fail('still down')
+    await minutesPass(0)
+    expect(roster.note.value).toBe(UNAVAILABLE)
+    answer = api.next('roster').hold()
+    await minutesPass(1)
+    expect(roster.note.value).toBe(UNAVAILABLE)
+    answer.release(ROSTER) // back: the full view, and the note goes with the answer
+    await minutesPass(0)
     expect(roster.mode.value).toBe('full')
     expect(roster.note.value).toBe('')
   })
 
   it('on a return visit, with the public roster still in hand, shows no note before it has asked anything', async () => {
-    auth.token = null
-    auth.member = null
+    auth = signedOut()
     await useRosterPublic().load() // the store outlives the page: this is the first visit's copy
     const { roster } = host()
     expect(roster.mode.value).toBe('public')
@@ -159,55 +135,57 @@ describe('useCompanyRoster: who sees what', () => {
 
   it('says nothing about a public view it does not have, when the public roster fails too', async () => {
     vi.useFakeTimers()
-    api.getRoster.mockRejectedValue(apiError(503, 'down'))
-    api.getPublicRoster.mockRejectedValue(apiError(503, 'down'))
+    api.on('roster').fail()
+    api.on('public').fail()
     const { roster } = host()
     roster.start()
-    await vi.advanceTimersByTimeAsync(0)
+    await minutesPass(0)
     expect(roster.mode.value).toBe('none')
     expect(roster.note.value).toBe('')
   })
 
   it('once the full view is back, a failed refresh keeps it with no note, though the public copy is still held', async () => {
     vi.useFakeTimers()
-    api.getRoster.mockRejectedValueOnce(apiError(503, 'down'))
+    api.next('roster').fail()
     const { roster } = host()
     roster.start()
-    await vi.advanceTimersByTimeAsync(0)
+    await minutesPass(0)
     expect(roster.note.value).not.toBe('') // down: the public view, with the note
-    await vi.advanceTimersByTimeAsync(MINUTE)
+    await minutesPass(1)
     expect(roster.mode.value).toBe('full')
-    api.getRoster.mockRejectedValueOnce(apiError(503, 'down again'))
-    await vi.advanceTimersByTimeAsync(MINUTE)
+    api.next('roster').fail('down again')
+    await minutesPass(1)
     expect(roster.mode.value).toBe('full')
     expect(roster.note.value).toBe('')
   })
 
   it('drops the note when a retry is refused: there is nothing unavailable about a refusal', async () => {
     vi.useFakeTimers()
-    api.getRoster.mockRejectedValueOnce(apiError(503, 'down')).mockRejectedValueOnce(apiError(403, 'not Legion'))
+    api.next('roster').fail()
+    api.next('roster').refuse(403, 'not Legion')
     const { roster } = host()
     roster.start()
-    await vi.advanceTimersByTimeAsync(0)
-    expect(roster.note.value).toBe('The live roster is unavailable. Showing the public view.')
-    await vi.advanceTimersByTimeAsync(MINUTE)
+    await minutesPass(0)
+    expect(roster.note.value).toBe(UNAVAILABLE)
+    await minutesPass(1)
     expect(roster.mode.value).toBe('public')
     expect(roster.note.value).toBe('')
   })
 
-  it('keeps the full view, with no note, when a refresh fails and a roster is in hand', async () => {
+  it('keeps the full view, with no note, when a refresh fails and a roster is in hand, and takes the next snapshot when the server is back', async () => {
     vi.useFakeTimers()
     const { roster } = host()
     roster.start()
-    await vi.advanceTimersByTimeAsync(0)
-    api.getRoster.mockRejectedValue(apiError(503, 'down'))
-    await vi.advanceTimersByTimeAsync(MINUTE)
-    expect(useRoster().status).toBe('error')
+    await minutesPass(0)
+    api.on('roster').fail()
+    await minutesPass(1)
     expect(roster.mode.value).toBe('full')
     expect(roster.note.value).toBe('')
-    api.getRoster.mockResolvedValue(ROSTER)
-    await vi.advanceTimersByTimeAsync(MINUTE)
-    expect(useRoster().status).toBe('ready')
+    expect(roster.stale.value).toBe(false)
+    api.on('roster').answer({ ...ROSTER, fetchedAt: '2026-01-01T12:05:00.000Z', stale: true })
+    await minutesPass(1)
+    expect(api.requests).toEqual([member, member, member]) // a failure does not stop the polling
+    expect(roster.stale.value).toBe(true) // the new snapshot is on screen
   })
 })
 
@@ -216,40 +194,40 @@ describe('useCompanyRoster: polling', () => {
     vi.useFakeTimers()
     const { roster } = host()
     roster.start()
-    await vi.advanceTimersByTimeAsync(0)
-    expect(api.getRoster).toHaveBeenCalledTimes(1)
-    await vi.advanceTimersByTimeAsync(2 * MINUTE)
-    expect(api.getRoster).toHaveBeenCalledTimes(3)
+    await minutesPass(0)
+    expect(api.requests).toEqual([member])
+    await minutesPass(2)
+    expect(api.requests).toEqual([member, member, member])
   })
 
   it('drops to the public view and stops when the token goes bad on a poll', async () => {
     vi.useFakeTimers()
     const { roster } = host()
     roster.start()
-    await vi.advanceTimersByTimeAsync(0)
+    await minutesPass(0)
     expect(roster.mode.value).toBe('full')
-    api.getRoster.mockRejectedValue(apiError(401, 'Sign in with Discord.'))
-    await vi.advanceTimersByTimeAsync(MINUTE)
+    api.on('roster').refuse(401, 'Sign in with Discord.')
+    await minutesPass(1)
     expect(roster.mode.value).toBe('public')
-    expect(useRoster().roster).toBeNull()
-    await vi.advanceTimersByTimeAsync(3 * MINUTE)
-    expect(api.getRoster).toHaveBeenCalledTimes(2)
+    expect(roster.updated.value).toBe('') // the member roster is gone, not just hidden
+    expect(roster.view.value.branches[0].shape[0]).toMatchObject({ label: 'Sergeant', count: 4 })
+    await minutesPass(3)
+    expect(api.requests).toEqual([member, member, pub])
   })
 
   it('holds the places, not a blank page, while the public view loads after the token goes bad on a poll', async () => {
     vi.useFakeTimers()
     const { roster } = host()
     roster.start()
-    await vi.advanceTimersByTimeAsync(0)
+    await minutesPass(0)
     expect(roster.mode.value).toBe('full')
-    let release
-    api.getPublicRoster.mockReturnValue(new Promise((resolve) => (release = resolve)))
-    api.getRoster.mockRejectedValue(apiError(401, 'Sign in with Discord.'))
-    await vi.advanceTimersByTimeAsync(MINUTE)
+    const publicAnswer = api.on('public').hold()
+    api.on('roster').refuse(401, 'Sign in with Discord.')
+    await minutesPass(1)
     expect(roster.mode.value).toBe('none')
     expect(roster.loading.value).toBe(true)
-    release(PUBLIC)
-    await vi.advanceTimersByTimeAsync(0)
+    publicAnswer.release(PUBLIC)
+    await minutesPass(0)
     expect(roster.mode.value).toBe('public')
     expect(roster.loading.value).toBe(false)
   })
@@ -258,10 +236,10 @@ describe('useCompanyRoster: polling', () => {
     vi.useFakeTimers()
     const { roster } = host()
     roster.start()
-    await vi.advanceTimersByTimeAsync(0)
-    api.getPublicRoster.mockRejectedValue(apiError(503, 'down'))
-    api.getRoster.mockRejectedValue(apiError(403, 'The roster is open to the XVIIIth Legion.'))
-    await vi.advanceTimersByTimeAsync(MINUTE)
+    await minutesPass(0)
+    api.on('public').fail()
+    api.on('roster').refuse(403, 'The roster is open to the XVIIIth Legion.')
+    await minutesPass(1)
     expect(roster.mode.value).toBe('none')
     expect(roster.loading.value).toBe(false)
   })
@@ -271,31 +249,30 @@ describe('useCompanyRoster: polling', () => {
     const { roster } = host({ infirmaryOpen })
     roster.start()
     await flushPromises()
-    expect(api.getInfirmary).toHaveBeenCalledWith('tok')
-    api.getInfirmary.mockClear()
+    expect(api.requests).toEqual([member, sick])
+    const seen = api.requests.length
     infirmaryOpen.value = false
     await roster.loadMember()
-    expect(api.getInfirmary).not.toHaveBeenCalled()
-    expect(api.getRoster).toHaveBeenCalledTimes(2)
+    expect(api.requests.slice(seen)).toEqual([member])
   })
 
   it('stop() ends the polling; so does the host unmounting', async () => {
     vi.useFakeTimers()
     const a = host()
     a.roster.start()
-    await vi.advanceTimersByTimeAsync(0)
+    await minutesPass(0)
     a.roster.stop()
-    await vi.advanceTimersByTimeAsync(3 * MINUTE)
-    expect(api.getRoster).toHaveBeenCalledTimes(1)
+    await minutesPass(3)
+    expect(api.requests).toEqual([member])
 
     const b = host()
     b.roster.start()
-    await vi.advanceTimersByTimeAsync(0)
-    expect(api.getRoster).toHaveBeenCalledTimes(2)
+    await minutesPass(0)
+    expect(api.requests).toEqual([member, member])
     b.w.unmount()
     hosts.splice(hosts.indexOf(b.w), 1) // already gone; afterEach must not unmount it twice
-    await vi.advanceTimersByTimeAsync(3 * MINUTE)
-    expect(api.getRoster).toHaveBeenCalledTimes(2)
+    await minutesPass(3)
+    expect(api.requests).toEqual([member, member])
   })
 })
 
@@ -304,30 +281,28 @@ describe('useCompanyRoster: signing out, and a public failure', () => {
     vi.useFakeTimers()
     const { roster } = host()
     roster.start()
-    await vi.advanceTimersByTimeAsync(0)
+    await minutesPass(0)
     expect(roster.mode.value).toBe('full')
     // what auth.signOut() does: drop the token and member, then reset the roster store
     auth.token = null
     auth.member = null
     useRoster().reset()
-    await vi.advanceTimersByTimeAsync(0)
+    await minutesPass(0)
     expect(roster.mode.value).toBe('public')
-    expect(api.getRoster).toHaveBeenCalledTimes(1)
-    expect(api.getPublicRoster).toHaveBeenCalledTimes(1)
-    await vi.advanceTimersByTimeAsync(3 * MINUTE)
-    expect(api.getRoster).toHaveBeenCalledTimes(1)
+    expect(api.requests).toEqual([member, pub])
+    await minutesPass(3)
+    expect(api.requests).toEqual([member, pub])
   })
 
   it('shows nothing, and does not throw, when the public roster cannot be had', async () => {
-    auth.token = null
-    auth.member = null
-    api.getPublicRoster.mockRejectedValue(apiError(503, 'The roster is not available yet. Try again.'))
+    auth = signedOut()
+    api.on('public').fail('The roster is not available yet. Try again.')
     const { roster } = host()
     roster.start()
     await flushPromises()
     expect(roster.mode.value).toBe('none')
     expect(roster.loading.value).toBe(false)
     expect(roster.view.value).toBeNull()
-    expect(useRosterPublic().status).toBe('error')
+    expect(api.requests).toEqual([pub]) // it asked, and the failure ended the wait
   })
 })

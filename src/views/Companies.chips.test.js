@@ -10,15 +10,13 @@ import { buildPublicView } from '../lib/rosterPublicView'
 
 let auth
 vi.mock('../stores/auth', () => ({ useAuth: () => auth }))
-vi.mock('../lib/rosterApi', () => ({ getRoster: vi.fn(), getInfirmary: vi.fn(), getPublicRoster: vi.fn() }))
-import * as api from '../lib/rosterApi'
+vi.mock('../lib/rosterApi', async () => (await import('../test-utils/rosterKit')).rosterApiModule)
+import { api, legion, signedOut } from '../test-utils/rosterKit'
 import Companies from './Companies.vue'
 
 const PUBLIC = { fetchedAt: fixture.roster.fetchedAt, stale: false, ...publicRoster(fixture.roster) }
 const fullBranches = buildRosterView(fixture.roster).branches
 const publicBranches = buildPublicView(PUBLIC).branches
-const signedOut = () => ({ token: null, member: null, signedIn: false, signIn: vi.fn() })
-const legion = (id = '200000000000000001') => ({ token: 'tok', member: { id, isMember: true }, signedIn: true, signIn: vi.fn() })
 
 const company3 = fixture.roster.branches.find((b) => b.key === 'company-3')
 const brother = company3.rows.find((r) => r.rank.key === 'battle-brother').members[0].id
@@ -51,10 +49,11 @@ const byKey = (branches, key) => branches.find((b) => b.key === key)
 beforeEach(() => {
   setActivePinia(createPinia())
   vi.resetAllMocks()
+  api.reset()
   auth = signedOut()
-  api.getRoster.mockResolvedValue(fixture.roster)
-  api.getInfirmary.mockResolvedValue(fixture.infirmary)
-  api.getPublicRoster.mockResolvedValue(PUBLIC)
+  api.on('roster').answer(fixture.roster)
+  api.on('infirmary').answer(fixture.infirmary)
+  api.on('public').answer(PUBLIC)
 })
 afterEach(() => mounted.splice(0).forEach((w) => w.unmount()))
 
@@ -108,7 +107,7 @@ describe('Company chips: the headcount wording', () => {
     b.aside = []
     b.rows = b.rows.map((r) => ({ ...r, members: [], count: 0 }))
     b.head = { ...b.head, vacant: false, members: b.head.members.slice(0, 1) }
-    api.getRoster.mockResolvedValue(lone)
+    api.on('roster').answer(lone)
     auth = legion()
     const w = await render()
     expect(shown(chip(w, 'third'))).toBe('· 1')
@@ -118,7 +117,7 @@ describe('Company chips: the headcount wording', () => {
 
 describe('Company chips: roster unavailable or on its way', () => {
   it('shows no count and no hidden words when the public roster is unavailable', async () => {
-    api.getPublicRoster.mockRejectedValue(Object.assign(new Error('nope'), { status: 503 }))
+    api.on('public').fail('nope')
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const w = await render()
     for (const c of companies) {
@@ -130,7 +129,7 @@ describe('Company chips: roster unavailable or on its way', () => {
   })
 
   it('holds the count\'s place, hidden from sight and from screen readers, while loading', async () => {
-    api.getPublicRoster.mockReturnValue(new Promise(() => {}))
+    api.on('public').hold()
     const w = mount(Companies)
     mounted.push(w)
     await flushPromises()
@@ -142,7 +141,7 @@ describe('Company chips: roster unavailable or on its way', () => {
   })
 
   it('drops the placeholder when loading ends with no branch', async () => {
-    api.getPublicRoster.mockRejectedValue(Object.assign(new Error('nope'), { status: 503 }))
+    api.on('public').fail('nope')
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const w = await render()
     expect(w.find('.c-chip-meta-wait').exists()).toBe(false)
