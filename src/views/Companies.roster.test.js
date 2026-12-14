@@ -137,7 +137,7 @@ describe('Companies with the roster: everyone else', () => {
 
   it('keeps the stories and chips, with no bars and no error, when the public roster is unavailable', async () => {
     api.on('public').fail('The roster is not available yet. Try again.')
-    const silence = vi.spyOn(console, 'error').mockImplementation(() => {}) // keeps the output quiet; not the assertion
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
     const w = await render()
     expect(w.findAll('article.company')).toHaveLength(companies.length)
     expect(w.findAll('.c-chip')).toHaveLength(companies.length)
@@ -147,7 +147,8 @@ describe('Companies with the roster: everyone else', () => {
     expect(w.find('.rs-hc-loading').exists()).toBe(false) // no roster, so no place held for it either
     expect(w.find('.c-note').exists()).toBe(false)
     expect(w.text()).not.toContain('The roster is not available yet') // the reader is shown no error
-    silence.mockRestore()
+    expect(error).not.toHaveBeenCalled() // and none is logged: an outage is an expected state, not a fault
+    error.mockRestore()
   })
 
   it('holds each bar’s place until the roster code and data arrive', async () => {

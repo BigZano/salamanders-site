@@ -103,5 +103,5 @@ function script(set) {
 export const rosterApiModule = {
   getRoster: (token) => api.call('roster', token),
   getInfirmary: (token) => api.call('infirmary', token),
-  getPublicRoster: () => api.call('public'),
+  getPublicRoster: (token) => api.call('public', token), // the real one takes nothing; a token passed by mistake would show in api.requests
 }
