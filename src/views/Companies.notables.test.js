@@ -9,13 +9,10 @@ import companies from '../data/companies.json'
 // member only. The roster is not under test here, so its requests simply never answer. Invented names only.
 let auth
 vi.mock('../stores/auth', () => ({ useAuth: () => auth }))
-vi.mock('../lib/rosterApi', () => ({
-  getRoster: vi.fn(() => new Promise(() => {})),
-  getInfirmary: vi.fn(() => new Promise(() => {})),
-  getPublicRoster: vi.fn(() => new Promise(() => {})),
-}))
+vi.mock('../lib/rosterApi', async () => (await import('../test-utils/rosterKit')).rosterApiModule)
 vi.mock('../lib/buildsApi', async (importOriginal) => ({ ...(await importOriginal()), getCompanyNotables: vi.fn() }))
 import { getCompanyNotables } from '../lib/buildsApi'
+import { api } from '../test-utils/rosterKit'
 import Companies from './Companies.vue'
 
 const member = () => reactive({ token: 'tok', member: { id: '200000000000000001', isMember: true }, signedIn: true, signIn: vi.fn() })
@@ -41,6 +38,8 @@ const article = (w, c) => w.get(`#${c.id}`)
 
 beforeEach(() => {
   setActivePinia(createPinia())
+  api.reset()
+  for (const what of ['roster', 'infirmary', 'public']) api.on(what).hold()
   getCompanyNotables.mockReset()
   getCompanyNotables.mockResolvedValue(ANSWER)
   auth = member()

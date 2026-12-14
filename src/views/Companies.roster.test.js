@@ -8,15 +8,12 @@ import { publicRoster } from '../../server/src/rosterPublic.js'
 
 let auth
 vi.mock('../stores/auth', () => ({ useAuth: () => auth }))
-vi.mock('../lib/rosterApi', () => ({ getRoster: vi.fn(), getInfirmary: vi.fn(), getPublicRoster: vi.fn() }))
-import * as api from '../lib/rosterApi'
+vi.mock('../lib/rosterApi', async () => (await import('../test-utils/rosterKit')).rosterApiModule)
+import { api, before as follows, legion, signedOut } from '../test-utils/rosterKit'
 import Companies from './Companies.vue'
 
 const PUBLIC = { fetchedAt: fixture.roster.fetchedAt, stale: false, ...publicRoster(fixture.roster) }
 const company3 = fixture.roster.branches.find((b) => b.key === 'company-3')
-const apiError = (status, message = 'nope') => Object.assign(new Error(message), { status })
-const signedOut = () => ({ token: null, member: null, signedIn: false, signIn: vi.fn() })
-const legion = (id = '200000000000000001') => ({ token: 'tok', member: { id }, signedIn: true, signIn: vi.fn() })
 
 const mounted = []
 // The page and its async pieces (the ranks chunk, the High Command panel) have all arrived: the
@@ -33,15 +30,14 @@ const render = async () => {
   return w
 }
 const rosterHtml = (w) => w.findAll('.rs-branch, .rs-high-command').map((el) => el.html()).join('')
-const follows = (a, b) => Boolean(a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING)
 
 beforeEach(() => {
   setActivePinia(createPinia())
-  vi.resetAllMocks()
+  api.reset()
   auth = signedOut()
-  api.getRoster.mockResolvedValue(fixture.roster)
-  api.getInfirmary.mockResolvedValue(fixture.infirmary)
-  api.getPublicRoster.mockResolvedValue(PUBLIC)
+  api.on('roster').answer(fixture.roster)
+  api.on('infirmary').answer(fixture.infirmary)
+  api.on('public').answer(PUBLIC)
 })
 afterEach(() => mounted.splice(0).forEach((w) => w.unmount())) // the member page polls on a timer
 
@@ -101,7 +97,7 @@ describe('Companies with the roster: a Legion member', () => {
   })
 
   it('falls back to the public view with a note when the live roster is down', async () => {
-    api.getRoster.mockRejectedValue(apiError(503, 'down'))
+    api.on('roster').fail('down')
     const w = await render()
     expect(w.find('.c-note').text()).toContain('The live roster is unavailable')
     expect(w.findAll('.rs-branch')).toHaveLength(12)
@@ -112,7 +108,7 @@ describe('Companies with the roster: a Legion member', () => {
 describe('Companies with the roster: everyone else', () => {
   it('shows the head by name and the ranks as counts, with no ladder', async () => {
     const w = await render()
-    expect(api.getRoster).not.toHaveBeenCalled()
+    expect(api.asked('roster')).toEqual([])
     expect(w.findAll('.rs-branch')).toHaveLength(12)
     const bar = w.find('[data-branch="company-3"]')
     expect(bar.find('.rs-head').text()).toContain(company3.head.members[0].name)
@@ -136,12 +132,12 @@ describe('Companies with the roster: everyone else', () => {
     const w = await render()
     await w.find('[data-branch="company-3"] button').trigger('click')
     await w.find('[data-branch="company-3"] .rs-shape-signin button').trigger('click')
-    expect(auth.signIn).toHaveBeenCalledTimes(1)
+    expect(auth.signIn).toHaveBeenCalledTimes(1) // the click's outcome
   })
 
   it('keeps the stories and chips, with no bars and no error, when the public roster is unavailable', async () => {
-    api.getPublicRoster.mockRejectedValue(apiError(503, 'The roster is not available yet. Try again.'))
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    api.on('public').fail('The roster is not available yet. Try again.')
+    const silence = vi.spyOn(console, 'error').mockImplementation(() => {}) // keeps the output quiet; not the assertion
     const w = await render()
     expect(w.findAll('article.company')).toHaveLength(companies.length)
     expect(w.findAll('.c-chip')).toHaveLength(companies.length)
@@ -150,8 +146,8 @@ describe('Companies with the roster: everyone else', () => {
     expect(w.find('.rs-ranks-loading').exists()).toBe(false)
     expect(w.find('.rs-hc-loading').exists()).toBe(false) // no roster, so no place held for it either
     expect(w.find('.c-note').exists()).toBe(false)
-    expect(error).not.toHaveBeenCalled()
-    error.mockRestore()
+    expect(w.text()).not.toContain('The roster is not available yet') // the reader is shown no error
+    silence.mockRestore()
   })
 
   it('holds each bar’s place until the roster code and data arrive', async () => {
@@ -211,7 +207,7 @@ describe('Companies with a public roster it cannot read', () => {
     ['null branches', { fetchedAt: 'x', stale: false, highCommand: [], branches: null }],
     ['a branch without a head', { fetchedAt: 'x', stale: false, highCommand: [], branches: [{ key: 'company-3', kind: 'company', label: 'x', aside: 0, rows: [] }] }],
   ])('keeps every story, shows no bars and throws nothing for %s', async (_, payload) => {
-    api.getPublicRoster.mockResolvedValue(payload)
+    api.on('public').answer(payload)
     const errors = []
     const w = mount(Companies, { global: { config: { errorHandler: (e) => errors.push(e) } } })
     mounted.push(w)

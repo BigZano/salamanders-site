@@ -16,27 +16,10 @@ vi.mock('./discordAuth', () => ({
   },
   beginSignIn: vi.fn(),
 }))
-vi.mock('./rosterApi', () => ({ getRoster: vi.fn(), getInfirmary: vi.fn(), getPublicRoster: vi.fn() }))
-import * as api from './rosterApi'
+vi.mock('./rosterApi', async () => (await import('../test-utils/rosterKit')).rosterApiModule)
+import { api, minutesPass, ROSTER } from '../test-utils/rosterKit'
 import { useAuth } from '../stores/auth'
 import { useCompanyRoster } from './useCompanyRoster'
-
-const rank = { key: 'captain', label: 'Captain', tier: 1 }
-const ROSTER = {
-  fetchedAt: '2026-01-01T12:00:00.000Z',
-  stale: false,
-  viewer: { infirmary: true },
-  highCommand: [],
-  branches: [{ key: 'company-3', kind: 'company', label: '3rd Battle Company', number: 3, head: { rank, members: [{ id: '900000000000000001', name: 'Cap', avatar: null, company: 3 }], vacant: false }, aside: [], rows: [] }],
-  unassigned: { rows: [] },
-  servitors: [],
-}
-const PUBLIC = {
-  fetchedAt: '2026-01-01T12:00:00.000Z',
-  stale: false,
-  highCommand: [],
-  branches: [{ key: 'company-3', kind: 'company', label: '3rd Battle Company', number: 3, head: { rank, vacant: false, members: [{ name: 'Cap' }] }, aside: 0, rows: [] }],
-}
 
 const hosts = []
 function host(opts = {}) {
@@ -48,11 +31,9 @@ function host(opts = {}) {
 
 beforeEach(() => {
   setActivePinia(createPinia())
-  vi.resetAllMocks()
+  api.reset()
   discord.stored = { accessToken: 'old-token' }
-  api.getRoster.mockResolvedValue(ROSTER)
-  api.getInfirmary.mockResolvedValue({ count: 0, members: [] })
-  api.getPublicRoster.mockResolvedValue(PUBLIC)
+  api.on('roster').answer({ ...ROSTER, viewer: { infirmary: true } })
 })
 afterEach(() => {
   hosts.splice(0).forEach((w) => w.unmount())
@@ -65,7 +46,7 @@ describe('useCompanyRoster over the real auth store', () => {
     roster.start()
     await flushPromises()
     expect(roster.mode.value).toBe('full')
-    expect(api.getRoster).toHaveBeenCalledWith('old-token')
+    expect(api.requests).toEqual([{ what: 'roster', token: 'old-token' }])
   })
 
   it('after signing out, never sends the old token again, and shows the public view (Critical)', async () => {
@@ -73,18 +54,17 @@ describe('useCompanyRoster over the real auth store', () => {
     const auth = useAuth()
     const roster = host()
     roster.start()
-    await vi.advanceTimersByTimeAsync(0)
+    await minutesPass(0)
     expect(roster.mode.value).toBe('full')
 
     auth.signOut() // clears the stored token, the member and the roster store
-    await vi.advanceTimersByTimeAsync(0)
+    await minutesPass(0)
 
     expect(roster.mode.value).toBe('public')
     expect(roster.view.value.branches[0].shape).toBeDefined() // counts, not ladders
-    expect(api.getRoster).toHaveBeenCalledTimes(1) // no second request, with the stale token or any other
-    await vi.advanceTimersByTimeAsync(3 * 60_000)
-    expect(api.getRoster).toHaveBeenCalledTimes(1)
-    expect(api.getPublicRoster).toHaveBeenCalledTimes(1)
+    await minutesPass(3)
+    // one member request only, never a second with the stale token or any other, then the public roster once
+    expect(api.requests).toEqual([{ what: 'roster', token: 'old-token' }, { what: 'public', token: null }])
   })
 
   it('does not fetch the Infirmary with a stale token after signing out either', async () => {
@@ -94,8 +74,8 @@ describe('useCompanyRoster over the real auth store', () => {
     await flushPromises()
     auth.signOut()
     await flushPromises()
-    api.getInfirmary.mockClear()
+    const seen = api.requests.length
     await roster.loadInfirmary()
-    expect(api.getInfirmary).not.toHaveBeenCalledWith('old-token')
+    expect(api.requests.slice(seen).filter((r) => r.token === 'old-token')).toEqual([])
   })
 })
