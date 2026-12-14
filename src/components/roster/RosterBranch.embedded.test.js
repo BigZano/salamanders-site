@@ -38,13 +38,16 @@ describe('RosterBranch variant="embedded"', () => {
     const button = w.find('button')
     expect(button.attributes('aria-expanded')).toBe('false')
     expect(button.attributes('aria-controls')).toBe(w.find('.rs-body').attributes('id'))
-    expect(w.find('.rs-body').attributes('inert')).toBeDefined()
+    // shut: inert, or hidden until found where find-in-page can reach it (jsdom reports that support)
+    const shut = w.find('.rs-body').attributes()
+    expect(shut.inert === '' || shut.hidden === 'until-found').toBe(true) // never plain `hidden`, which is display: none
     expect(w.find('article').attributes('data-open')).toBeUndefined()
     await button.trigger('click')
     expect(w.emitted('toggle')).toHaveLength(1)
     await w.setProps({ open: true })
     expect(w.find('button').attributes('aria-expanded')).toBe('true')
     expect(w.find('.rs-body').attributes('inert')).toBeUndefined()
+    expect(w.find('.rs-body').attributes('hidden')).toBeUndefined()
     expect(w.find('article').attributes('data-open')).toBeDefined()
   })
 

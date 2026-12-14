@@ -69,10 +69,13 @@ describe('RosterBranch: opening', () => {
   it('keeps the body in the DOM but inert while closed; open has no inert attribute at all', async () => {
     const w = render({ branch: branch('company-3'), open: false })
     expect(w.find('.rs-body').exists()).toBe(true)
-    expect(w.find('.rs-body').attributes('inert')).toBeDefined()
+    // shut: inert, or hidden until found where find-in-page can reach it (jsdom reports that support)
+    const shut = w.find('.rs-body').attributes()
+    expect(shut.inert === '' || shut.hidden === 'until-found').toBe(true) // never plain `hidden`, which is display: none
     expect(w.findAll('.rs-row').length).toBeGreaterThan(0)
     await w.setProps({ open: true })
     expect(w.find('.rs-body').attributes('inert')).toBeUndefined()
+    expect(w.find('.rs-body').attributes('hidden')).toBeUndefined()
   })
 
   it('does not request body avatars until first open, and keeps them after', async () => {
