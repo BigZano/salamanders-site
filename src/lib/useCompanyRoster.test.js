@@ -61,8 +61,11 @@ describe('useCompanyRoster: who sees what', () => {
     expect(roster.view.value.summary.total).toBe(1)
     expect(roster.view.value.branches[0].ladder).toBeDefined()
     expect(api.requests).toEqual([member])
+    // the reader's own locale and clock: hours and minutes, no seconds (":" or "." between them, by locale)
+    const fetched = new Date(ROSTER.fetchedAt)
+    expect(roster.updated.value).toBe(fetched.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))
+    expect(roster.updated.value).not.toBe(fetched.toLocaleTimeString())
     expect(roster.updated.value).toMatch(/\d/)
-    expect(roster.updated.value.split(':')).toHaveLength(2) // hours and minutes, no seconds
     expect(roster.note.value).toBe('')
   })
 
