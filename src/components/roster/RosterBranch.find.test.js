@@ -76,6 +76,28 @@ describe('RosterBranch find-in-page: supported', () => {
     expect(body(w).attributes('hidden')).toBe('until-found')
   })
 
+  it('a close with no animation to wait for (Collapse all, reduced motion) is hidden until found at once', async () => {
+    const style = vi.spyOn(window, 'getComputedStyle').mockReturnValue({ transitionDuration: '0s, 0.01ms' })
+    const w = render({ open: true })
+    await w.setProps({ open: false })
+    await w.vm.$nextTick()
+    expect(body(w).attributes('hidden')).toBe('until-found')
+    expect(body(w).attributes('inert')).toBeUndefined()
+    style.mockRestore()
+  })
+
+  it('a close that animates over any one of its durations is waited for', async () => {
+    const style = vi.spyOn(window, 'getComputedStyle').mockReturnValue({ transitionDuration: '0s, 0.24s' })
+    const w = render({ open: true })
+    await w.setProps({ open: false })
+    await w.vm.$nextTick()
+    expect(body(w).attributes('hidden')).toBeUndefined()
+    endCollapse(w)
+    await w.vm.$nextTick()
+    expect(body(w).attributes('hidden')).toBe('until-found')
+    style.mockRestore()
+  })
+
   it('reopened mid-collapse, it stays open when the old collapse would have ended', async () => {
     vi.useFakeTimers()
     const w = render({ open: true })
