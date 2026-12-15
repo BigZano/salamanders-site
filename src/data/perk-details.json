@@ -1,5 +1,5 @@
 {
-  "fetched": "2026-11-09T07:05:44.541Z",
+  "fetched": "2026-12-15T03:03:51.725Z",
   "classes": {
     "Tactical": {
       "perks": {
@@ -61,7 +61,7 @@
         },
         "Strongpoint": {
           "level": 16,
-          "description": "While in the Auspex Scan area, you and your Squad deal 20% more Melee Damage and take 20% less Health Damage"
+          "description": "While in the Auspex Scan area, you and your Squad deal 15% more Melee Damage and take 20% less Health Damage"
         },
         "Radiating Impact": {
           "level": 17,
@@ -85,7 +85,7 @@
         },
         "Mobile Auspex": {
           "level": 22,
-          "description": "Auspex Scan activates around you. Its radius increases by 30% and it lasts 4 seconds longer. (Base Duration: 5 seconds)"
+          "description": "Auspex Scan activates around you. Its radius increases by 30% and it lasts 7 seconds longer. (Base Duration: 5 seconds)"
         },
         "Bladesman's Mandate": {
           "level": 23,
@@ -93,7 +93,7 @@
         },
         "Prime Target": {
           "level": 24,
-          "description": "Auspex Scan applies a Gun Strike mark to the most dangerous enemy within range"
+          "description": "Activating Auspex Scan applies a Gun Strike mark to the most dangerous enemy within its range. Gun Strike Damage increases by 20%"
         },
         "Marked for Death": {
           "level": 25,
@@ -190,7 +190,7 @@
         },
         "Furious Strikes": {
           "level": 14,
-          "description": "Hitting an enemy with an attack after a Jump Pack Dash restores Jump Pack Ability Charge by 1. Cooldown 10 seconds."
+          "description": "Hitting an enemy with a Jump Pack Dash Attack restores 1 Jump Pack Ability Charge(s). Cooldown is 10 seconds"
         },
         "Manoeuvrability": {
           "level": 15,
@@ -271,7 +271,7 @@
         {
           "level": 2,
           "name": "Hammer of Wrath",
-          "description": "After use Jump Pack, you take 30% less Ranged Damage, do not lose control upon taking Heavy Hits and you cannot be knocked back for 15 seconds"
+          "description": "After using your Jump Pack, you take 30% less Ranged Damage, do not lose control upon taking Heavy Hits, and cannot be knocked back for 15 seconds"
         }
       ]
     },
@@ -279,7 +279,7 @@
       "perks": {
         "Moving Target": {
           "level": 2,
-          "description": "Killing an enemy from a distance of more than 30 metres restores Ability Charge by 10%"
+          "description": "Killing an enemy with a Ranged Weapon restores Ability Charge by 5%"
         },
         "Duellist": {
           "level": 3,
@@ -287,23 +287,23 @@
         },
         "Retribution": {
           "level": 4,
-          "description": "When your Ranged Weapon's magazine is empty, Melee Damage increases by 30%"
+          "description": "Melee Damage increases by 20% when a Ranged Weapon has less than 50% Ammo"
         },
         "Melee Champion": {
           "level": 5,
-          "description": "All Squad Members deal 15% more Melee Damage"
+          "description": "All Squad Members deal 10% more Melee Damage"
         },
-        "Restless Fortitude": {
+        "Kinetic Momentum": {
           "level": 6,
-          "description": "After a Diving Kick, you take 40% less Ranged Damage for 10 seconds"
+          "description": "Deal 20% more Damage for 10 second(s) after using Grapnel Launcher"
         },
         "Zone of Impact": {
           "level": 7,
           "description": "Performing a Finisher with the Grapnel Launcher deals Damage to nearby enemies"
         },
-        "Thrill of the Fight": {
+        "Grapnel Strike": {
           "level": 8,
-          "description": "After a perfectly timed Parry, Block, or Dodge, you take 20% less Health Damage for 5 seconds"
+          "description": "During a Gun Strike, fire the Grapnel Launcher instead of the Secondary Weapon, dealing area-of-effect Damage and staggering the target"
         },
         "Tactical Prowess": {
           "level": 9,
@@ -315,7 +315,7 @@
         },
         "Close-Combat Focus": {
           "level": 11,
-          "description": "You take 20% less Ranged Damage"
+          "description": "You take 25% less Ranged Damage"
         },
         "Consecutive Execution": {
           "level": 12,
@@ -331,15 +331,15 @@
         },
         "Tenacity": {
           "level": 15,
-          "description": "After a Ranged kill of a Majoris-level or higher enemy, Diving Kick's Damage increases by 130%. Cooldown is 15 seconds."
+          "description": "After a Ranged kill of a Majoris-level or higher enemy, Diving Kick's Damage increases by 130%. Cooldown is 10 seconds."
         },
-        "Grim Determination": {
+        "Vengeful Kick": {
           "level": 16,
-          "description": "When Grapnel Launcher is in cooldown, Weapon Damage increases by 15%"
+          "description": "Diving Kick marks the target for Revenge for 10 seconds. Melee Attacks against enemies marked for Revenge also damage nearby enemies"
         },
-        "Emperor's Blessing": {
+        "Vengeful Sidearm": {
           "level": 17,
-          "description": "Taking Lethal Damage restores all Armour instead of Incapacitating you. Cooldown is 120 seconds."
+          "description": "Ranged Damage from Secondary Weapons marks the target for Revenge for 10 seconds. Melee Attacks against enemies marked for Revenge also damage nearby enemies. Cooldown is 30 seconds"
         },
         "Upper Hand": {
           "level": 18,
@@ -349,9 +349,9 @@
           "level": 19,
           "description": "When your Armour is fully depleted, you take 25% less Health Damage for 10 seconds"
         },
-        "Honed Reactions": {
+        "Thrill of the Fight": {
           "level": 20,
-          "description": "When your Health is less than 50%, your Perfect Dodge window is doubled"
+          "description": "Take 20% less Health Damage for 5 seconds after a Perfect Parry, Block, or Dodge"
         },
         "Inner Fire": {
           "level": 21,
@@ -361,13 +361,13 @@
           "level": 22,
           "description": "Diving Kick deals 50% more Damage and additionally damages enemies on the way to the Grapnel Launcher's target"
         },
-        "Tip of the Spear": {
+        "Stunning Grapnel": {
           "level": 23,
-          "description": "Enemies hit by Diving Kick take 15% more Ranged Damage for 10 seconds"
+          "description": "Grapnel Launcher can be charged but cannot target Minoris-level enemies. A fully charged Grapnel Launcher Stuns Majoris- and Extremis-level enemies but does not propel you to them"
         },
-        "Combat Readiness": {
+        "Taste for Blood": {
           "level": 24,
-          "description": "Grapnel Launcher recharges 20% faster"
+          "description": "Ranged Damage increases by 25% for 10 second(s) after performing a Finisher with the Grapnel Launcher"
         },
         "Adrenaline Rush": {
           "level": 25,
@@ -382,8 +382,8 @@
         },
         {
           "level": 1,
-          "name": "Exigency Charge",
-          "description": "When your Health is less than 25%, Ability Charge regenerates 15% faster"
+          "name": "Tip of the Spear",
+          "description": "Enemies hit by Diving Kick take 15% more Ranged Damage for 10 seconds"
         },
         {
           "level": 1,
@@ -561,7 +561,7 @@
         },
         "Iron Grip": {
           "level": 4,
-          "description": "Weapon Spread and Recoil are reduced by 20% and Ranged Damage against Terminus-level enemies is increased by 15% for Bolt Sniper Rifles and Stalker Bolt Rifles"
+          "description": "Weapon Recoil reduced by 20% and Ranged Damage increased by 15% against Terminus-level enemies for Bolt Sniper Rifles and Stalker Bolt Rifles"
         },
         "Marksmanship": {
           "level": 5,
@@ -661,7 +661,7 @@
         },
         {
           "level": 1,
-          "name": "Material Upgrade",
+          "name": "Materiel Upgrade",
           "description": "Equipment Damage radius increases by 15%."
         },
         {
@@ -930,8 +930,8 @@
         },
         {
           "level": 1,
-          "name": "Indomitable",
-          "description": "You become Invulnerable to Damage while activating Tarantula Sentry Gun"
+          "name": "Unflinching Focus",
+          "description": "You are Invulnerable to Damage while activating Tarantula Sentry Guns"
         },
         {
           "level": 1,
