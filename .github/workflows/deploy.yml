@@ -28,6 +28,10 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Guard — no plaintext archive tracked
         run: node scripts/archive-leak-guard.mjs --tracked
+      # A maintainer's push to main has no pull request, so the Lint check never saw it: this is where it is linted. It runs
+      # early, as it takes seconds, and in this job, which the deploy waits for: a lint error ships nothing.
+      - name: Lint
+        run: bun run lint
       - name: Fetch and verify the sealed Legion Archive
         run: bun scripts/seal-archive.mjs fetch
         env:
