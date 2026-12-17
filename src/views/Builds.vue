@@ -35,7 +35,7 @@ async function load() {
     const list = await buildsApi.listBuilds(undefined, auth.token)
     if (mine !== latestLoad) return
     builds.value = list
-  } catch (err) {
+  } catch {
     if (mine !== latestLoad) return
     // The browser's own "Failed to fetch" or the API's "Request failed (500)" tells a member nothing.
     loadError.value = 'The builds server did not answer. Check your connection, then retry.'

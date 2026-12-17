@@ -76,7 +76,7 @@ export function gridOf(table) {
     grid[r] ??= []
     const cells = tr.querySelectorAll('th, td')
     let col = 0
-    const place = (text) => {
+    const place = () => {
       while (grid[r][col] !== undefined) col++
       return col
     }

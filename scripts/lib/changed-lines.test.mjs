@@ -220,6 +220,7 @@ function quoted(path, octal) {
 
 // How git names a file: quoted when the name holds what it quotes, as it is otherwise.
 function gitName(name, octal) {
+  // eslint-disable-next-line no-control-regex -- git quotes a name with a control character in it
   return /["\\\x00-\x1f\x7f]/.test(name) || (octal && /[^\x00-\x7e]/.test(name)) ? quoted(name, octal) : name
 }
 

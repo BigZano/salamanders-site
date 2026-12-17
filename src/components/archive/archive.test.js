@@ -3,7 +3,6 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createRouter, createMemoryHistory } from 'vue-router'
-import { h } from 'vue'
 import ArchiveMarkdown from './ArchiveMarkdown'
 import ArchiveView from '../../views/ArchiveView.vue'
 import ArchiveImage from './ArchiveImage.vue'
@@ -278,7 +277,7 @@ describe('ArchiveImage', () => {
   })
   it('attachments wait for the viewport before loading', async () => {
     const observed = []
-    window.IntersectionObserver = class { constructor(cb) { this.cb = cb } observe(el) { observed.push(this) } disconnect() {} }
+    window.IntersectionObserver = class { constructor(cb) { this.cb = cb } observe() { observed.push(this) } disconnect() {} }
     const pinia = createPinia()
     setActivePinia(pinia)
     const archive = useArchive()

@@ -2215,7 +2215,6 @@ describe('toDiscord: marks that Discord reads otherwise than the parser, at a sp
 
 describe('toDiscord: what Discord shows of the spoilers of a reply that is cut', () => {
   const hiddenOf = (text) => Object.fromEntries(discordWords(text).map((w) => [w.word, w.hidden]))
-  const spaced = (n) => Array(n).fill('a').join(' ')
 
   it('has a model of Discord that shows what a spoiler hides as hidden, and a pair of bars that closes nothing as pairing with the next', () => {
     expect(hiddenOf('a ||SECRET|| b')).toEqual({ a: 'none', SECRET: 'all', b: 'none' })

@@ -14,7 +14,6 @@ const HOOK = '200000000000000450'
 const TOKEN = 'invented-webhook-token_0123456789abcdef'
 const GUILD = '200000000000000403'
 const THREAD = '200000000000000404'
-const THREAD_2 = '200000000000000405'
 const MEMBER = '200000000000000401'
 const MEMBER_2 = '200000000000000402'
 const REPLIED = '200000000000000406'
@@ -336,7 +335,7 @@ function makeWorld() {
         flags: body.flags,
         content: body.content ?? '',
         components: body.components,
-        attachments: files.map((f, i) => ({ id: w.nextId(), filename: f.name, content_type: f.type, size: f.size, width: 1, height: 1, url: `https://cdn.discordapp.com/attachments/${thread}/${id}/${f.name}?ex=6540a0b3&is=1&hm=2` })),
+        attachments: files.map((f) => ({ id: w.nextId(), filename: f.name, content_type: f.type, size: f.size, width: 1, height: 1, url: `https://cdn.discordapp.com/attachments/${thread}/${id}/${f.name}?ex=6540a0b3&is=1&hm=2` })),
         timestamp: new Date(Date.now()).toISOString(),
       }
       w.thread.push(message)
@@ -3574,7 +3573,7 @@ describe('a delete keyed by no stored message that ends for good is told, since 
 
   it('tells of the parts left when the gateway takes the reply while its delete is on its way, and the delete ends for good at its first try', async () => {
     const id = await sentReply(THREE('a', 'b', 'c'))
-    const [p1, p2, p3] = w.ours().map((m) => m.id)
+    const [, p2, p3] = w.ours().map((m) => m.id)
     // The member deletes the reply on the site. The removal of part 1 lands, and its echo takes the reply and its parts out of the store
     // (siteDeleted); then the post is locked, and the removal of part 2 is refused.
     const gone = () => {

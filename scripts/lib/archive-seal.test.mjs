@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { mkdtemp, mkdir, readFile, writeFile, readdir, rm, unlink, cp } from 'node:fs/promises'
+import { mkdtemp, mkdir, readFile, writeFile, readdir, unlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
