@@ -41,7 +41,8 @@
 }
 
 /* The title page: dense behind the words on the left, clearing to almost nothing on the right, where there are
-   none. A phone's words reach the right edge, so there it is one even pane (below). */
+   none. It is never blurred, so the mountain shows sharp through its clear half. A phone's words reach the right
+   edge, so there it is one even pane (below). */
 .ledger-mast {
   padding: 1.5rem 0.9rem 1.6rem var(--ledger-edge);
   background: linear-gradient(
@@ -124,9 +125,6 @@
 @media (min-width: 601px) {
   .ledger-pane {
     backdrop-filter: blur(10px);
-  }
-  .ledger-mast {
-    backdrop-filter: blur(4px);
   }
   .ledger-tab {
     backdrop-filter: blur(6px);
