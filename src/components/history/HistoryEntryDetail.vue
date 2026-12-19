@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, useId, watch } from 'vue'
 import { wordDiff } from '../../lib/history/wordDiff'
-import { entryChange } from '../../lib/history/ledger'
+import { entryChange, markParts } from '../../lib/history/ledger'
 import HistoryMark from './HistoryMark.vue'
 
 // What an open entry shows, the same inside the register's row (a wide screen) and inside the bottom sheet (a phone): the old
@@ -34,6 +34,44 @@ const gone = computed(() => change.value.gone)
 // Both wordings: strike only the words that went, mark only the words that came. A removal is struck whole.
 const diff = computed(() => (was.value !== null && now.value !== null && !gone.value ? wordDiff(was.value, now.value) : null))
 
+// The pieces of a marked text that fall inside [from, to), each cut to the part inside.
+function cut(pieces, from, to) {
+  const out = []
+  let at = 0
+  for (const p of pieces) {
+    const lo = Math.max(at, from)
+    const hi = Math.min(at + p.t.length, to)
+    if (lo < hi) out.push({ t: p.t.slice(lo - at, hi - at), hit: p.hit })
+    at += p.t.length
+  }
+  return out
+}
+
+/**
+ * One side of a word diff as runs: neighbouring words that changed are one run, so the strike or the underline is unbroken across
+ * the spaces between them, and so are neighbouring words that stayed. A run's text is its words joined by single spaces, as they
+ * are shown. The spaces between runs are outside both.
+ * With a search, a run that has a hit also carries its pieces (`parts`), cut from marking the whole wording once: a search of
+ * several words is then marked wherever its words fall, across a run's edge too (the space between two runs stays unmarked).
+ * Without one, a run is bare text, so a long wording mounts no component at all.
+ */
+function runsOf(words, q) {
+  const runs = []
+  let at = 0
+  for (const w of words) {
+    const last = runs.at(-1)
+    if (last && last.changed === !w.same) last.text += ` ${w.t}`
+    else runs.push({ changed: !w.same, text: w.t, start: at })
+    at += w.t.length + 1
+  }
+  if (!q.trim()) return runs
+  const pieces = markParts(words.map((w) => w.t).join(' '), q)
+  if (!pieces.some((p) => p.hit)) return runs
+  return runs.map((r) => ({ ...r, parts: cut(pieces, r.start, r.start + r.text.length) }))
+}
+const wasRuns = computed(() => (diff.value ? runsOf(diff.value.was, props.q) : []))
+const nowRuns = computed(() => (diff.value ? runsOf(diff.value.now, props.q) : []))
+
 const note = computed(() => written(props.e.note))
 const cause = computed(() => (props.e.subject === 'privilege' && props.e.action === 'revoked' ? written(props.e.snapshot?.reason) : null))
 // A revert whose partner is not on the page still says it struck something.
@@ -45,21 +83,39 @@ const record = computed(() => JSON.stringify(props.e.snapshot, null, 2))
 const reinstateLabel = computed(() => (props.e.snapshot?.username ? `Reinstate ${props.e.snapshot.username}` : 'Reinstate'))
 const hasActions = computed(() => props.canRevert || props.canRevoke || props.canReinstate || !!props.error)
 
-// Revoking asks for a reason first. The form stays up once sent: if the server refuses, the reason is still there to send again.
+// Revoking asks for a reason first. The form closes when the revoke it sent has landed, and stays up, reason and all, if the server
+// refused it (the page sets `error` and drops `busy` together), so the reason can be sent again.
 const revoking = ref(false)
 const reason = ref('')
 const reasonId = useId()
 const reasonGiven = computed(() => reason.value.trim() !== '')
+let sent = false
 function closeRevoke() {
   revoking.value = false
   reason.value = ''
+  sent = false
 }
 function sendRevoke() {
   if (props.busy || !reasonGiven.value) return
+  sent = true
   emit('revoke', reason.value.trim())
 }
-// Another entry is another person to revoke: nothing half-written carries over to it.
+watch(
+  () => props.busy,
+  (busy) => {
+    if (busy || !sent) return
+    sent = false
+    if (!props.error) closeRevoke()
+  },
+)
+// Another entry is another person to revoke, and a page that no longer allows it takes the form away: nothing half-written stays.
 watch(() => props.e.id, closeRevoke)
+watch(
+  () => props.canRevoke,
+  (can) => {
+    if (!can) closeRevoke()
+  },
+)
 </script>
 
 <template>
@@ -68,20 +124,22 @@ watch(() => props.e.id, closeRevoke)
       <template v-if="was !== null">
         <dt>Was</dt>
         <dd v-if="diff" class="hist-was">
-          <template v-for="(w, i) in diff.was" :key="i"
+          <template v-for="(r, i) in wasRuns" :key="i"
             ><template v-if="i">{{ ' ' }}</template
-            ><del v-if="!w.same"><HistoryMark :text="w.t" :q="q" /></del><HistoryMark v-else :text="w.t" :q="q"
-          /></template>
+            ><del v-if="r.changed"><HistoryMark v-if="r.parts" :parts="r.parts" /><template v-else>{{ r.text }}</template></del
+            ><HistoryMark v-else-if="r.parts" :parts="r.parts" /><template v-else>{{ r.text }}</template
+          ></template>
         </dd>
         <dd v-else class="hist-was hist-gone"><HistoryMark :text="was" :q="q" /></dd>
       </template>
       <template v-if="now !== null || gone">
         <dt>Now</dt>
         <dd v-if="diff">
-          <template v-for="(w, i) in diff.now" :key="i"
+          <template v-for="(r, i) in nowRuns" :key="i"
             ><template v-if="i">{{ ' ' }}</template
-            ><ins v-if="!w.same"><HistoryMark :text="w.t" :q="q" /></ins><HistoryMark v-else :text="w.t" :q="q"
-          /></template>
+            ><ins v-if="r.changed"><HistoryMark v-if="r.parts" :parts="r.parts" /><template v-else>{{ r.text }}</template></ins
+            ><HistoryMark v-else-if="r.parts" :parts="r.parts" /><template v-else>{{ r.text }}</template
+          ></template>
         </dd>
         <dd v-else-if="gone" class="hist-nothing">removed</dd>
         <dd v-else><HistoryMark :text="now" :q="q" /></dd>
@@ -116,7 +174,7 @@ watch(() => props.e.id, closeRevoke)
       <p v-if="error" class="hist-action-error" role="alert">{{ error }}</p>
     </div>
 
-    <form v-if="revoking" class="hist-revoke" @submit.prevent="sendRevoke">
+    <form v-if="revoking && canRevoke" class="hist-revoke" @submit.prevent="sendRevoke">
       <label :for="reasonId">Reason (required)</label>
       <input :id="reasonId" v-model="reason" class="field-forge" maxlength="200" required />
       <button type="submit" class="btn-ghost btn-sm" :disabled="busy || !reasonGiven">Confirm revoke</button>

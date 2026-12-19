@@ -224,6 +224,79 @@ describe('HistoryEntryDetail', () => {
     expect(w.find('form input').element.value).toBe('')
   })
 
+  it('refuses a blank reason and a submit while busy, and disables Confirm revoke while busy', async () => {
+    const w = detail(ev(1), { canRevoke: true })
+    await button(w, 'Revoke forgewright_oss').trigger('click')
+    await w.find('form').trigger('submit')
+    expect(w.emitted('revoke')).toBeUndefined()
+    await w.find('form input').setValue('   ')
+    await w.find('form').trigger('submit')
+    expect(w.emitted('revoke')).toBeUndefined()
+
+    await w.find('form input').setValue('against the patch notes')
+    await w.setProps({ busy: true })
+    expect(button(w, 'Confirm revoke').attributes('disabled')).toBeDefined()
+    await w.find('form').trigger('submit')
+    expect(w.emitted('revoke')).toBeUndefined()
+
+    await w.setProps({ busy: false })
+    expect(button(w, 'Confirm revoke').attributes('disabled')).toBeUndefined()
+    await w.find('form').trigger('submit')
+    expect(w.emitted('revoke')).toEqual([['against the patch notes']])
+  })
+
+  it('takes the revoke form away when the page withdraws the right to revoke', async () => {
+    const w = detail(ev(1), { canRevoke: true })
+    await button(w, 'Revoke forgewright_oss').trigger('click')
+    await w.find('form input').setValue('a reason')
+    await w.setProps({ canRevoke: false })
+    expect(w.find('form').exists()).toBe(false)
+    expect(button(w, 'Confirm revoke')).toBeUndefined()
+    // and it does not come back with the right
+    await w.setProps({ canRevoke: true })
+    expect(w.find('form').exists()).toBe(false)
+  })
+
+  it('closes the revoke form, reason cleared, once the revoke it sent has landed', async () => {
+    const w = detail(ev(1), { canRevoke: true })
+    await button(w, 'Revoke forgewright_oss').trigger('click')
+    await w.find('form input').setValue('against the patch notes')
+    await w.find('form').trigger('submit')
+    await w.setProps({ busy: true })
+    expect(w.find('form').exists()).toBe(true)
+    await w.setProps({ busy: false })
+    expect(w.find('form').exists()).toBe(false)
+    await button(w, 'Revoke forgewright_oss').trigger('click')
+    expect(w.find('form input').element.value).toBe('')
+  })
+
+  it('keeps the revoke form and its reason when the revoke was refused, with the refusal beside the buttons', async () => {
+    const w = detail(ev(1), { canRevoke: true })
+    await button(w, 'Revoke forgewright_oss').trigger('click')
+    await w.find('form input').setValue('against the patch notes')
+    await w.find('form').trigger('submit')
+    await w.setProps({ busy: true })
+    await w.setProps({ busy: false, error: 'already revoked' })
+    expect(w.find('form').exists()).toBe(true)
+    expect(w.find('form input').element.value).toBe('against the patch notes')
+    expect(w.find('p.hist-action-error').text()).toBe('already revoked')
+
+    // and it can be sent again
+    await w.setProps({ error: '' })
+    await w.find('form').trigger('submit')
+    expect(w.emitted('revoke')).toEqual([['against the patch notes'], ['against the patch notes']])
+  })
+
+  it('leaves a half-written revoke form alone when some other action starts and finishes', async () => {
+    const w = detail(ev(1), { canRevert: true, canRevoke: true })
+    await button(w, 'Revoke forgewright_oss').trigger('click')
+    await w.find('form input').setValue('a reason')
+    await w.setProps({ busy: true })
+    await w.setProps({ busy: false })
+    expect(w.find('form').exists()).toBe(true)
+    expect(w.find('form input').element.value).toBe('a reason')
+  })
+
   it('shows a failed action in an alert beside the buttons', () => {
     const w = detail(ev(1), { canRevert: true, error: 'already reverted' })
     const alert = w.find('p.hist-action-error')
@@ -255,16 +328,75 @@ describe('HistoryEntryDetail', () => {
     expect(button(detail(privilege(6, 'revoked', {}), { canReinstate: true }), 'Reinstate')).toBeDefined()
   })
 
+  it('strikes neighbouring changed words as one unbroken run, and keeps single spaces in the whole', () => {
+    const w = detail(edit('a quick old fix for the rifle', 'a slow new fix for the rifle'))
+    expect(texts(w, 'del')).toEqual(['quick old'])
+    expect(texts(w, 'ins')).toEqual(['slow new'])
+    expect(answer(w, 'Was').textContent).toBe('a quick old fix for the rifle')
+    expect(answer(w, 'Now').textContent).toBe('a slow new fix for the rifle')
+    // the spaces between a changed run and the words that stayed are outside it
+    expect(w.find('del').element.textContent).toBe('quick old')
+  })
+
+  it('leaves a blank search as bare text: no mark, and no wrapper but the del and ins', () => {
+    for (const q of ['', '   ']) {
+      const w = detail(edit('rises by 10% for 5 seconds', 'rises by 15% for 8 seconds'), { q })
+      expect(w.find('mark').exists()).toBe(false)
+      expect(w.findAllComponents(HistoryMark)).toHaveLength(0)
+      expect(Array.from(answer(w, 'Was').children).map((c) => c.tagName)).toEqual(['DEL', 'DEL'])
+      expect(Array.from(answer(w, 'Now').children).map((c) => c.tagName)).toEqual(['INS', 'INS'])
+    }
+  })
+
+  it('marks a search of several words inside the wording, wherever its words fall', () => {
+    // across words that stayed
+    const stayed = detail(edit('Heavy Bolt Rifle fires slow', 'Heavy Bolt Rifle fires fast'), { q: 'bolt rifle' })
+    expect(texts(stayed, 'mark.hist-mark')).toEqual(['Bolt Rifle', 'Bolt Rifle'])
+    expect(answer(stayed, 'Now').querySelector('ins mark')).toBeNull()
+    expect(answer(stayed, 'Now').textContent.trim()).toBe('Heavy Bolt Rifle fires fast')
+
+    // across words that came in: inside the one ins
+    const came = detail(edit('old stuff', 'Heavy Bolt Rifle fires'), { q: 'bolt rifle' })
+    expect(texts(came, 'ins mark.hist-mark')).toEqual(['Bolt Rifle'])
+    expect(texts(came, 'del mark')).toEqual([])
+    expect(answer(came, 'Now').textContent.trim()).toBe('Heavy Bolt Rifle fires')
+
+    // a wording shown whole (an add), and one struck whole (a remove)
+    const added = detail(ev(1, { snapshot: { op: 'add', perkName: 'Divine Might', description: 'Heavy Bolt Rifle', before: null } }), { q: 'bolt rifle' })
+    expect(texts(added, 'mark.hist-mark')).toEqual(['Bolt Rifle'])
+    const removed = detail(ev(1, { snapshot: { op: 'remove', perkName: 'Divine Might', description: null, before: { description: 'Heavy Bolt Rifle' } } }), { q: 'bolt rifle' })
+    expect(texts(removed, 'mark.hist-mark')).toEqual(['Bolt Rifle'])
+  })
+
+  it('marks a search across a changed word and one that stayed, leaving the space between them unmarked', () => {
+    const w = detail(edit('rises by 10% for 5 seconds', 'rises by 15% for 8 seconds'), { q: 'by 10' })
+    const was = answer(w, 'Was')
+    expect(Array.from(was.children).map((c) => c.tagName)).toEqual(['MARK', 'DEL', 'DEL'])
+    expect(was.children[0].textContent).toBe('by')
+    expect(was.children[1].textContent).toBe('10%')
+    expect(Array.from(was.children[1].querySelectorAll('mark')).map((m) => m.textContent)).toEqual(['10'])
+    expect(texts(w, 'del')).toEqual(['10%', '5'])
+    expect(was.textContent.trim()).toBe('rises by 10% for 5 seconds')
+    expect(w.find('ins mark').exists()).toBe(false)
+  })
+
+  it('shows a searched entry plainly when the search is not in its wording', () => {
+    const w = detail(edit('rises by 10% for 5 seconds', 'rises by 15% for 8 seconds'), { q: 'zzz' })
+    expect(w.find('mark').exists()).toBe(false)
+    expect(texts(w, 'del')).toEqual(['10%', '5'])
+    expect(answer(w, 'Now').textContent.trim()).toBe('rises by 15% for 8 seconds')
+  })
+
   it('renders a very long description, past the diff cap, and an unbroken string at once', () => {
-    // 600 words against 600 is past wordDiff's cap, so every word is marked as changed rather than compared. (Not the 5,000 words
-    // of the brief's worst case: jsdom's insertBefore is linear in the siblings, so ten thousand in one dd takes half a minute here
-    // and no time in a browser.)
-    const long = Array.from({ length: 600 }, (_, i) => `word${i % 7}`).join(' ')
-    const started = Date.now()
+    // 5,000 words against 5,001 is far past wordDiff's cap, so every word is marked as changed rather than compared. They are one run:
+    // one del and one ins, and no component per word.
+    const long = Array.from({ length: 5000 }, (_, i) => `word${i % 7}`).join(' ')
     const w = detail(edit(long, `${long} more`))
-    expect(w.findAll('del')).toHaveLength(600)
-    expect(w.findAll('ins')).toHaveLength(601)
-    expect(Date.now() - started).toBeLessThan(4000)
+    expect(w.findAll('del')).toHaveLength(1)
+    expect(w.findAll('ins')).toHaveLength(1)
+    expect(answer(w, 'Was').textContent.trim()).toBe(long)
+    expect(answer(w, 'Now').textContent.trim()).toBe(`${long} more`)
+    expect(w.findAllComponents(HistoryMark)).toHaveLength(0)
 
     const unbroken = 'x'.repeat(400)
     const u = detail(edit('short', unbroken))
@@ -281,6 +413,12 @@ describe('HistoryMark', () => {
     const w = marked({ text: 'Heavy Bolt Rifle and a bolt pistol', q: 'bolt' })
     expect(w.findAll('mark.hist-mark').map((m) => m.text())).toEqual(['Bolt', 'bolt'])
     expect(w.element.textContent).toBe('Heavy Bolt Rifle and a bolt pistol')
+  })
+
+  it('shows pieces it is given as they are, without marking anything itself', () => {
+    const w = marked({ text: 'ignored', q: 'ignored', parts: [{ t: 'rises ', hit: false }, { t: 'by', hit: true }, { t: ' 10%', hit: false }] })
+    expect(w.findAll('mark.hist-mark').map((m) => m.text())).toEqual(['by'])
+    expect(w.element.textContent).toBe('rises by 10%')
   })
 
   it('treats the query as plain text, and shows the text bare without one', () => {
