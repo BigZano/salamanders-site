@@ -420,6 +420,8 @@ export function namedMentions(words, name) {
   // Every mention the parser reads looks like one, so when as many look like one, they all are. Else one that only looks like a mention
   // (in code, or escaped) is told by the parser reading the same number without it.
   const looks = [...words.matchAll(MENTION)]
+  // The test is kept on a line of its own, so that the Stryker comment covers the test and not the filter.
+  // prettier-ignore
   const mentions =
     // Stryker disable next-line ConditionalExpression: when they all are, the filter keeps every one, since the parser reads one fewer without it; the check only saves a parse for each
     looks.length === all

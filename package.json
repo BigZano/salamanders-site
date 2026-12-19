@@ -10,6 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test:e2e": "cd e2e && docker compose up --build --abort-on-container-exit --exit-code-from playwright; code=$?; docker compose down -v; exit $code",
     "prepare": "husky",
     "wiki:perks": "node scripts/fetch-wiki-perks.mjs",
@@ -53,6 +55,7 @@
     "husky": "^9.1.7",
     "jsdom": "^25.0.1",
     "node-html-parser": "^9.0.1",
+    "prettier": "3.10.3",
     "tailwindcss": "^4.3.2",
     "vite": "^8.1.1",
     "vitest": "^4.1.12"

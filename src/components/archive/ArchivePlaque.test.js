@@ -86,6 +86,6 @@ describe('ArchivePlaque heat', () => {
   it('clips the halo across, so on a narrow page it cannot widen the page', () => {
     const src = readFileSync(fileURLToPath(import.meta.url).replace(/\.test\.js$/, '.vue'), 'utf8')
     // The halo overhangs the plaque by ~12px a side; a phone would shrink the page to fit and let it pan.
-    expect(src).toMatch(/@media \(max-width: 64rem\) \{\s*\.plaque-wrap \{ overflow-x: clip; \}/)
+    expect(src).toMatch(/@media \(max-width: 64rem\) \{\s*\.plaque-wrap \{\s*overflow-x: clip;\s*\}/)
   })
 })

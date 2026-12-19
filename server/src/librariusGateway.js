@@ -119,6 +119,8 @@ const needDelay = (value, name) => {
   }
 }
 
+// Kept on one line, so that the Stryker comment covers all of it.
+// prettier-ignore
 // Stryker disable next-line BlockStatement: a message that is not JSON reads as null, or as undefined; the reader takes both for a message with no op
 const parse = (data) => { try { return JSON.parse(data) } catch { return null } }
 
