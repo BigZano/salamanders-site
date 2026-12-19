@@ -114,7 +114,7 @@ describe('alongside', () => {
         throw new Error('aside threw')
       }],
       ['throws a bare value', () => {
-        throw 'a bare text' // eslint-disable-line no-throw-literal
+        throw 'a bare text'
       }],
       ['rejects with nothing', () => Promise.reject(undefined)],
       ['answers a thenable that fails', () => ({ then: (_, reject) => reject(new Error('thenable failed')) })],

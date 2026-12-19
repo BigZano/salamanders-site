@@ -78,7 +78,6 @@ function memStore() {
     },
     storedBytes: s.storedBytes,
     items,
-    events,
     add,
     insertArt: vi.fn(async ({ title, note, ext, contentType, bytes }, user) => {
       const id = add({ status: 'pending', r2_key: '', title, note, content_type: contentType, bytes: String(bytes), author_discord_id: user.id, author_username: user.username })
@@ -157,7 +156,6 @@ function req(method, path, { who, json, body, headers = {} } = {}) {
   return new Request(BASE + path, { method, headers: h, body: payload })
 }
 const call = (ctx, request) => ctx.handle(request, new URL(request.url))
-const bodyOf = async (res) => (res.status === 204 ? null : res.json())
 
 // A field given as undefined is left out of the form.
 function form(over = {}) {

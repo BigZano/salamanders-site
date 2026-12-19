@@ -451,7 +451,7 @@ test.describe('the production build\'s Content-Security-Policy', () => {
     // The build wrote the policy, with the api address it was given, and nothing that lets a script of the page's own through.
     const policy = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')
     expect(policy).toContain("connect-src 'self' https://api.e2e.invalid https://discord.com")
-    expect(policy).toMatch(/(^|; )script-src 'self'( 'sha256-[A-Za-z0-9+\/]{43}=')*(;|$)/)
+    expect(policy).toMatch(/(^|; )script-src 'self'( 'sha256-[A-Za-z0-9+/]{43}=')*(;|$)/)
     expect(policy.split(';').find((d) => d.trim().startsWith('script-src'))).not.toContain('unsafe')
 
     // What it allows goes out: the invented api's origin is the one the policy was given.

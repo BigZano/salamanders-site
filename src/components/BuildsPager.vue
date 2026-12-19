@@ -1,5 +1,5 @@
 <script setup>
-const props = defineProps({
+defineProps({
   page: { type: Number, required: true },
   pageCount: { type: Number, required: true },
 })

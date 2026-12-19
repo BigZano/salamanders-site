@@ -16,6 +16,7 @@ export const LIMITS = { target: 80, perkName: 80, description: 500, note: 200 }
 /** Letters, numbers, spaces and basic punctuation only — no markup, no symbols. */
 export const PERK_NAME = /^[\p{L}\p{N} '’\-().,&:+%/]+$/u
 
+// eslint-disable-next-line no-control-regex -- control characters are what this takes out
 const CONTROLS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g
 // Every Unicode "format" character (\p{Cf}: zero-width joiners/spaces, LRM/RLM/ALM,
 // bidi embeds/overrides/isolates, invisible math operators, soft hyphen, the BOM,

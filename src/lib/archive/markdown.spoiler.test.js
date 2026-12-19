@@ -472,7 +472,7 @@ describe('fail closed', () => {
    */
   function readingHides(lines, code, o) {
     const starts = []
-    lines.reduce((at, l, k) => (starts.push(at), at + l.length + 1), 0)
+    lines.reduce((at, l) => (starts.push(at), at + l.length + 1), 0)
     const shown = lines.map((l, k) => (o.fence === 'lines' && code[k] ? 'x'.repeat(l.length) : l))
     const out = []
     const SPANS = ['**', '__', '~~', '*', '_']

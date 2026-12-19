@@ -20,7 +20,7 @@ describe('roster styles', () => {
     // Vue's scoped compiler drops everything after :global(...): `:global([data-open]) .rs-node`
     // became a bare `[data-open] { transform: rotate(45deg) ... }` and rotated every open panel.
     for (const { scoped, css } of styleBlocks(readFileSync(url, 'utf8'))) {
-      if (scoped) expect(css, name).not.toMatch(/:global\([^)]*\)\s*[.#\[a-zA-Z>+~]/)
+      if (scoped) expect(css, name).not.toMatch(/:global\([^)]*\)\s*[.#[a-zA-Z>+~]/)
     }
   })
 

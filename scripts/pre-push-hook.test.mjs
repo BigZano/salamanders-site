@@ -33,7 +33,17 @@ describe('pre-push hook', () => {
     const guard = at('command -v bun')
     expect(guard).toBeGreaterThan(at('export PATH="$PWD/node_modules/.bin:$PATH"'))
     expect(guard).toBeLessThan(at('librariusRegexSmoke.js'))
-    expect(hook).toMatch(/if ! command -v bun >\/dev\/null 2>&1; then\n(?:  echo "[^"\n]+" >&2\n)+  exit 1\nfi\n/)
+    expect(hook).toMatch(/if ! command -v bun >\/dev\/null 2>&1; then\n(?: {2}echo "[^"\n]+" >&2\n)+ {2}exit 1\nfi\n/)
+  })
+
+  // The linter takes seconds and reads the source, not the build: it runs before the build, so a mistake it can see is not
+  // found only after the minutes the suite and the coverage take.
+  it('lints after the smoke check and before the build, the suite and the coverage', () => {
+    const lint = at('bun run lint')
+    expect(lines[lint]).toBe('bun run lint || exit 1')
+    expect(lint).toBeGreaterThan(at('librariusRegexSmoke.js'))
+    expect(lint).toBeLessThan(at('bun run build'))
+    expect(hook.match(/bun run lint/g)).toHaveLength(1)
   })
 
   it('runs no mutation testing', () => {

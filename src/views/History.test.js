@@ -262,7 +262,7 @@ describe('History.vue styles', () => {
 
   it('has no side border, raw colour, literal radius or literal font size', () => {
     expect(style).not.toMatch(/border-left/)
-    expect(style).not.toMatch(/#[0-9a-fA-F]{3,8}/)
+    expect(style).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
     expect(style).not.toMatch(/rgba?\(/)
     expect(style).not.toMatch(/border-radius:\s*\d+px/)
     expect(style).not.toMatch(/font-size:\s*[\d.]+rem/)

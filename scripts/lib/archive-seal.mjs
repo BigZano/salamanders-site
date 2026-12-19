@@ -1,5 +1,5 @@
 /** Legion Archive seal pipeline. Plaintext in → opaque ciphertext out; never mutates the export. */
-import { readFile, writeFile, readdir, mkdir, rm, stat } from 'node:fs/promises'
+import { readFile, writeFile, readdir, mkdir, rm } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { deriveKeys, seal, open, opaqueName, keyFromBase64 } from '../../src/lib/archive/crypto.js'

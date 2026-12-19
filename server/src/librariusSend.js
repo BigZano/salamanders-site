@@ -193,6 +193,7 @@ const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v)
 const listOf = (v) => (Array.isArray(v) ? v : [])
 
 // Whitespace, the line ends included, but not the zero-width characters (which are format characters, and show nothing).
+// eslint-disable-next-line no-control-regex -- the tab and the line ends are whitespace, and are meant
 const SPACE = /[\u0009-\u000d\u0085\p{Zs}\p{Zl}\p{Zp}]/u
 // What shows nothing, and what Discord's markdown takes out of a message when it shows it. Whitespace is looked for first. The default
 // ignorables of Unicode are what a renderer is told to show as nothing, and take in the fillers of Hangul (U+115F, U+1160, U+3164 and
