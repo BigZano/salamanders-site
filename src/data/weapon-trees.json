@@ -1,5 +1,5 @@
 {
-  "fetched": "2026-11-09T07:05:58.500Z",
+  "fetched": "2026-12-15T03:04:13.788Z",
   "weapons": {
     "Auto Bolt Rifle": {
       "perks": [
@@ -470,9 +470,14 @@
           "name": "Combi-Weapon",
           "quality": "Heroic",
           "description": "You can use an alternative Melta firing mode, accessed through Augmented Vision scope mode"
+        },
+        {
+          "name": "Drumbeat of War",
+          "quality": "Heroic",
+          "description": "Firing shots with perfect timing increases damage by 70% per shot, up to a maximum of 280%"
         }
       ],
-      "budget": 12,
+      "budget": 13,
       "intro": [
         "Fully automatic, precision rifle",
         "Bolters are a category of weapons that use an initial propellant charge to fire a rocket-propelled projectile. The most common ammunition type is the Standard Bolt, being a lightly armor penetrating delayed explosive .75cal/19mm projectile. Upon embedding itself in the target it will detonate, blowing its target to pieces and potentially causing collateral to close-proximity targets."
@@ -889,6 +894,40 @@
           "figures": {
             "Magazine Capacity": "30",
             "Ammo Reserve": "125"
+          }
+        },
+        {
+          "quality": "Heroic",
+          "name": "Wrapped",
+          "gauges": {
+            "Firepower": {
+              "value": 9,
+              "raw": "9"
+            },
+            "Accuracy": {
+              "value": 4.5,
+              "raw": "4+"
+            },
+            "Rate of Fire": {
+              "value": 4,
+              "raw": "4"
+            },
+            "Reloading Speed": {
+              "value": 5,
+              "raw": "5"
+            },
+            "Piercing": {
+              "value": 3,
+              "raw": "3"
+            },
+            "Range": {
+              "value": 7,
+              "raw": "7"
+            }
+          },
+          "figures": {
+            "Magazine Capacity": "20",
+            "Ammo Reserve": "120"
           }
         }
       ]
@@ -3756,7 +3795,7 @@
         {
           "name": "Rapid Cooling",
           "quality": "Master-Crafted",
-          "description": "After killing 7 enemies in rapid succession, this Weapon does not heat for 10 seconds. Cooldown is 15 seconds."
+          "description": "After killing 7 enemies in rapid succession, this Weapon does not heat for 5 seconds. Cooldown is 15 seconds."
         },
         {
           "name": "Fast Venting",
@@ -3841,7 +3880,7 @@
         {
           "name": "Perpetual Velocity",
           "quality": "Relic",
-          "description": "Shots Charge 20% faster"
+          "description": "Shots Charge 15% faster"
         },
         {
           "name": "Great Might",
@@ -3852,9 +3891,14 @@
           "name": "Efficient Charge",
           "quality": "Relic",
           "description": "Charged Shots from this Plasma Weapon use 2 less energy"
+        },
+        {
+          "name": "Critical Margin",
+          "quality": "Heroic",
+          "description": "Common Shots deal 275% more Damage when Heat exceeds 50%"
         }
       ],
-      "budget": 11,
+      "budget": 12,
       "intro": [
         "Rapid-fire, mid-range plasma weapon. Can be charged.",
         "The Plasma Incinerator is a weapon that utilizes a micro-fusion nuclear reaction to render a cartridge of gas into a state of nuclear plasma, then is enveloped in a small, short-lived magnetic membrane before being discharged forth."
@@ -4183,6 +4227,35 @@
           "figures": {
             "Magazine Capacity": "130"
           }
+        },
+        {
+          "quality": "Heroic",
+          "name": "Relic Battle-Worn",
+          "gauges": {
+            "Firepower": {
+              "value": 13.5,
+              "raw": "13+"
+            },
+            "Accuracy": {
+              "value": 5.5,
+              "raw": "5+"
+            },
+            "Rate of Fire": {
+              "value": 2.5,
+              "raw": "2+"
+            },
+            "Venting Speed": {
+              "value": 3,
+              "raw": "3"
+            },
+            "Range": {
+              "value": 7,
+              "raw": "7"
+            }
+          },
+          "figures": {
+            "Magazine Capacity": "80"
+          }
         }
       ]
     },
@@ -4336,8 +4409,8 @@
               "raw": "10"
             },
             "Range": {
-              "value": 2.5,
-              "raw": "2+"
+              "value": 4.5,
+              "raw": "4+"
             }
           },
           "figures": {
@@ -4396,8 +4469,8 @@
               "raw": "10"
             },
             "Range": {
-              "value": 3.5,
-              "raw": "3+"
+              "value": 4.5,
+              "raw": "4+"
             }
           },
           "figures": {
@@ -4552,7 +4625,7 @@
           },
           "figures": {
             "Magazine Capacity": "5",
-            "Ammo Reserve": "10"
+            "Ammo Reserve": "15"
           }
         }
       ]
@@ -4562,7 +4635,7 @@
         {
           "name": "Perpetual Velocity",
           "quality": "Standard",
-          "description": "Shots Charge 20% faster"
+          "description": "Shots Charge 15% faster"
         },
         {
           "name": "Increased Capacity",
@@ -4597,7 +4670,7 @@
         {
           "name": "Perpetual Velocity",
           "quality": "Artificer",
-          "description": "Shots Charge 20% faster"
+          "description": "Shots Charge 15% faster"
         },
         {
           "name": "Charging Immunity",
@@ -4627,7 +4700,7 @@
         {
           "name": "Perpetual Velocity",
           "quality": "Relic",
-          "description": "Shots Charge 20% faster"
+          "description": "Shots Charge 15% faster"
         },
         {
           "name": "Recoupment",
@@ -4648,9 +4721,14 @@
           "name": "Increased Capacity",
           "quality": "Relic",
           "description": "The maximum Ammo Reserve of this Weapon increases by 20%"
+        },
+        {
+          "name": "Infinite Pike",
+          "quality": "Heroic",
+          "description": "Shots fire without charging. Ammo regenerates passively every 8 second(s)"
         }
       ],
-      "budget": 9,
+      "budget": 10,
       "intro": [
         "Scoped single-fire energy rifle",
         "A high-damage long ranged Las-type weapon. Its massive LasPack allows it to fire numerous back-to-back shots without needing to reload. However, it requires a held charge-up to initiate and fire a shot upon target, taking approximately half a second between pulling the trigger and discharging a devastating energy beam - which can instantly be chained into the next charge up for continuous, deadly firepower."
@@ -4687,7 +4765,7 @@
             }
           },
           "figures": {
-            "Magazine Capacity": "12 (PvE); 12 (PvP)"
+            "Magazine Capacity": "12 (PvE); 20 (PvP)"
           }
         },
         {
@@ -4920,6 +4998,35 @@
           },
           "figures": {
             "Magazine Capacity": "12"
+          }
+        },
+        {
+          "quality": "Heroic",
+          "name": "Relic Battle-Worn",
+          "gauges": {
+            "Firepower": {
+              "value": 9.5,
+              "raw": "9+"
+            },
+            "Accuracy": {
+              "value": 10,
+              "raw": "10"
+            },
+            "Rate of Fire": {
+              "value": 4,
+              "raw": "4"
+            },
+            "Piercing": {
+              "value": 10,
+              "raw": "10"
+            },
+            "Range": {
+              "value": 10,
+              "raw": "10"
+            }
+          },
+          "figures": {
+            "Magazine Capacity": "5"
           }
         }
       ]
@@ -5300,9 +5407,14 @@
           "name": "Reinforced Guncasing",
           "quality": "Heroic",
           "description": "Perfect Parry window increases by 50%. After a Gun Strike, the Weapon is completely cooled"
+        },
+        {
+          "name": "Combi-Weapon",
+          "quality": "Heroic",
+          "description": "Access alternative Flamer mode through the Augmented Vision scope mode"
         }
       ],
-      "budget": 12,
+      "budget": 13,
       "intro": [
         "Fully automatic heavy weapon. Fire rate accelerates over time.",
         "The Heavy Bolter is the equivalent of a Heavy Machinegun Emplacement. You can fire it on-the-move at its lowest Rate of Fire setting. Aiming slows the Heavy considerably and allows its Rate of Fire to spool up akin a chaingun. It takes 0.8 seconds for the gun to spool up to maximum fire rate."
@@ -5343,7 +5455,7 @@
             }
           },
           "figures": {
-            "Magazine Capacity": "450 (PvE); 450 (PvP)"
+            "Magazine Capacity": "450 (PvE); 300 (PvP)"
           }
         },
         {
@@ -5708,6 +5820,39 @@
           "figures": {
             "Magazine Capacity": "450"
           }
+        },
+        {
+          "quality": "Heroic",
+          "name": "Infernus",
+          "gauges": {
+            "Firepower": {
+              "value": 8,
+              "raw": "8"
+            },
+            "Accuracy": {
+              "value": 3.5,
+              "raw": "3+"
+            },
+            "Rate of Fire": {
+              "value": 8.5,
+              "raw": "8+"
+            },
+            "Venting Speed": {
+              "value": 4,
+              "raw": "4"
+            },
+            "Piercing": {
+              "value": 4,
+              "raw": "4"
+            },
+            "Range": {
+              "value": 5,
+              "raw": "5"
+            }
+          },
+          "figures": {
+            "Magazine Capacity": "350"
+          }
         }
       ]
     },
@@ -5726,7 +5871,7 @@
         {
           "name": "Rapid Cooling",
           "quality": "Master-Crafted",
-          "description": "After killing 7 enemies in rapid succession, this Weapon does not heat for 10 seconds. Cooldown is 15 seconds."
+          "description": "After killing 7 enemies in rapid succession, this Weapon does not heat for 5 seconds. Cooldown is 15 seconds."
         },
         {
           "name": "Heavy Velocity",
@@ -6287,7 +6432,7 @@
             }
           },
           "figures": {
-            "Magazine Capacity": "16 (PvE); 16 (PvP)"
+            "Magazine Capacity": "16 (PvE); 40 (PvP)"
           }
         },
         {
@@ -6307,8 +6452,8 @@
               "raw": "10"
             },
             "Range": {
-              "value": 2.5,
-              "raw": "2+"
+              "value": 4.5,
+              "raw": "4+"
             }
           },
           "figures": {
@@ -6382,8 +6527,8 @@
               "raw": "10"
             },
             "Range": {
-              "value": 3.5,
-              "raw": "3+"
+              "value": 4.5,
+              "raw": "4+"
             }
           },
           "figures": {
@@ -7290,9 +7435,14 @@
           "name": "No Help Is Coming",
           "quality": "Heroic",
           "description": "Shooting an enemy with the Elite Scream status stops it from calling for reinforcements. Headshots kill in one shot"
+        },
+        {
+          "name": "Lethal Idiom",
+          "quality": "Heroic",
+          "description": "Fire Rate increased when shooting without aiming. Damage increases by 180% within 10 metres (280% of normal Damage)"
         }
       ],
-      "budget": 11,
+      "budget": 12,
       "intro": [
         "High-powered, semi-automatic, mid-range pistol.",
         "Bolters are a category of weapons that use an initial propellant charge to fire a rocket-propelled projectile. The most common ammunition type is the Standard Bolt, being a lightly armor penetrating delayed explosive .75cal/19mm projectile. Upon embedding itself in the target it will detonate, blowing its target to pieces and potentially causing collateral to close-proximity targets."
@@ -7675,6 +7825,40 @@
           "figures": {
             "Magazine Capacity": "6",
             "Ammo Reserve": "48"
+          }
+        },
+        {
+          "quality": "Heroic",
+          "name": "Battle Cant",
+          "gauges": {
+            "Firepower": {
+              "value": 12,
+              "raw": "12"
+            },
+            "Accuracy": {
+              "value": 3,
+              "raw": "3"
+            },
+            "Rate of Fire": {
+              "value": 3.5,
+              "raw": "3+"
+            },
+            "Reloading Speed": {
+              "value": 8.5,
+              "raw": "8+"
+            },
+            "Piercing": {
+              "value": 2,
+              "raw": "2"
+            },
+            "Range": {
+              "value": 6,
+              "raw": "6"
+            }
+          },
+          "figures": {
+            "Magazine Capacity": "8",
+            "Ammo Reserve": "80"
           }
         }
       ]
@@ -8706,12 +8890,12 @@
         {
           "name": "Victorious Restoration",
           "quality": "Relic",
-          "description": "Killing 10 enemies in rapid succession restores 1 Armour Segments. Cooldown is 30 seconds."
+          "description": "Killing 10 enemies in rapid succession restores 1 Armour Segment. Cooldown is 30 seconds."
         },
         {
           "name": "Honed Precision",
           "quality": "Relic",
-          "description": "Equipped Weapon's Maximum Spread decreases by 50% when firing without aiming"
+          "description": "Equipped Weapon's Maximum Spread decreases by 25% when firing without aiming"
         },
         {
           "name": "Gun Strike Reload",
@@ -8721,7 +8905,7 @@
         {
           "name": "Elite Hunter",
           "quality": "Relic",
-          "description": "After killing a Majoris-level or higher enemy with a Melee Weapon, Headshots deal 50% more Damage for 10 seconds"
+          "description": "After killing a Majoris-level or higher enemy with a Melee Weapon, Headshots deal 25% more Damage for 10 seconds"
         }
       ],
       "budget": 7,
@@ -8989,7 +9173,7 @@
         {
           "name": "Crushing Heel",
           "quality": "Master-Crafted",
-          "description": "Enemies hit by Stomp deal 30% less Damage for 4 seconds. Cooldown is 10 seconds."
+          "description": "Enemies hit by Stomp deal 40% less Damage for 4 seconds. Cooldown is 10 seconds."
         },
         {
           "name": "Perpetual Strength",
@@ -9642,7 +9826,7 @@
         {
           "name": "Tide of Battle",
           "quality": "Artificer",
-          "description": "Power Wave forward distance increases from 4 to 8 metres. Applies to the following attacks: Thrust Jab, Backfist, Hammer Hook, Backfist 2, Thrust Jab 2."
+          "description": "Power Wave forward distance increases from 10 to 20 metres. Applies to the following attacks: Thrust Jab, Backfist, Hammer Hook, Backfist 2, Thrust Jab 2."
         },
         {
           "name": "Combo",
@@ -9667,7 +9851,7 @@
         {
           "name": "Ground Shake",
           "quality": "Artificer",
-          "description": "Switches Thrust Jab with Ground Shake. Slam the ground to deal area-of-effect Damage in a 10-metre radius."
+          "description": "Switches Thrust Jab with Ground Shake. Slam the ground to deal area-of-effect Damage in a 5-metre radius."
         },
         {
           "name": "Majoris Slayer",
@@ -10410,7 +10594,7 @@
         {
           "name": "Reeling Blow",
           "quality": "Relic",
-          "description": "Enemies hit by Pommel Smash deal 30% less Damage for 4 seconds. Cooldown is 10 seconds."
+          "description": "Enemies hit by Pommel Smash deal 40% less Damage for 4 seconds. Cooldown is 10 seconds."
         },
         {
           "name": "Aftershock Improved",
@@ -11460,6 +11644,11 @@
           "name": "Word of the Omnissiah",
           "quality": "Heroic",
           "description": "The attack after Omnissian Rush deals increased damage based on the duration of the rush."
+        },
+        {
+          "name": "Galvanic Verdict",
+          "quality": "Heroic",
+          "description": "Hold Attack after any Light Attack to generate an electric field that deals area-of-effect damage"
         }
       ],
       "budget": 10,
