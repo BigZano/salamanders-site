@@ -199,12 +199,7 @@ const gallery = createGalleryHandler({
     roles,
     memberRoleId: process.env.REPORTER_ROLE_ID || '1377787723976409211',
     // The curator role is optional: unset, nobody is curator and the other approver roles still work.
-    approverRoleIds: [
-      process.env.RECLUSIARCH_ROLE_ID || '1323334632904855592',
-      CAPTAIN.id,
-      LEGION_HIERARCHY_ROLE,
-      process.env.GALLERY_CURATOR_ROLE_ID,
-    ],
+    approverRoleIds: [process.env.RECLUSIARCH_ROLE_ID || '1323334632904855592', CAPTAIN.id, LEGION_HIERARCHY_ROLE, process.env.GALLERY_CURATOR_ROLE_ID],
   }),
   store: galleryStore,
   r2,
@@ -323,9 +318,7 @@ if (librariusConfigured) {
     const onDispatch =
       command === null
         ? ingest.dispatch
-        : alongside(ingest.dispatch, command.dispatch, (err) =>
-            console.error(`Librarius: the command could not be handled: ${describeForLog(err)}`),
-          )
+        : alongside(ingest.dispatch, command.dispatch, (err) => console.error(`Librarius: the command could not be handled: ${describeForLog(err)}`))
     const gateway = createGateway({ discord, botToken: BOT_TOKEN, onDispatch })
     librariusRoutes = createLibrariusHandler({
       access,
@@ -357,7 +350,10 @@ if (librariusConfigured) {
       // replies off too: the damage is there whether or not they are on.
       await librariusStep('the replies of the site could not be repaired', async () => {
         const fixed = await store.repairSiteMessages()
-        if (fixed.removed + fixed.restored > 0) console.warn(`Librarius: repaired the replies of the site: ${fixed.restored} put right, ${fixed.removed} parts that had been stored as messages removed.`)
+        if (fixed.removed + fixed.restored > 0)
+          console.warn(
+            `Librarius: repaired the replies of the site: ${fixed.restored} put right, ${fixed.removed} parts that had been stored as messages removed.`,
+          )
       })
       // The roster supplies the names and avatars on a page: warm it now (not waited for), so that a reader's first
       // request does not wait on it.
@@ -396,9 +392,7 @@ function cors(res) {
 }
 
 function json(body, status = 200, headers = {}) {
-  return cors(
-    new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } }),
-  )
+  return cors(new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } }))
 }
 
 /** Who is this, really? Never trust an id the client hands us directly. */

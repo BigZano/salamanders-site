@@ -45,7 +45,9 @@ try {
 const root = tryGit(['rev-parse', '--show-toplevel'], process.cwd(), 'This is not a git checkout.').trim()
 const dirty = tryGit(['status', '--porcelain'], root, 'git status failed.')
 if (dirty !== '') {
-  fail(`The working tree has changes (git status --porcelain):\n${dirty}Commit or stash them first: the lines to mutate are read from the commits, and Stryker mutates the files as they are on disk.`)
+  fail(
+    `The working tree has changes (git status --porcelain):\n${dirty}Commit or stash them first: the lines to mutate are read from the commits, and Stryker mutates the files as they are on disk.`,
+  )
 }
 const base = tryGit(['rev-parse', '--verify', '--quiet', `${options.base}^{commit}`], root, `${options.base} is not a commit git knows.`).trim()
 const from = tryGit(['merge-base', base, 'HEAD'], root, `${options.base} and HEAD have no commit in common.`).trim()
@@ -63,7 +65,9 @@ if (!options.related) {
   const tracked = git(['ls-files', '-z'], root).split('\0').filter(Boolean)
   const own = ownTestFiles([...ranges.keys()], tracked)
   if (own.without.length > 0) {
-    fail(`These changed files have no test file of their own (name.test.js or name.*.test.js beside them):\n  ${own.without.join('\n  ')}\nRun with --related to judge them by every test file that imports them.`)
+    fail(
+      `These changed files have no test file of their own (name.test.js or name.*.test.js beside them):\n  ${own.without.join('\n  ')}\nRun with --related to judge them by every test file that imports them.`,
+    )
   }
   testFiles = own.testFiles
 }

@@ -44,7 +44,14 @@ export const AREAS = {
       { slug: 'standard', label: 'Standard', items: ['watchbrother', 'companyheraldry'] },
       { slug: 'specialist', label: 'Specialist', items: ['reclusiarc', 'librarium', 'apothecarion', 'mechanicus'] },
       // Only Deathwatch Command (and the Watch Commander) see this tab (DeathwatchNav) or open it.
-      { slug: 'watch-command', label: 'Watch Command', command: true, roles: ['command'], lock: 'Reserved for the Deathwatch Command.', items: ['watchsergeant', 'watchchaplain', 'watchlibrarian', 'watchapothecary', 'watchtechmarine'] },
+      {
+        slug: 'watch-command',
+        label: 'Watch Command',
+        command: true,
+        roles: ['command'],
+        lock: 'Reserved for the Deathwatch Command.',
+        items: ['watchsergeant', 'watchchaplain', 'watchlibrarian', 'watchapothecary', 'watchtechmarine'],
+      },
       tab('restricted-wargear', 'Restricted Wargear'),
     ],
   },

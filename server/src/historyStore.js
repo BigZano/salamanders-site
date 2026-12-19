@@ -146,10 +146,7 @@ export function createHistoryStore(pool) {
       }),
 
     async buildAuthor(id) {
-      const { rows } = await pool.query(
-        'select author_discord_id, author_discord_username from builds where id = $1 and deleted_at is null',
-        [id],
-      )
+      const { rows } = await pool.query('select author_discord_id, author_discord_username from builds where id = $1 and deleted_at is null', [id])
       return rows.length ? { id: rows[0].author_discord_id, username: rows[0].author_discord_username } : null
     },
 

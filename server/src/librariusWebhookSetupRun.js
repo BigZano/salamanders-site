@@ -117,7 +117,11 @@ export async function runSetup({ argv = [], env = process.env, fetchImpl = fetch
 
   // What must not reach the screen even when Discord says it: the bot's token, and the new webhook's once there is one.
   const hidden = []
-  const clean = (text) => scrub(hidden.reduce((t, secret) => t.replaceAll(secret, '[token]'), String(text)), { secret: botToken })
+  const clean = (text) =>
+    scrub(
+      hidden.reduce((t, secret) => t.replaceAll(secret, '[token]'), String(text)),
+      { secret: botToken },
+    )
 
   // What Discord answered, for a message: the status and code, and what it said, cut of links and tokens at the time it is asked.
   const said = (r) => {
@@ -217,7 +221,10 @@ export async function runSetup({ argv = [], env = process.env, fetchImpl = fetch
   if (made.status !== 200 || !isObject(made.body)) {
     warn(`Setup stopped: the webhook could not be made (${said(made)}).`)
     // It may be there all the same: an answer that never came says nothing about what Discord did.
-    if (made.status === null) warn(`If a webhook named "${NAME}" is on the Librarius forum now, run this again with ${PRINT_EXISTING}: it finds that webhook and prints its address, and makes no second one.`)
+    if (made.status === null)
+      warn(
+        `If a webhook named "${NAME}" is on the Librarius forum now, run this again with ${PRINT_EXISTING}: it finds that webhook and prints its address, and makes no second one.`,
+      )
     return 1
   }
   let address
@@ -225,7 +232,9 @@ export async function runSetup({ argv = [], env = process.env, fetchImpl = fetch
     address = webhookUrl(apiBase, made.body.id, made.body.token)
   } catch {
     const named = isId(made.body.id) ? ` Its id is ${made.body.id}.` : ''
-    warn(`Setup stopped: Discord made a webhook but gave no usable address for it.${named} Delete it (${WEBHOOKS_PAGE} → Delete Webhook: nothing has been sent through it yet) and run this again.`)
+    warn(
+      `Setup stopped: Discord made a webhook but gave no usable address for it.${named} Delete it (${WEBHOOKS_PAGE} → Delete Webhook: nothing has been sent through it yet) and run this again.`,
+    )
     return 1
   }
 

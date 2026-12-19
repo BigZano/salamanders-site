@@ -25,7 +25,9 @@ if (!dom.includes('<title>golden</title>')) {
 const now = JSON.parse(dom.match(/<script id="golden"[^>]*>([\s\S]*?)<\/script>/)[1])
 // (numbers the page reports beside the hashes: the brightest pixel the drawing reaches)
 const notes = dom.match(/<script id="golden"[^>]*data-notes="([^"]*)"/)
-if (notes) for (const [name, n] of Object.entries(JSON.parse(notes[1].replace(/&quot;/g, '"')))) console.log(`${name}: rgb(${n.rgb.join(', ')}), luminance ${n.luminance}, ${(n.share * 100).toFixed(3)}% of the picture within a tenth of it`)
+if (notes)
+  for (const [name, n] of Object.entries(JSON.parse(notes[1].replace(/&quot;/g, '"'))))
+    console.log(`${name}: rgb(${n.rgb.join(', ')}), luminance ${n.luminance}, ${(n.share * 100).toFixed(3)}% of the picture within a tenth of it`)
 const names = Object.keys(now)
 
 if (process.argv.includes('--write')) {

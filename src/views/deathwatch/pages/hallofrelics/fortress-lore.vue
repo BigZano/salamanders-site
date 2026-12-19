@@ -47,7 +47,9 @@ function jump(key) {
 
     <section v-for="c in l.chapters" :key="c.n" :ref="(el) => (sections[c.n] = el)" class="lo-c" tabindex="-1">
       <header>
-        <span class="lo-n" aria-hidden="true"><span>{{ c.n }}</span></span>
+        <span class="lo-n" aria-hidden="true"
+          ><span>{{ c.n }}</span></span
+        >
         <h3 class="lo-h"><Inline :segs="c.title" /></h3>
       </header>
       <div class="lo-b">
@@ -63,7 +65,6 @@ function jump(key) {
         </template>
       </div>
     </section>
-
   </div>
 </template>
 
@@ -87,7 +88,9 @@ function jump(key) {
   text-align: center;
   border: 1px solid #c99a3e;
   border-radius: 12px;
-  box-shadow: 0 0 0 1px rgb(214 176 92 / 0.25), 0 0 50px -10px rgb(214 176 92 / 0.45);
+  box-shadow:
+    0 0 0 1px rgb(214 176 92 / 0.25),
+    0 0 50px -10px rgb(214 176 92 / 0.45);
 }
 .lo-hero::before {
   content: '';

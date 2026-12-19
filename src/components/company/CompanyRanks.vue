@@ -20,13 +20,7 @@ defineEmits(['toggle', 'sign-in'])
 
 <template>
   <RanksPlaceholder v-if="loading" />
-  <RosterBranch
-    v-else-if="branch && mode !== 'none'"
-    variant="embedded"
-    :branch="branch"
-    :open="open && branch.openable"
-    @toggle="$emit('toggle')"
-  >
+  <RosterBranch v-else-if="branch && mode !== 'none'" variant="embedded" :branch="branch" :open="open && branch.openable" @toggle="$emit('toggle')">
     <template v-if="mode === 'public'" #body>
       <PublicShape :items="branch.shape" :extra-heads="branch.extraHeads" :branch="branch" @sign-in="$emit('sign-in')" />
     </template>

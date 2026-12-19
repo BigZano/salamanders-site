@@ -125,7 +125,9 @@ function setMode(k) {
         </thead>
         <tbody>
           <tr v-for="t in tableRows" :key="t.id">
-            <td class="l"><b>{{ t.n }}</b></td>
+            <td class="l">
+              <b>{{ t.n }}</b>
+            </td>
             <td v-for="(v, i) in t.v" :key="i">{{ value(v) }}</td>
           </tr>
         </tbody>
@@ -156,11 +158,23 @@ function setMode(k) {
             <line class="pc-cursor" :x1="scale.x(at)" :x2="scale.x(at)" :y1="TP" :y2="TP + ph" />
             <circle v-for="t in d.ts" :key="t.id" :cx="scale.x(at)" :cy="scale.y(t.v[at])" r="4" :fill="t.c" />
           </g>
-          <rect :x="L - 6" y="0" :width="pw + 12" :height="H" fill="transparent" @pointermove="pick" @pointerdown="pick" @pointerleave="(e) => e.pointerType === 'mouse' && (at = -1)" />
+          <rect
+            :x="L - 6"
+            y="0"
+            :width="pw + 12"
+            :height="H"
+            fill="transparent"
+            @pointermove="pick"
+            @pointerdown="pick"
+            @pointerleave="(e) => e.pointerType === 'mouse' && (at = -1)"
+          />
         </svg>
         <div v-if="at >= 0" class="pc-read" aria-live="polite">
           <b>{{ d.xs[at] === 0 ? 'Start' : `Week ${d.xs[at]}` }}</b>
-          <div v-for="t in readout" :key="t.id"><i :style="{ background: t.c }" /><strong>{{ value(t.v[at]) }}</strong><span>{{ t.n }}</span></div>
+          <div v-for="t in readout" :key="t.id">
+            <i :style="{ background: t.c }" /><strong>{{ value(t.v[at]) }}</strong
+            ><span>{{ t.n }}</span>
+          </div>
         </div>
       </div>
       <div class="pc-legend">

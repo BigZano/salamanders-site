@@ -58,8 +58,7 @@
   --dur-view: 240ms;
   --dur-sheet: 320ms;
 
-  --font-display: 'Oswald Variable', 'Bahnschrift', 'DIN Condensed', 'Oswald',
-    'Arial Narrow', system-ui, sans-serif;
+  --font-display: 'Oswald Variable', 'Bahnschrift', 'DIN Condensed', 'Oswald', 'Arial Narrow', system-ui, sans-serif;
   --font-sans: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-mono: 'Cascadia Code', 'Cascadia Mono', ui-monospace, Consolas, monospace;
 }
@@ -129,8 +128,7 @@
     pointer-events: none;
     background:
       radial-gradient(120% 80% at 50% 118%, rgba(224, 67, 29, 0.13), transparent 60%),
-      radial-gradient(100% 70% at 50% -12%, rgba(89, 214, 108, 0.05), transparent 62%),
-      linear-gradient(180deg, var(--color-obsidian), var(--color-pitch));
+      radial-gradient(100% 70% at 50% -12%, rgba(89, 214, 108, 0.05), transparent 62%), linear-gradient(180deg, var(--color-obsidian), var(--color-pitch));
   }
 
   /* Tell the browser a control never double-tap-zooms, so a tap fires at once instead of waiting for a second one. */
@@ -178,8 +176,7 @@
     .btn-ghost,
     .btn-sm {
       transition-duration: var(--dur-state) !important;
-      transition-property:
-        opacity, color, background-color, border-color, box-shadow, outline-color !important;
+      transition-property: opacity, color, background-color, border-color, box-shadow, outline-color !important;
     }
     /* `main > *` is the route fade (App.vue), opacity only. */
     .rm-fade,
@@ -213,14 +210,7 @@
   /* Hairline forge divider */
   .rule-forge {
     height: 1px;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      var(--color-ash-2),
-      var(--color-gold),
-      var(--color-ash-2),
-      transparent
-    );
+    background: linear-gradient(90deg, transparent, var(--color-ash-2), var(--color-gold), var(--color-ash-2), transparent);
   }
 
   /* Glass panel */
@@ -248,12 +238,7 @@
     letter-spacing: 0.06em;
     font-weight: 700;
     color: var(--color-ember-ink);
-    background: linear-gradient(
-      180deg,
-      var(--color-ember-light),
-      var(--color-ember) 55%,
-      var(--color-magma)
-    );
+    background: linear-gradient(180deg, var(--color-ember-light), var(--color-ember) 55%, var(--color-magma));
     border: 1px solid color-mix(in srgb, var(--color-ember-light) 60%, transparent);
     box-shadow:
       0 0 0 1px rgba(0, 0, 0, 0.3),
@@ -444,7 +429,9 @@
 
 @layer utilities {
   .text-emberglow {
-    text-shadow: 0 0 24px rgba(255, 106, 43, 0.45), 0 0 4px rgba(255, 106, 43, 0.5);
+    text-shadow:
+      0 0 24px rgba(255, 106, 43, 0.45),
+      0 0 4px rgba(255, 106, 43, 0.5);
   }
   .text-drakeglow {
     text-shadow: 0 0 22px rgba(89, 214, 108, 0.4);

@@ -72,14 +72,19 @@ export async function sealExport({ exportDir, rawKey, outDir, now = new Date(), 
   const { index, assets } = await readExport(exportDir)
   // Once a published bundle carried the legacy accolades, sealing without them would silently drop the page.
   if (prevLock?.legacy && !dropLegacy && !index.legacy) {
-    throw new Error(`the last published archive carried the legacy accolades, but ${LEGACY_FILE} is missing from ${exportDir}: restore it (unseal) or pass --drop-legacy`)
+    throw new Error(
+      `the last published archive carried the legacy accolades, but ${LEGACY_FILE} is missing from ${exportDir}: restore it (unseal) or pass --drop-legacy`,
+    )
   }
   const keys = await deriveKeys(rawKey)
   index.kid = keys.kid
   index.sealedAt = now.toISOString()
   const { problems } = auditArchive(createArchive(index))
   if (problems.length) {
-    throw new Error(`archive audit failed (${problems.length}):\n` + problems.map((p) => `  ${p.kind} ${p.collectionKey ?? ''} ${p.threadId ?? ''} ${p.messageId ?? ''} ${p.detail}`).join('\n'))
+    throw new Error(
+      `archive audit failed (${problems.length}):\n` +
+        problems.map((p) => `  ${p.kind} ${p.collectionKey ?? ''} ${p.threadId ?? ''} ${p.messageId ?? ''} ${p.detail}`).join('\n'),
+    )
   }
   await prepareOut(outDir)
   const files = {}
@@ -116,9 +121,16 @@ export async function unsealDir({ dir, rawKey, destDir }) {
       writes.push([join(base, 'assets', entry.file), await read(`${def.key}/assets/${entry.file}`)])
     }
   }
-  writes.push([join(destDir, 'collections.json'), enc.encode(JSON.stringify(Object.fromEntries(
-    Object.entries(index.collections).map(([k, c]) => [k, { tocThreadId: c.tocThreadId, ...(c.toc ? { toc: c.toc } : {}) }]),
-  ), null, 2))])
+  writes.push([
+    join(destDir, 'collections.json'),
+    enc.encode(
+      JSON.stringify(
+        Object.fromEntries(Object.entries(index.collections).map(([k, c]) => [k, { tocThreadId: c.tocThreadId, ...(c.toc ? { toc: c.toc } : {}) }])),
+        null,
+        2,
+      ),
+    ),
+  ])
   writes.push([join(destDir, 'link-fixes.json'), enc.encode(JSON.stringify(index.fixes, null, 2))])
   if (index.legacy) writes.push([join(destDir, LEGACY_FILE), enc.encode(canonicalLegacy(index.legacy))])
   // Everything decrypted and authenticated before the first byte is written.

@@ -12,15 +12,35 @@
 </template>
 
 <style scoped>
-.acc-switch { display: flex; flex-wrap: wrap; gap: 0.4rem 1.7rem; margin: 0 0 1.6rem; }
+.acc-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.7rem;
+  margin: 0 0 1.6rem;
+}
 .acc-switch-link {
-  font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.22em; text-transform: uppercase;
-  color: var(--color-smoke); padding-bottom: 0.25rem; border-bottom: 2px solid transparent;
-  transition: color var(--dur-state) var(--ease-forge), border-color var(--dur-state) var(--ease-forge);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-smoke);
+  padding-bottom: 0.25rem;
+  border-bottom: 2px solid transparent;
+  transition:
+    color var(--dur-state) var(--ease-forge),
+    border-color var(--dur-state) var(--ease-forge);
 }
 @media (hover: hover) and (pointer: fine) {
-  .acc-switch-link:hover { color: var(--color-bone); }
+  .acc-switch-link:hover {
+    color: var(--color-bone);
+  }
 }
-.acc-switch-link:focus-visible { outline: 2px solid var(--color-drake); outline-offset: 3px; }
-.acc-switch-link.is-current { color: var(--color-averland); border-bottom-color: var(--color-averland); }
+.acc-switch-link:focus-visible {
+  outline: 2px solid var(--color-drake);
+  outline-offset: 3px;
+}
+.acc-switch-link.is-current {
+  color: var(--color-averland);
+  border-bottom-color: var(--color-averland);
+}
 </style>

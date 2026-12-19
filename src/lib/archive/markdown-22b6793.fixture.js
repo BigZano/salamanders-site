@@ -77,7 +77,7 @@ function parseBlocks(lines, inQuote) {
         items.push({ indent: m[1].replace(/\t/g, '  ').length, marker: m[2], text: m[3] })
         i++
       }
-      for (let k = 0; k < items.length; ) {
+      for (let k = 0; k < items.length;) {
         const [list, next] = buildList(items, k, items[k].indent, 0)
         out.push(list)
         k = next

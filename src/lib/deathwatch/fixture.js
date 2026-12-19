@@ -8,8 +8,7 @@ import { sceneOf } from './scenes'
 
 export async function loadFixture() {
   if (import.meta.env.DEV && import.meta.env.VITE_DEATHWATCH_FIXTURE) {
-    const asked =
-      new URLSearchParams(globalThis.location?.search ?? '').get('scene') || String(import.meta.env.VITE_DEATHWATCH_FIXTURE)
+    const asked = new URLSearchParams(globalThis.location?.search ?? '').get('scene') || String(import.meta.env.VITE_DEATHWATCH_FIXTURE)
     return sceneOf(asked)
   }
   return null

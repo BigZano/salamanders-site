@@ -67,7 +67,7 @@ const MESSAGE_ELEMENT = /^m-(\d{17,20})$/
 const MESSAGE_ANCHOR = /^#m-(\d{17,20})$/
 // The guild of a reader whose answer from /me names none the page can use: no address names this one, so no link is ours.
 const NO_GUILD = '0'.repeat(17)
-const COULD_NOT_REACH = 'The Librarius couldn\'t be reached.'
+const COULD_NOT_REACH = "The Librarius couldn't be reached."
 const COPY = {
   locked: 'This post is locked.',
   confirmDelete: 'Delete this message? It goes from Discord too.',
@@ -144,7 +144,9 @@ const replies = computed(() => {
 })
 const discord = computed(() => {
   const guildId = store.me?.guildId
-  return typeof guildId === 'string' && SNOWFLAKE.test(guildId) && SNOWFLAKE.test(props.postId) ? `https://discord.com/channels/${guildId}/${props.postId}` : null
+  return typeof guildId === 'string' && SNOWFLAKE.test(guildId) && SNOWFLAKE.test(props.postId)
+    ? `https://discord.com/channels/${guildId}/${props.postId}`
+    : null
 })
 
 // What the markdown renders its links, mentions and emoji with. The titles are those of the topic list the store holds, and of
@@ -293,7 +295,8 @@ function wordsIn(node) {
   return LINE_TAGS.has(node.tagName) ? `\n${inner}\n` : inner
 }
 /** → the element (or the document) a range lies in, the parent of a text node it lies in. */
-const holderOf = (range) => (range.commonAncestorContainer.nodeType === Node.TEXT_NODE ? range.commonAncestorContainer.parentNode : range.commonAncestorContainer)
+const holderOf = (range) =>
+  range.commonAncestorContainer.nodeType === Node.TEXT_NODE ? range.commonAncestorContainer.parentNode : range.commonAncestorContainer
 const inSpoiler = (range) => holderOf(range).closest?.('.md-spoiler') != null
 const touchesSpoiler = (range) => inSpoiler(range) || [...holderOf(range).querySelectorAll('.md-spoiler')].some((spoiler) => range.intersectsNode(spoiler))
 /** → the words a range holds with each spoiler it touches the mask: the mask alone for a range inside one. */
@@ -678,13 +681,17 @@ async function jump(month) {
         <p class="lb-post-meta">
           <span v-for="name in tagNames" :key="name" class="lb-tag">{{ name }}</span>
           {{ replies }}
-          <template v-if="started">· started <time :datetime="info.createdAt">{{ started }}</time></template>
+          <template v-if="started"
+            >· started <time :datetime="info.createdAt">{{ started }}</time></template
+          >
         </p>
       </header>
 
       <div class="lb-post-body">
         <nav v-if="months.length" class="lb-rail" aria-label="Jump to a month">
-          <button v-for="month in months" :key="month.label" type="button" class="lb-month" :disabled="busy.jump" @click="jump(month)">{{ month.label }}</button>
+          <button v-for="month in months" :key="month.label" type="button" class="lb-month" :disabled="busy.jump" @click="jump(month)">
+            {{ month.label }}
+          </button>
         </nav>
 
         <div class="lb-thread">
@@ -704,7 +711,9 @@ async function jump(month) {
           <button v-if="post.hasOlder" type="button" class="btn-ghost btn-sm lb-more" :disabled="busy.older" @click="more('older', $event)">Load older</button>
 
           <template v-for="e in entries" :key="e.message.id">
-            <div v-if="divider && divider.id === e.message.id" class="lb-divider"><span class="lb-divider-text">{{ divider.text }}</span></div>
+            <div v-if="divider && divider.id === e.message.id" class="lb-divider">
+              <span class="lb-divider-text">{{ divider.text }}</span>
+            </div>
             <LibMessage
               :message="e.message"
               :grouped="e.grouped"
@@ -722,7 +731,9 @@ async function jump(month) {
           <button v-if="post.hasNewer" type="button" class="btn-ghost btn-sm lb-more" :disabled="busy.newer" @click="more('newer', $event)">Load newer</button>
 
           <article v-for="e in outgoing" :key="e.key" class="lb-outgoing" :class="{ 'lb-pending': onItsWay(e) }" aria-label="Your reply">
-            <div class="lb-gutter"><span class="lb-avatar lb-initials" aria-hidden="true">{{ initials(myName) }}</span></div>
+            <div class="lb-gutter">
+              <span class="lb-avatar lb-initials" aria-hidden="true">{{ initials(myName) }}</span>
+            </div>
             <div class="lb-main">
               <header class="lb-head">
                 <span class="lb-name">{{ myName }}</span>

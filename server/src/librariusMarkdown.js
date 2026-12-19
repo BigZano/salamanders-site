@@ -187,7 +187,7 @@ const fenceEnd = (lines, i, ends) => (i < ends && FENCE_OPEN.test(lines[i]) ? li
 function codeIn(lines) {
   const ends = lines.lastIndexOf('```')
   const code = []
-  for (let i = 0; i < lines.length; ) {
+  for (let i = 0; i < lines.length;) {
     const close = fenceEnd(lines, i, ends)
     for (const end = Math.max(close, i); i <= end; i++) code.push(close !== -1)
   }
@@ -198,7 +198,7 @@ function codeIn(lines) {
 function rolesOf(lines) {
   const ends = lines.lastIndexOf('```')
   const roles = []
-  for (let i = 0; i < lines.length; ) {
+  for (let i = 0; i < lines.length;) {
     const close = fenceEnd(lines, i, ends)
     if (close !== -1) {
       for (; i <= close; i++) roles.push(CODE)
@@ -223,7 +223,8 @@ const UNSURE = /[`\\*_~[<\u2028\u2029\u0085\v\f]|:\/\//
 // Marks that only end one: a link's `)`, an angle form's `>`, a reference link's `]`. They start with `[` or `<`.
 const ENDS = /[)>\]]/
 // A Discord mention, channel, role, emoji, timestamp or slash command (see the comment at the top).
-const TOKEN = /<(?:@[!&]?\d{17,20}|#\d{17,20}|a?:[A-Za-z0-9_-]{1,32}:\d{17,20}|t:-?\d{1,17}(?::[tTdDfFR])?|\/[A-Za-z0-9_-]{1,32}(?: [A-Za-z0-9_-]{1,32})?:\d{17,20})>/g
+const TOKEN =
+  /<(?:@[!&]?\d{17,20}|#\d{17,20}|a?:[A-Za-z0-9_-]{1,32}:\d{17,20}|t:-?\d{1,17}(?::[tTdDfFR])?|\/[A-Za-z0-9_-]{1,32}(?: [A-Za-z0-9_-]{1,32})?:\d{17,20})>/g
 
 /** Whether every reading pairs the line's bars within it (see the comment at the top). */
 function certain(line, role) {
@@ -278,7 +279,11 @@ export function maskSpoilers(src) {
   const lines = linesOf(src)
   const { u, last } = uncertainty(lines)
   // A certain line: each of its pairs, and what is between the two bars, is the mask.
-  const pairs = (line) => line.split(SPOILER).map((piece, k) => (k % 2 === 0 ? piece : SPOILER_MASK)).join('')
+  const pairs = (line) =>
+    line
+      .split(SPOILER)
+      .map((piece, k) => (k % 2 === 0 ? piece : SPOILER_MASK))
+      .join('')
   if (u === -1) return lines.map(pairs).join('\n')
   const from = lines[u].slice(0, lines[u].indexOf(SPOILER))
   const to = lines[last].slice(lines[last].lastIndexOf(SPOILER) + 2)
@@ -300,7 +305,7 @@ function parseBlocks(lines, inQuote, env, lead) {
     return children.length ? [{ type: 'quote', children }] : out
   }
   if (lead === '> ') {
-    for (i = 1; i < lines.length && quoted(lines[i]); ) i++
+    for (i = 1; i < lines.length && quoted(lines[i]);) i++
     const children = parseBlocks([lines[0], ...lines.slice(1, i).map((line) => line.slice(2))], true, env, 'text')
     if (children.length) out.push({ type: 'quote', children })
   } else if (lead === 'text') {
@@ -346,7 +351,7 @@ function parseBlocks(lines, inQuote, env, lead) {
         items.push({ indent: m[1].replace(/\t/g, '  ').length, marker: m[2], text: m[3] })
         i++
       }
-      for (let k = 0; k < items.length; ) {
+      for (let k = 0; k < items.length;) {
         const [list, next] = buildList(items, k, items[k].indent, 0, env)
         out.push(list)
         k = next
@@ -414,7 +419,7 @@ function joinRuns(blocks, env) {
 function joinRun(run, env) {
   const lines = run.map((block) => block.src)
   const out = []
-  for (let k = 0; k < lines.length; ) {
+  for (let k = 0; k < lines.length;) {
     const flow = { lines, at: k }
     // The Discord dialect reads each line alone: its spoiler over lines is readSpoilers' (see the comment at the top).
     out.push({ type: 'line', children: inline(lines[k], env, env.extended ? flow : null) })

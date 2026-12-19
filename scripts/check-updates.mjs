@@ -27,11 +27,7 @@ async function latestOfficialPatch() {
   if (!res.ok) throw new Error(`Steam news API responded ${res.status}`)
   const json = await res.json()
   const items = json.appnews?.newsitems || []
-  return (
-    items
-      .filter((n) => OFFICIAL_FEEDS.has(n.feedname))
-      .find((n) => PATCH_RE.test(n.title)) || null
-  )
+  return items.filter((n) => OFFICIAL_FEEDS.has(n.feedname)).find((n) => PATCH_RE.test(n.title)) || null
 }
 
 async function readSeen() {
@@ -64,13 +60,10 @@ async function run() {
 
   console.log(`Latest official patch: ${patch.title} (${when})`)
   console.log(`  ${patch.url}`)
-  console.log(isNew ? '  -> NEW since last check' : '  -> already seen');
+  console.log(isNew ? '  -> NEW since last check' : '  -> already seen')
 
   if (isNew) {
-    await writeFile(
-      SEEN,
-      JSON.stringify({ gid: patch.gid, title: patch.title, date: when, url: patch.url }, null, 2),
-    )
+    await writeFile(SEEN, JSON.stringify({ gid: patch.gid, title: patch.title, date: when, url: patch.url }, null, 2))
   }
 
   await emit({ is_new: String(isNew), patch_title: patch.title, patch_url: patch.url })

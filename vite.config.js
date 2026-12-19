@@ -33,8 +33,6 @@ export default defineConfig(({ mode }) => ({
     // — the browser there reaches this server via its Docker service name
     // ("web"), not localhost — so it's opt-in via env var, unset for every
     // normal `bun run dev`.
-    allowedHosts: process.env.VITE_ALLOWED_HOSTS
-      ? process.env.VITE_ALLOWED_HOSTS.split(',')
-      : undefined,
+    allowedHosts: process.env.VITE_ALLOWED_HOSTS ? process.env.VITE_ALLOWED_HOSTS.split(',') : undefined,
   },
 }))

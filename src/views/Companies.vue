@@ -92,7 +92,10 @@ const branchByKey = computed(() => new Map((view.value?.branches ?? []).map((b) 
 const myBranch = computed(() => myCompanyBranch(mode.value, view.value?.index, viewerId.value))
 // Each chip with what it shows besides its name, worked out once a render.
 const chipRows = computed(() =>
-  chips.value.map((c) => ({ c, info: chipInfo(c.branch ? (branchByKey.value.get(c.branch) ?? null) : null, Boolean(c.branch) && c.branch === myBranch.value) })),
+  chips.value.map((c) => ({
+    c,
+    info: chipInfo(c.branch ? (branchByKey.value.get(c.branch) ?? null) : null, Boolean(c.branch) && c.branch === myBranch.value),
+  })),
 )
 
 // "↑ Index" on a company: back to the chip row, with focus there so the next Tab is a chip.
@@ -111,13 +114,7 @@ function backToIndex() {
       title="Companies & Sections"
       lede="The XVIII Legion is forged from many hearths. These are our companies and institutions — and the brothers who hold the line."
     >
-      <input
-        v-model="query"
-        class="c-search field-forge"
-        type="search"
-        placeholder="Search companies, sections, brothers…"
-        aria-label="Search companies"
-      />
+      <input v-model="query" class="c-search field-forge" type="search" placeholder="Search companies, sections, brothers…" aria-label="Search companies" />
     </PageHeader>
 
     <DeathwatchBanner />
@@ -164,7 +161,9 @@ function backToIndex() {
       >
         <span class="c-chip-sigil">{{ c.sigil }}</span>
         <!-- the words a screen reader hears sit against the name, so it reads "6th Company, 28 members"; the figures after are for the eye -->
-        <span>{{ c.title.replace(/ — .*/, '') }}<span v-if="info.hidden" class="c-sr-only">{{ info.hidden }}</span></span>
+        <span
+          >{{ c.title.replace(/ — .*/, '') }}<span v-if="info.hidden" class="c-sr-only">{{ info.hidden }}</span></span
+        >
         <template v-if="c.branch">
           <span v-if="info.count !== null" class="c-chip-meta" aria-hidden="true">· {{ info.count }}<template v-if="info.vacant"> · vacant</template></span>
           <!-- holds the count's place while the roster is on its way, so the row does not jump -->
@@ -179,14 +178,7 @@ function backToIndex() {
     <RosterInfirmary v-if="infirmaryOpen && mode === 'full'" :status="store.infirmaryStatus" :infirmary="store.infirmary" />
     <template v-else>
       <!-- Companies -->
-      <CompanyArticle
-        v-for="c in filtered"
-        :key="c.id"
-        :company="c"
-        :notables="entriesFor(c.id)"
-        :notables-state="notablesState"
-        @index="backToIndex"
-      >
+      <CompanyArticle v-for="c in filtered" :key="c.id" :company="c" :notables="entriesFor(c.id)" :notables-state="notablesState" @index="backToIndex">
         <template #ranks>
           <CompanyRanks
             :branch="branchByKey.get(c.branch) ?? null"

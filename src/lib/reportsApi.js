@@ -10,8 +10,7 @@ export const listMine = (token) => request('/reports/mine', { token })
 export const listAll = (token) => request('/reports', { token })
 export const getReport = (id, token) => request(`/reports/${id}`, { token })
 /** action: claim | resolve | escalate | reopen */
-export const act = (id, action, note, token) =>
-  request(`/reports/${id}/${action}`, { method: 'POST', token, body: note ? { note } : {} })
+export const act = (id, action, note, token) => request(`/reports/${id}/${action}`, { method: 'POST', token, body: note ? { note } : {} })
 
 export const STATUS_LABELS = {
   received: 'Received',

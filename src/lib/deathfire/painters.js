@@ -12,7 +12,42 @@ import { TAU, WARM, css, lerp, makeCanvas, ramp } from './tools.js'
 
 /** Paint the mountain (relief, rock skin, crown and shoulder peaks) onto `g`, for the scene described by `geo`. */
 export function paintMountain(g, geo) {
-  const { H, L, P, PLATE, R, ROWS, breach, ch, crownPts, crustAt, dpr, fall, flip, groundH, h, halfBase, left, lines, mark, mx, o, peakX, phone, right, rimY, river, riverXAt, rr, rw, shoreY, shoulders, tipY, tn, w } = geo
+  const {
+    H,
+    L,
+    P,
+    PLATE,
+    R,
+    ROWS,
+    breach,
+    ch,
+    crownPts,
+    crustAt,
+    dpr,
+    fall,
+    flip,
+    groundH,
+    h,
+    halfBase,
+    left,
+    lines,
+    mark,
+    mx,
+    o,
+    peakX,
+    phone,
+    right,
+    rimY,
+    river,
+    riverXAt,
+    rr,
+    rw,
+    shoreY,
+    shoulders,
+    tipY,
+    tn,
+    w,
+  } = geo
 
   const lightAt = (x, y, n, f) => {
     const d = x - riverXAt(y)
@@ -234,7 +269,10 @@ export function paintMountain(g, geo) {
       g.fill()
       // rills: two broken lines down each plane, one dark and one faintly light. Kept faint: long lines down smooth
       // planes are what made the rock read as wood grain; the surface below carries the detail now.
-      for (const [k, style] of [[0.36, 'rgba(0,0,0,0.12)'], [0.7, 'rgba(255,214,170,0.018)']]) {
+      for (const [k, style] of [
+        [0.36, 'rgba(0,0,0,0.12)'],
+        [0.7, 'rgba(255,214,170,0.018)'],
+      ]) {
         g.beginPath()
         for (let i = 3; i <= ROWS; i++) {
           const p = P(lerp(A.u[i], B.u[i], k + (vnoise(i * 0.4, j * 5.1) - 0.5) * 0.3), i / ROWS)
@@ -257,7 +295,10 @@ export function paintMountain(g, geo) {
         const f = fb + (vnoise(u * 3.4 + fb * 20, 3.3) - 0.5) * 0.09 + (vnoise(u * 11 + fb * 9, 7.1) - 0.5) * 0.025
         shadow.push({ ...P(u, f), gap: vnoise(u * 2.6 + fb * 31, 1.9) < 0.36 })
       }
-      for (const [dy, style, lw] of [[2.5, 'rgba(0,0,0,0.34)', 3.2], [0, 'rgba(255,196,150,0.06)', 1]]) {
+      for (const [dy, style, lw] of [
+        [2.5, 'rgba(0,0,0,0.34)', 3.2],
+        [0, 'rgba(255,196,150,0.06)', 1],
+      ]) {
         g.beginPath()
         let pen = false
         for (const p of shadow) {
@@ -300,7 +341,10 @@ export function paintMountain(g, geo) {
     }
     // Mass reads from darkness: out on the broad flanks, away from the crater and the river, the rock goes toward black
     // and only the edge (the moon's rim, below) and a few planes keep a hint of light.
-    for (const [dir, alpha] of [[1, 0.36], [-1, 0.3]]) {
+    for (const [dir, alpha] of [
+      [1, 0.36],
+      [-1, 0.3],
+    ]) {
       const dk = g.createLinearGradient(peakX + dir * rw * 2.4, 0, peakX + dir * halfBase * 0.95, 0)
       dk.addColorStop(0, 'rgba(3,6,6,0)')
       dk.addColorStop(1, `rgba(3,6,6,${alpha})`)
@@ -328,23 +372,32 @@ export function paintMountain(g, geo) {
     const cp = crownPts
     const spine = [cp[18], cpt(0.3, -1.7), cpt(0.38, -1.2), cpt(0.3, -0.6), cpt(0.34, 0.2)]
     // the tower's inner face, toward the breach: lit from below, dark by the top
-    face([...cp.slice(11, 19), ...spine.slice(1), cpt(0.2, 0.42), cpt(-0.02, 0.36)], [
-      [rimY - ch * 1.9, 'rgba(30,12,8,0.1)'],
-      [rimY + ch * 0.1, 'rgba(200,88,32,0.78)'],
-      [rimY + ch * 0.45, 'rgba(200,88,32,0)'],
-    ])
+    face(
+      [...cp.slice(11, 19), ...spine.slice(1), cpt(0.2, 0.42), cpt(-0.02, 0.36)],
+      [
+        [rimY - ch * 1.9, 'rgba(30,12,8,0.1)'],
+        [rimY + ch * 0.1, 'rgba(200,88,32,0.78)'],
+        [rimY + ch * 0.45, 'rgba(200,88,32,0)'],
+      ],
+    )
     // its outer face, under the moon
-    face([...cp.slice(18, 29), cpt(1.04, 0.4), cpt(0.34, 0.4), ...spine.slice(1).reverse()], [
-      [rimY - ch * 2.2, flip ? 'rgba(20,31,27,0.5)' : 'rgba(34,52,45,0.6)'],
-      [rimY, 'rgba(12,20,17,0.14)'],
-      [rimY + ch * 0.4, 'rgba(12,20,17,0)'],
-    ])
+    face(
+      [...cp.slice(18, 29), cpt(1.04, 0.4), cpt(0.34, 0.4), ...spine.slice(1).reverse()],
+      [
+        [rimY - ch * 2.2, flip ? 'rgba(20,31,27,0.5)' : 'rgba(34,52,45,0.6)'],
+        [rimY, 'rgba(12,20,17,0.14)'],
+        [rimY + ch * 0.4, 'rgba(12,20,17,0)'],
+      ],
+    )
     // the stub's inner face, toward the breach
-    face([cp[5], cp[6], cp[7], cp[8], cp[9], cpt(-0.5, 0.3), cpt(-0.74, -0.55)], [
-      [rimY - ch, 'rgba(50,20,11,0.2)'],
-      [rimY, 'rgba(186,80,30,0.8)'],
-      [rimY + ch * 0.3, 'rgba(186,80,30,0)'],
-    ])
+    face(
+      [cp[5], cp[6], cp[7], cp[8], cp[9], cpt(-0.5, 0.3), cpt(-0.74, -0.55)],
+      [
+        [rimY - ch, 'rgba(50,20,11,0.2)'],
+        [rimY, 'rgba(186,80,30,0.8)'],
+        [rimY + ch * 0.3, 'rgba(186,80,30,0)'],
+      ],
+    )
     g.restore()
     mark('mountainRelief')
     // The rock's surface. The planes above are smooth, and long smooth planes read as carved wood; smooth lumps lit
@@ -592,7 +645,13 @@ export function paintMountain(g, geo) {
     mark('mountainRockSkin')
     // the facets where the walls break: a thin line of caught light on each
     g.lineWidth = 1
-    for (const [a, b, colour] of [[12, 13, 'rgba(255,170,96,0.5)'], [14, 15, 'rgba(255,170,96,0.28)'], [21, 22, 'rgba(120,160,144,0.3)'], [23, 24, 'rgba(120,160,144,0.24)'], [25, 26, 'rgba(120,160,144,0.18)']]) {
+    for (const [a, b, colour] of [
+      [12, 13, 'rgba(255,170,96,0.5)'],
+      [14, 15, 'rgba(255,170,96,0.28)'],
+      [21, 22, 'rgba(120,160,144,0.3)'],
+      [23, 24, 'rgba(120,160,144,0.24)'],
+      [25, 26, 'rgba(120,160,144,0.18)'],
+    ]) {
       g.beginPath()
       g.moveTo(cp[a].x, cp[a].y)
       g.lineTo(cp[b].x, cp[b].y)
@@ -601,7 +660,10 @@ export function paintMountain(g, geo) {
     }
     // the moon's rim: a thin cool line down each outline, where the flank turns to face the sky. Brighter on the right
     // (the moon's side) and near the top, gone by the foot.
-    for (const [side, a] of [[right, 0.34], [left, 0.12]]) {
+    for (const [side, a] of [
+      [right, 0.34],
+      [left, 0.12],
+    ]) {
       const rg = g.createLinearGradient(0, rimY - ch, 0, h)
       rg.addColorStop(0, `rgba(150,190,176,${a})`)
       rg.addColorStop(0.5, `rgba(150,190,176,${a * 0.4})`)

@@ -91,9 +91,7 @@ async function run() {
       const versionNames = t.versions.map((v) => v.name)
       const repeated = [...new Set(versionNames.filter((n, i) => versionNames.indexOf(n) !== i))]
       if (repeated.length) console.warn(`  ! ${name}: the wiki lists ${repeated.join(', ')} more than once; the last row is kept`)
-      console.log(
-        `  ${name}: ${t.perks.length} perks${t.perksPending ? ' (pending)' : ''}, budget ${t.budget}, ${t.versions.length} versions`,
-      )
+      console.log(`  ${name}: ${t.perks.length} perks${t.perksPending ? ' (pending)' : ''}, budget ${t.budget}, ${t.versions.length} versions`)
     } catch (err) {
       failed.push(`${name} (${err.message})`)
       console.warn(`  ! ${name}: ${err.message}`)
@@ -105,13 +103,8 @@ async function run() {
   if (KEEP_PERKS) reportHeld(previous, trees)
   const merged = mergeTrees(previous, trees, { keepPerks: KEEP_PERKS })
 
-  await writeFile(
-    OUT,
-    JSON.stringify({ fetched: new Date().toISOString(), weapons: merged }, null, 2),
-  )
-  console.log(
-    `\nWrote ${Object.keys(merged).length} weapon trees (${Object.keys(trees).length}/${names.length} fetched) to ${OUT.pathname}`,
-  )
+  await writeFile(OUT, JSON.stringify({ fetched: new Date().toISOString(), weapons: merged }, null, 2))
+  console.log(`\nWrote ${Object.keys(merged).length} weapon trees (${Object.keys(trees).length}/${names.length} fetched) to ${OUT.pathname}`)
   if (failed.length) console.log(`Not baked (live fetch will cover these): ${failed.join(', ')}`)
 }
 

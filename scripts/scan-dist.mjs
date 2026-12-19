@@ -7,9 +7,18 @@ import { fileURLToPath } from 'node:url'
 import { COLLECTIONS, GUILD_ID } from '../src/lib/archive/registry.js'
 import { LEGACY_FILE } from '../src/lib/archive/legacy.js'
 
-const SIGS = ['guild' + '_id', 'mention' + '_roles', 'available' + '_tags', 'applied' + '_tags', 'permission' + '_overwrites']
-  .flatMap((k) => ['"' + k + '":', '\\"' + k + '\\":'])
-const MAGIC = [['\u0089PNG', 'PNG'], ['GIF8', 'GIF'], ['\u00ff\u00d8\u00ff', 'JPEG'], ['RIFF', 'WEBP'], ['{', 'JSON'], ['[', 'JSON']]
+const SIGS = ['guild' + '_id', 'mention' + '_roles', 'available' + '_tags', 'applied' + '_tags', 'permission' + '_overwrites'].flatMap((k) => [
+  '"' + k + '":',
+  '\\"' + k + '\\":',
+])
+const MAGIC = [
+  ['\u0089PNG', 'PNG'],
+  ['GIF8', 'GIF'],
+  ['\u00ff\u00d8\u00ff', 'JPEG'],
+  ['RIFF', 'WEBP'],
+  ['{', 'JSON'],
+  ['[', 'JSON'],
+]
 
 async function* files(dir) {
   for (const e of await readdir(dir, { withFileTypes: true })) {
@@ -32,7 +41,8 @@ export async function scanDir(dir, { sentinels = [] } = {}) {
     const hits = SIGS.filter((s) => text.includes(s)).length
     if (hits >= 2) findings.push(`${rel}: Discord export JSON signatures (${hits})`)
     // `text` is latin1, so a non-ASCII sentinel is matched as the UTF-8 bytes a build writes it as.
-    for (const s of sentinels) if (text.includes(s) || text.includes(Buffer.from(s, 'utf8').toString('latin1'))) findings.push(`${rel}: contains archive content sentinel`)
+    for (const s of sentinels)
+      if (text.includes(s) || text.includes(Buffer.from(s, 'utf8').toString('latin1'))) findings.push(`${rel}: contains archive content sentinel`)
   }
   return findings
 }

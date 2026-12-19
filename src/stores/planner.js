@@ -5,8 +5,7 @@ import { migrateSelection } from '../lib/patchMigration'
 import { perkStateKey } from '../lib/perkStateKey'
 
 // Wiki-baked perk text, keyed by class then perk name. See scripts/fetch-wiki-perks.mjs.
-export const detailsFor = (className) =>
-  (Object.hasOwn(perkDetails.classes, className) && perkDetails.classes[className]) || { perks: {}, prestige: [] }
+export const detailsFor = (className) => (Object.hasOwn(perkDetails.classes, className) && perkDetails.classes[className]) || { perks: {}, prestige: [] }
 // A class can prestige 4 times, each rank granting one perk pick. The wiki only
 // documents which perks unlock at ranks 1 and 2, so the candidate pool is
 // smaller than the rank cap — that's a data gap, not a rule.
@@ -45,8 +44,7 @@ function migrateInPlace(store, className, createdAt) {
   return r.notices
 }
 
-const isNotice = (n) =>
-  n && typeof n === 'object' && typeof n.className === 'string' && typeof n.was === 'string' && typeof n.now === 'string'
+const isNotice = (n) => n && typeof n === 'object' && typeof n.className === 'string' && typeof n.was === 'string' && typeof n.now === 'string'
 
 /** Swap in a class's freshly found notices, leaving the other classes' notices alone. */
 const withNotices = (all, className, found) => [...all.filter((n) => n.className !== className), ...found]
@@ -353,11 +351,7 @@ export const usePlanner = defineStore('planner', {
         const carried = Array.isArray(this.staleNotices) ? this.staleNotices.filter(isNotice) : []
         this.staleNotices = carried
         const found = []
-        const names = new Set([
-          ...Object.keys(this.selectedPerks),
-          ...Object.keys(this.justifications),
-          ...Object.keys(this.prestigePicks),
-        ])
+        const names = new Set([...Object.keys(this.selectedPerks), ...Object.keys(this.justifications), ...Object.keys(this.prestigePicks)])
         for (const name of names) found.push(...migrateInPlace(this, name))
         this.staleNotices = [...carried, ...found]
         if (found.length) this.persist()
@@ -380,9 +374,7 @@ export const usePlanner = defineStore('planner', {
     },
     applyEncoded(raw) {
       try {
-        const json = JSON.parse(
-          decodeURIComponent(escape(atob(raw.replace(/-/g, '+').replace(/_/g, '/')))),
-        )
+        const json = JSON.parse(decodeURIComponent(escape(atob(raw.replace(/-/g, '+').replace(/_/g, '/')))))
         if (!isClass(json.c)) return
         this.activeClass = json.c
         this.prestigePicks[json.c] = Array.isArray(json.pp) ? json.pp : []

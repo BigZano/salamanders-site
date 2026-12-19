@@ -37,9 +37,13 @@ const saved = computed(() => findMission(team.value, pick.w, pick.o))
 const f = reactive({ played: 1, ig: '', gs: 0, ar: 0, rl: 0, rk: '', rows: [] })
 const msg = ref('')
 
-watch(teams, (ts) => {
-  if (!ts.some((t) => t.id === pick.team)) pick.team = ts.some((t) => t.id === want) ? want : (ts[0]?.id ?? 0)
-}, { immediate: true })
+watch(
+  teams,
+  (ts) => {
+    if (!ts.some((t) => t.id === pick.team)) pick.team = ts.some((t) => t.id === want) ? want : (ts[0]?.id ?? 0)
+  },
+  { immediate: true },
+)
 
 // Loads the picked slot: the saved mission, or a new one with the roster filled in (objective 4 is optional, so it
 // starts as not played).
@@ -53,9 +57,15 @@ function fill() {
   })
 }
 watch(() => [pick.team, pick.w, pick.o, saved.value], fill, { immediate: true })
-watch(() => [pick.team, pick.w, pick.o], () => (msg.value = ''))
+watch(
+  () => [pick.team, pick.w, pick.o],
+  () => (msg.value = ''),
+)
 // With a Gene-Seed in a slot, at most two Relics fit.
-watch(() => f.gs, (g) => (f.rl = Math.min(f.rl, SLOTS - g)))
+watch(
+  () => f.gs,
+  (g) => (f.rl = Math.min(f.rl, SLOTS - g)),
+)
 
 const mission = computed(() => {
   const rows = f.rows.filter((r) => r.n.trim()).map((r) => [r.n.trim(), r.c, +r.g, ...NUM.map(([k]) => n(r[k]))])
@@ -107,7 +117,12 @@ async function remove() {
   }
 }
 
-const backup = () => download(`deathwatch-backup-${new Date().toISOString().slice(0, 10)}.json`, { exported: new Date().toISOString(), scoring: S.value, teams: Object.values(data.teams) })
+const backup = () =>
+  download(`deathwatch-backup-${new Date().toISOString().slice(0, 10)}.json`, {
+    exported: new Date().toISOString(),
+    scoring: S.value,
+    teams: Object.values(data.teams),
+  })
 const missionCount = computed(() => Object.values(data.teams).reduce((a, t) => a + (t.m ?? []).length, 0))
 async function resetMissions() {
   for (const t of Object.values(data.teams)) await save('teams', t.id, { ...clone(t), m: [] })
@@ -119,7 +134,9 @@ async function resetMissions() {
     <h2 class="dw-plaque">Enter mission</h2>
     <p v-if="!teams.length" class="dw-empty">No Kill Teams yet. Add them under Manage.</p>
     <template v-else>
-      <p class="dw-sub">Pick Kill Team, week and objective, or click a mission in the grid. Existing data is loaded so you can add classes and Gene-Seed finders.</p>
+      <p class="dw-sub">
+        Pick Kill Team, week and objective, or click a mission in the grid. Existing data is loaded so you can add classes and Gene-Seed finders.
+      </p>
       <div class="dw-form">
         <label class="dw-field">
           Kill Team
@@ -127,8 +144,16 @@ async function resetMissions() {
             <option v-for="t in teams" :key="t.id" :value="t.id">{{ t.n }} · {{ count(t) }}/16</option>
           </select>
         </label>
-        <label class="dw-field">Week<select v-model.number="pick.w"><option v-for="x in 4" :key="x" :value="x">{{ x }}</option></select></label>
-        <label class="dw-field">Objective<select v-model.number="pick.o"><option v-for="x in 4" :key="x" :value="x">{{ x }}</option></select></label>
+        <label class="dw-field"
+          >Week<select v-model.number="pick.w">
+            <option v-for="x in 4" :key="x" :value="x">{{ x }}</option>
+          </select></label
+        >
+        <label class="dw-field"
+          >Objective<select v-model.number="pick.o">
+            <option v-for="x in 4" :key="x" :value="x">{{ x }}</option>
+          </select></label
+        >
       </div>
 
       <div class="grid" role="group" aria-label="Missions of this Kill Team">
@@ -156,15 +181,37 @@ async function resetMissions() {
       </p>
 
       <div class="dw-form">
-        <label class="dw-field">Played<select v-model.number="f.played"><option :value="1">Yes</option><option :value="0">No</option></select></label>
+        <label class="dw-field"
+          >Played<select v-model.number="f.played">
+            <option :value="1">Yes</option>
+            <option :value="0">No</option>
+          </select></label
+        >
         <label class="dw-field">In-Game Score<input v-model="f.ig" type="number" min="0" inputmode="numeric" /></label>
-        <label class="dw-field">Gene-Seed<select v-model.number="f.gs"><option :value="0">No</option><option :value="1">Yes</option></select></label>
-        <label class="dw-field">Armoury Data<select v-model.number="f.ar"><option v-for="x in [0, 1, 2, 3]" :key="x" :value="x">{{ x }}</option></select></label>
+        <label class="dw-field"
+          >Gene-Seed<select v-model.number="f.gs">
+            <option :value="0">No</option>
+            <option :value="1">Yes</option>
+          </select></label
+        >
+        <label class="dw-field"
+          >Armoury Data<select v-model.number="f.ar">
+            <option v-for="x in [0, 1, 2, 3]" :key="x" :value="x">{{ x }}</option>
+          </select></label
+        >
         <label class="dw-field">
           Guardian Relics
-          <select v-model.number="f.rl"><option v-for="x in [0, 1, 2, 3]" :key="x" :value="x" :disabled="x > SLOTS - f.gs">{{ x }}</option></select>
+          <select v-model.number="f.rl">
+            <option v-for="x in [0, 1, 2, 3]" :key="x" :value="x" :disabled="x > SLOTS - f.gs">{{ x }}</option>
+          </select>
         </label>
-        <label class="dw-field">Extermination Rank<select v-model="f.rk"><option value="">–</option><option>A</option><option>B</option></select></label>
+        <label class="dw-field"
+          >Extermination Rank<select v-model="f.rk">
+            <option value="">–</option>
+            <option>A</option>
+            <option>B</option>
+          </select></label
+        >
       </div>
 
       <datalist id="dw-players"><option v-for="x in R.names" :key="x" :value="x" /></datalist>
@@ -176,8 +223,18 @@ async function resetMissions() {
         </legend>
         <div class="dw-form">
           <label class="dw-field">Name<input v-model="r.n" list="dw-players" /></label>
-          <label class="dw-field">Class<select v-model="r.c"><option value="">–</option><option v-for="c in CLASSES" :key="c">{{ c }}</option></select></label>
-          <label class="dw-field">Found Gene-Seed<select v-model.number="r.g"><option :value="0">No</option><option :value="1">Yes</option></select></label>
+          <label class="dw-field"
+            >Class<select v-model="r.c">
+              <option value="">–</option>
+              <option v-for="c in CLASSES" :key="c">{{ c }}</option>
+            </select></label
+          >
+          <label class="dw-field"
+            >Found Gene-Seed<select v-model.number="r.g">
+              <option :value="0">No</option>
+              <option :value="1">Yes</option>
+            </select></label
+          >
           <label v-for="[k, l] in NUM" :key="k" class="dw-field">{{ l }}<input v-model="r[k]" type="number" min="0" inputmode="numeric" /></label>
         </div>
       </fieldset>

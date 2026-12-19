@@ -33,7 +33,8 @@ const heraldry = (n) => /Company Heraldry/.test(n)
     <ArmourTiles class="ad-tiles" :sprite="sprite" :tiles="part[3]" :count="11" />
     <ul v-if="part[1].length" class="ad-sw">
       <li v-for="[role, paint] in part[1]" :key="role">
-        <i :style="{ '--c': PAINT[paint] }" /><small>{{ role }}</small>{{ paint }}
+        <i :style="{ '--c': PAINT[paint] }" /><small>{{ role }}</small
+        >{{ paint }}
       </li>
     </ul>
     <div v-if="notes.length" class="ad-notes">
@@ -99,7 +100,9 @@ const heraldry = (n) => /Company Heraldry/.test(n)
   height: 40px;
   border-radius: 50%;
   background: radial-gradient(circle at 32% 30%, rgb(255 255 255 / 0.45), transparent 42%), var(--c);
-  box-shadow: inset 0 -3px 5px rgb(0 0 0 / 0.4), 0 0 0 1px var(--dw-line-2);
+  box-shadow:
+    inset 0 -3px 5px rgb(0 0 0 / 0.4),
+    0 0 0 1px var(--dw-line-2);
 }
 /* A gold hairline with a diamond splits the paints from the notes, as on the head's ornament. */
 .ad-notes {
@@ -130,7 +133,10 @@ const heraldry = (n) => /Company Heraldry/.test(n)
   color: var(--dw-accent);
 }
 .ah-cf {
-  font: 600 0.9rem ui-monospace, Consolas, monospace;
+  font:
+    600 0.9rem ui-monospace,
+    Consolas,
+    monospace;
   letter-spacing: 0.14em;
   color: var(--dw-muted);
 }

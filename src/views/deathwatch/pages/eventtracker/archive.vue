@@ -75,7 +75,9 @@ async function remove() {
           <span class="dw-tile-note">{{ date(a) }} · {{ a.sum?.nt ?? '?' }} Kill Teams · {{ a.sum?.nm ?? '?' }} missions</span>
         </RouterLink>
       </div>
-      <p v-else class="dw-empty">No archived events yet.<template v-if="gate.canEdit"> Use “Archive &amp; reset” under Manage when the event is over.</template></p>
+      <p v-else class="dw-empty">
+        No archived events yet.<template v-if="gate.canEdit"> Use “Archive &amp; reset” under Manage when the event is over.</template>
+      </p>
     </template>
     <template v-else>
       <p><RouterLink class="dw-link" :to="all()">← All events</RouterLink></p>

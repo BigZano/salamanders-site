@@ -21,7 +21,11 @@
   color: var(--dw-ink);
   border: 1px solid color-mix(in oklab, var(--dw-gold) 35%, var(--dw-line-2));
   border-radius: 6px;
-  background: radial-gradient(ellipse at top, color-mix(in oklab, var(--dw-gold) 10%, transparent), color-mix(in oklab, var(--dw-surface) 80%, transparent) 70%);
+  background: radial-gradient(
+    ellipse at top,
+    color-mix(in oklab, var(--dw-gold) 10%, transparent),
+    color-mix(in oklab, var(--dw-surface) 80%, transparent) 70%
+  );
 }
 .dw .ah-lead b {
   color: var(--dw-gold);
@@ -122,7 +126,9 @@
 }
 .dw .av-part[aria-current] .av-thumb {
   border-color: var(--dw-accent);
-  box-shadow: 0 0 0 1px var(--dw-accent), 0 0 14px color-mix(in oklab, var(--dw-accent) 45%, transparent);
+  box-shadow:
+    0 0 0 1px var(--dw-accent),
+    0 0 14px color-mix(in oklab, var(--dw-accent) 45%, transparent);
 }
 .dw .av-part:focus-visible {
   outline: 2px solid var(--dw-accent);

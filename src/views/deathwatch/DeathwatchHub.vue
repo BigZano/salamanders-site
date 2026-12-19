@@ -123,7 +123,9 @@ const enlistLocked = computed(() => !mayOpen(AREAS.recruitment.roles, who.value)
   color: var(--dw-ink);
   text-wrap: balance;
   /* A soft dark halo that follows the letters, so the title stands off the backdrop without a box. */
-  text-shadow: 0 2px 4px rgb(0 0 0 / 0.7), 0 0 24px rgb(0 0 0 / 0.6);
+  text-shadow:
+    0 2px 4px rgb(0 0 0 / 0.7),
+    0 0 24px rgb(0 0 0 / 0.6);
 }
 .dw-hub-tagline {
   margin: 0;
@@ -289,7 +291,9 @@ const enlistLocked = computed(() => !mayOpen(AREAS.recruitment.roles, who.value)
   background: linear-gradient(180deg, #ffb066, #ff6a2b);
   border: 1px solid #ffc58a;
   border-radius: 6px;
-  box-shadow: 0 0 24px rgb(255 120 40 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.35);
+  box-shadow:
+    0 0 24px rgb(255 120 40 / 0.4),
+    inset 0 1px 0 rgb(255 255 255 / 0.35);
   transition:
     box-shadow var(--dur-state) var(--ease-forge),
     filter var(--dur-state) var(--ease-forge),
@@ -308,7 +312,9 @@ const enlistLocked = computed(() => !mayOpen(AREAS.recruitment.roles, who.value)
   }
   .dw-call-btn:hover {
     filter: brightness(1.08);
-    box-shadow: 0 0 32px rgb(255 120 40 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.35);
+    box-shadow:
+      0 0 32px rgb(255 120 40 / 0.6),
+      inset 0 1px 0 rgb(255 255 255 / 0.35);
   }
 }
 .dw-card:active,

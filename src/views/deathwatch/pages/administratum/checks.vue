@@ -39,7 +39,10 @@ const rows = computed(() => {
     <div class="dw-scroll">
       <table class="dw-table">
         <thead>
-          <tr><th class="l">Check</th><th>Found</th></tr>
+          <tr>
+            <th class="l">Check</th>
+            <th>Found</th>
+          </tr>
         </thead>
         <tbody>
           <tr v-for="r in rows" :key="r.t">

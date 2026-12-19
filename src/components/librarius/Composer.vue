@@ -74,7 +74,11 @@ const MAX_SOURCE = 16_000
 const TEXT_DISPLAY = 10
 const MEDIA_GALLERY = 12
 const SEPARATOR = 14
-const SHORTCUTS = new Map([['b', 'bold'], ['i', 'italic'], ['u', 'underline']])
+const SHORTCUTS = new Map([
+  ['b', 'bold'],
+  ['i', 'italic'],
+  ['u', 'underline'],
+])
 // The pictures a reply may hold (librariusSend.js MAX_UPLOADS), and the kinds of file the server takes.
 const MAX_PICTURES = 10
 const PICTURE_TYPES = 'image/png,image/jpeg,image/webp,image/gif'
@@ -226,7 +230,10 @@ const formOptions = computed(() => ({
   form: props.form,
   authorId: props.authorId,
   siteUrl: `${props.siteUrl}/reliquarium/librarius/${props.postId}`,
-  replyTo: answering.value === null ? null : { authorId: answering.value.authorId, url: `https://discord.com/channels/${props.guildId}/${props.postId}/${answering.value.id}` },
+  replyTo:
+    answering.value === null
+      ? null
+      : { authorId: answering.value.authorId, url: `https://discord.com/channels/${props.guildId}/${props.postId}/${answering.value.id}` },
   images: images.value,
 }))
 
@@ -250,7 +257,9 @@ const budgetText = computed(() => {
 const dead = computed(() => props.editing === null && props.held !== null && images.value.some(({ ref }) => !props.held(ref)))
 // Whether a picture is inside a spoiler: the site hides it and Discord would not, so the server refuses the reply (and an edit).
 const spoiled = computed(() => pictureInSpoiler(nodes.value))
-const canSend = computed(() => !sending.value && !blank.value && measured.value !== null && !over.value && uploading.value === 0 && !dead.value && !spoiled.value)
+const canSend = computed(
+  () => !sending.value && !blank.value && measured.value !== null && !over.value && uploading.value === 0 && !dead.value && !spoiled.value,
+)
 
 // The Discord view: each message as its blocks, worked out only while the tab is shown.
 const discord = computed(() => {
@@ -267,7 +276,8 @@ const discord = computed(() => {
 })
 function blocksOf(component) {
   if (component.type === TEXT_DISPLAY) return [{ kind: 'text', nodes: parse(component.content) }]
-  if (component.type === MEDIA_GALLERY) return component.items.map((item) => ({ kind: 'picture', label: pictureOf(item.media.url.slice('attachment://'.length)) }))
+  if (component.type === MEDIA_GALLERY)
+    return component.items.map((item) => ({ kind: 'picture', label: pictureOf(item.media.url.slice('attachment://'.length)) }))
   if (component.type === SEPARATOR) return [{ kind: 'separator' }]
   return [{ kind: 'button', label: component.components[0].label }]
 }
@@ -413,11 +423,20 @@ function moveInToolbar(event) {
   const at = buttons.indexOf(event.target)
   let next
   switch (event.key) {
-    case 'ArrowRight': next = (at + 1) % TOOL_COUNT; break
-    case 'ArrowLeft': next = (at - 1 + TOOL_COUNT) % TOOL_COUNT; break
-    case 'Home': next = 0; break
-    case 'End': next = TOOL_COUNT - 1; break
-    default: return
+    case 'ArrowRight':
+      next = (at + 1) % TOOL_COUNT
+      break
+    case 'ArrowLeft':
+      next = (at - 1 + TOOL_COUNT) % TOOL_COUNT
+      break
+    case 'Home':
+      next = 0
+      break
+    case 'End':
+      next = TOOL_COUNT - 1
+      break
+    default:
+      return
   }
   event.preventDefault()
   toolStop.value = next
@@ -428,11 +447,20 @@ function moveInToolbar(event) {
 function moveInTabs(event, at) {
   let next
   switch (event.key) {
-    case 'ArrowRight': next = (at + 1) % TABS.length; break
-    case 'ArrowLeft': next = (at - 1 + TABS.length) % TABS.length; break
-    case 'Home': next = 0; break
-    case 'End': next = TABS.length - 1; break
-    default: return
+    case 'ArrowRight':
+      next = (at + 1) % TABS.length
+      break
+    case 'ArrowLeft':
+      next = (at - 1 + TABS.length) % TABS.length
+      break
+    case 'Home':
+      next = 0
+      break
+    case 'End':
+      next = TABS.length - 1
+      break
+    default:
+      return
   }
   event.preventDefault()
   tab.value = TABS[next].name
@@ -563,7 +591,9 @@ async function send() {
   const edit = props.editing?.id ?? null
   try {
     const mentions = mentioned.value.filter((id) => picked.has(id))
-    answer = await props.onSend(edit === null ? { source, replyTo: replyId.value, pingReply: replyId.value !== null && ping.value, mentions } : { source, mentions, edit })
+    answer = await props.onSend(
+      edit === null ? { source, replyTo: replyId.value, pingReply: replyId.value !== null && ping.value, mentions } : { source, mentions, edit },
+    )
   } catch (err) {
     sending.value = false
     failure.value = failureOf(err, source)
@@ -603,128 +633,144 @@ defineExpose({ act, insert, focus: () => area.value.focus() })
   <!-- Full screen, it is teleported to <body>: the route's root is its own stacking context (the route fade), so inside it the composer
        would open under the site's sticky header, which hides its top bar (Lightbox.vue does the same). It keeps its state. -->
   <div class="lb-composer-host">
-  <Teleport to="body" :disabled="!full">
-  <section class="lb-composer" :class="{ 'lb-composer-full': full }" aria-label="Reply composer" @keydown.esc="onEscape">
-    <div class="lb-composer-head">
-      <p class="lb-composer-where">Replying in: <b>{{ postTitle }}</b></p>
-      <div v-if="editing" class="lb-editing">
-        <span class="lb-editing-text">✎ Editing your reply</span>
-        <button type="button" class="lb-unedit" :disabled="sending" @click="leaveEdit">Cancel</button>
-      </div>
-      <div v-else-if="replyTo" class="lb-replying-to">
-        <span class="lb-replying-text">↪ replying to <b>{{ replyName }}</b></span>
-        <button type="button" class="lb-ping" :aria-label="`Ping ${replyName}`" :aria-pressed="String(ping)" @click="ping = !ping">@ {{ ping ? 'on' : 'off' }}</button>
-        <button type="button" class="lb-unreply" :aria-label="`Stop replying to ${replyName}`" @click="emit('update:replyTo', null)"><span aria-hidden="true">✕</span></button>
-      </div>
-      <button type="button" class="btn-ghost btn-sm lb-full" :aria-pressed="String(full)" @click="setFull(!full)">Full screen</button>
-    </div>
-
-    <div ref="toolbar" class="lb-toolbar" role="toolbar" aria-label="Formatting" @keydown="moveInToolbar">
-      <div v-for="(group, g) in TOOLS" :key="g" class="lb-tools" role="group">
-        <button
-          v-for="tool in group"
-          :key="tool.action"
-          type="button"
-          class="lb-tool"
-          :aria-label="tool.name"
-          :aria-keyshortcuts="tool.keys"
-          :title="tool.keys ? `${tool.name} (${tool.keys.replace('Control', 'Ctrl')})` : tool.name"
-          :tabindex="tool.at === toolStop ? 0 : -1"
-          :disabled="sending"
-          :aria-disabled="unavailable(tool) ? 'true' : undefined"
-          :aria-haspopup="tool.opens === 'mention' || tool.opens === 'emoji' ? 'dialog' : undefined"
-          :aria-expanded="tool.opens === 'mention' || tool.opens === 'emoji' ? String(popover === tool.opens) : undefined"
-          @focus="toolStop = tool.at"
-          @mousedown.prevent
-          @click="press(tool)"
-        >
-          <span aria-hidden="true">{{ tool.face }}</span>
-        </button>
-      </div>
-    </div>
-
-    <div v-if="popover" ref="popoverBox" class="lb-popover">
-      <MentionPopover v-if="popover === 'mention'" :search="search" @pick="mentionPicked" @close="closePopover" />
-      <EmojiPicker v-else :custom="customEmoji" @pick="emojiPicked" @close="closePopover" />
-    </div>
-    <input ref="files" type="file" class="lb-file-input" :accept="PICTURE_TYPES" multiple hidden @change="onChoose" />
-
-    <div class="lb-compose-body" @dragover="onDragOver" @drop="onDrop">
-      <textarea
-        ref="area"
-        v-model="text"
-        class="lb-source"
-        aria-label="Your reply, in markdown"
-        :aria-describedby="`${uid}-budget`"
-        :placeholder="`Reply to ${postTitle}…`"
-        :readonly="sending"
-        rows="8"
-        @keydown="onKey"
-        @paste="onPaste"
-      />
-
-      <div class="lb-pane">
-        <div class="lb-tabs" role="tablist" aria-label="Show the reply as">
-          <button
-            v-for="(t, i) in TABS"
-            :id="tabId(t.name)"
-            :key="t.name"
-            type="button"
-            class="lb-tab"
-            role="tab"
-            :aria-selected="String(tab === t.name)"
-            :aria-controls="tab === t.name ? panelId(t.name) : undefined"
-            :tabindex="tab === t.name ? 0 : -1"
-            @click="tab = t.name"
-            @keydown="moveInTabs($event, i)"
-          >
-            {{ t.label }}
-          </button>
+    <Teleport to="body" :disabled="!full">
+      <section class="lb-composer" :class="{ 'lb-composer-full': full }" aria-label="Reply composer" @keydown.esc="onEscape">
+        <div class="lb-composer-head">
+          <p class="lb-composer-where">
+            Replying in: <b>{{ postTitle }}</b>
+          </p>
+          <div v-if="editing" class="lb-editing">
+            <span class="lb-editing-text">✎ Editing your reply</span>
+            <button type="button" class="lb-unedit" :disabled="sending" @click="leaveEdit">Cancel</button>
+          </div>
+          <div v-else-if="replyTo" class="lb-replying-to">
+            <span class="lb-replying-text"
+              >↪ replying to <b>{{ replyName }}</b></span
+            >
+            <button type="button" class="lb-ping" :aria-label="`Ping ${replyName}`" :aria-pressed="String(ping)" @click="ping = !ping">
+              @ {{ ping ? 'on' : 'off' }}
+            </button>
+            <button type="button" class="lb-unreply" :aria-label="`Stop replying to ${replyName}`" @click="emit('update:replyTo', null)">
+              <span aria-hidden="true">✕</span>
+            </button>
+          </div>
+          <button type="button" class="btn-ghost btn-sm lb-full" :aria-pressed="String(full)" @click="setFull(!full)">Full screen</button>
         </div>
 
-        <div :id="panelId(tab)" class="lb-tabpanel" role="tabpanel" :aria-labelledby="tabId(tab)" tabindex="0">
-          <p v-if="blank" class="lb-pane-note">Nothing to preview yet.</p>
-          <div v-else-if="tab === 'preview'" class="lb-body lb-rendered"><ArchiveMarkdown :nodes="nodes" :ctx="previewCtx" /></div>
-          <p v-else-if="discord === null" class="lb-pane-note">This reply can't be measured just now.</p>
-          <template v-else>
-            <p v-if="discord.length > MAX_PARTS" class="lb-dv-over">This needs {{ discord.length }} Discord messages, and a reply may have {{ MAX_PARTS }} at most.</p>
-            <ol class="lb-dv-parts">
-              <li v-for="(part, k) in discord" :key="k" class="lb-dv-part">
-                <p class="lb-dv-head">Message {{ k + 1 }} of {{ discord.length }}</p>
-                <template v-for="(block, b) in part.blocks" :key="b">
-                  <div v-if="block.kind === 'text'" class="lb-dv-block lb-dv-text lb-body lb-rendered"><ArchiveMarkdown :nodes="block.nodes" :ctx="previewCtx" /></div>
-                  <p v-else-if="block.kind === 'picture'" class="lb-dv-block lb-dv-picture">{{ block.label }}</p>
-                  <hr v-else-if="block.kind === 'separator'" class="lb-dv-block lb-dv-separator" />
-                  <p v-else class="lb-dv-block lb-dv-button"><span class="lb-dv-button-face">{{ block.label }}</span></p>
-                </template>
-                <p v-if="part.files.length" class="lb-dv-files">Attached: {{ part.files.join(', ') }}</p>
-              </li>
-            </ol>
-          </template>
+        <div ref="toolbar" class="lb-toolbar" role="toolbar" aria-label="Formatting" @keydown="moveInToolbar">
+          <div v-for="(group, g) in TOOLS" :key="g" class="lb-tools" role="group">
+            <button
+              v-for="tool in group"
+              :key="tool.action"
+              type="button"
+              class="lb-tool"
+              :aria-label="tool.name"
+              :aria-keyshortcuts="tool.keys"
+              :title="tool.keys ? `${tool.name} (${tool.keys.replace('Control', 'Ctrl')})` : tool.name"
+              :tabindex="tool.at === toolStop ? 0 : -1"
+              :disabled="sending"
+              :aria-disabled="unavailable(tool) ? 'true' : undefined"
+              :aria-haspopup="tool.opens === 'mention' || tool.opens === 'emoji' ? 'dialog' : undefined"
+              :aria-expanded="tool.opens === 'mention' || tool.opens === 'emoji' ? String(popover === tool.opens) : undefined"
+              @focus="toolStop = tool.at"
+              @mousedown.prevent
+              @click="press(tool)"
+            >
+              <span aria-hidden="true">{{ tool.face }}</span>
+            </button>
+          </div>
         </div>
-      </div>
-    </div>
 
-    <p v-if="uploading > 0" class="lb-uploading" role="status">{{ uploadingText }}</p>
-    <p v-if="dead" class="lb-dead-pictures" role="status">{{ COPY.deadPictures }}</p>
-    <p v-if="spoiled" class="lb-spoiled-picture" role="status">{{ PICTURE_IN_SPOILER }}</p>
-    <p v-if="pictureAlert" class="lb-composer-error" role="alert">{{ pictureAlert }}</p>
-    <p v-if="failure" class="lb-composer-error" role="alert">{{ failure.text }}<template v-if="failure.match"> The words it matched are selected in your reply.</template></p>
+        <div v-if="popover" ref="popoverBox" class="lb-popover">
+          <MentionPopover v-if="popover === 'mention'" :search="search" @pick="mentionPicked" @close="closePopover" />
+          <EmojiPicker v-else :custom="customEmoji" @pick="emojiPicked" @close="closePopover" />
+        </div>
+        <input ref="files" type="file" class="lb-file-input" :accept="PICTURE_TYPES" multiple hidden @change="onChoose" />
 
-    <div class="lb-composer-foot">
-      <p class="lb-posting-as">Posting as {{ authorName || 'you' }} (your server name and picture)</p>
-      <span v-if="saved && !blank" class="lb-draft-saved">Draft saved</span>
-      <div :id="`${uid}-budget`" class="lb-budget" :class="{ 'lb-over': over }">
-        <template v-if="measured">
-          <meter class="lb-meter" min="0" :max.attr="measured.limit" :value.attr="measured.used" aria-label="Length of the reply" />
-          <span class="lb-budget-text">{{ budgetText }}</span>
-        </template>
-        <span v-if="over" class="lb-budget-over">{{ COPY.over }}</span>
-      </div>
-      <p v-if="sending" class="lb-sending" role="status">Sending…</p>
-      <button type="button" class="btn-ember btn-sm lb-send" :disabled="!canSend" @click="send">{{ editing ? 'Save edit' : 'Reply' }}</button>
-    </div>
-  </section>
-  </Teleport>
+        <div class="lb-compose-body" @dragover="onDragOver" @drop="onDrop">
+          <textarea
+            ref="area"
+            v-model="text"
+            class="lb-source"
+            aria-label="Your reply, in markdown"
+            :aria-describedby="`${uid}-budget`"
+            :placeholder="`Reply to ${postTitle}…`"
+            :readonly="sending"
+            rows="8"
+            @keydown="onKey"
+            @paste="onPaste"
+          />
+
+          <div class="lb-pane">
+            <div class="lb-tabs" role="tablist" aria-label="Show the reply as">
+              <button
+                v-for="(t, i) in TABS"
+                :id="tabId(t.name)"
+                :key="t.name"
+                type="button"
+                class="lb-tab"
+                role="tab"
+                :aria-selected="String(tab === t.name)"
+                :aria-controls="tab === t.name ? panelId(t.name) : undefined"
+                :tabindex="tab === t.name ? 0 : -1"
+                @click="tab = t.name"
+                @keydown="moveInTabs($event, i)"
+              >
+                {{ t.label }}
+              </button>
+            </div>
+
+            <div :id="panelId(tab)" class="lb-tabpanel" role="tabpanel" :aria-labelledby="tabId(tab)" tabindex="0">
+              <p v-if="blank" class="lb-pane-note">Nothing to preview yet.</p>
+              <div v-else-if="tab === 'preview'" class="lb-body lb-rendered"><ArchiveMarkdown :nodes="nodes" :ctx="previewCtx" /></div>
+              <p v-else-if="discord === null" class="lb-pane-note">This reply can't be measured just now.</p>
+              <template v-else>
+                <p v-if="discord.length > MAX_PARTS" class="lb-dv-over">
+                  This needs {{ discord.length }} Discord messages, and a reply may have {{ MAX_PARTS }} at most.
+                </p>
+                <ol class="lb-dv-parts">
+                  <li v-for="(part, k) in discord" :key="k" class="lb-dv-part">
+                    <p class="lb-dv-head">Message {{ k + 1 }} of {{ discord.length }}</p>
+                    <template v-for="(block, b) in part.blocks" :key="b">
+                      <div v-if="block.kind === 'text'" class="lb-dv-block lb-dv-text lb-body lb-rendered">
+                        <ArchiveMarkdown :nodes="block.nodes" :ctx="previewCtx" />
+                      </div>
+                      <p v-else-if="block.kind === 'picture'" class="lb-dv-block lb-dv-picture">{{ block.label }}</p>
+                      <hr v-else-if="block.kind === 'separator'" class="lb-dv-block lb-dv-separator" />
+                      <p v-else class="lb-dv-block lb-dv-button">
+                        <span class="lb-dv-button-face">{{ block.label }}</span>
+                      </p>
+                    </template>
+                    <p v-if="part.files.length" class="lb-dv-files">Attached: {{ part.files.join(', ') }}</p>
+                  </li>
+                </ol>
+              </template>
+            </div>
+          </div>
+        </div>
+
+        <p v-if="uploading > 0" class="lb-uploading" role="status">{{ uploadingText }}</p>
+        <p v-if="dead" class="lb-dead-pictures" role="status">{{ COPY.deadPictures }}</p>
+        <p v-if="spoiled" class="lb-spoiled-picture" role="status">{{ PICTURE_IN_SPOILER }}</p>
+        <p v-if="pictureAlert" class="lb-composer-error" role="alert">{{ pictureAlert }}</p>
+        <p v-if="failure" class="lb-composer-error" role="alert">
+          {{ failure.text }}<template v-if="failure.match"> The words it matched are selected in your reply.</template>
+        </p>
+
+        <div class="lb-composer-foot">
+          <p class="lb-posting-as">Posting as {{ authorName || 'you' }} (your server name and picture)</p>
+          <span v-if="saved && !blank" class="lb-draft-saved">Draft saved</span>
+          <div :id="`${uid}-budget`" class="lb-budget" :class="{ 'lb-over': over }">
+            <template v-if="measured">
+              <meter class="lb-meter" min="0" :max.attr="measured.limit" :value.attr="measured.used" aria-label="Length of the reply" />
+              <span class="lb-budget-text">{{ budgetText }}</span>
+            </template>
+            <span v-if="over" class="lb-budget-over">{{ COPY.over }}</span>
+          </div>
+          <p v-if="sending" class="lb-sending" role="status">Sending…</p>
+          <button type="button" class="btn-ember btn-sm lb-send" :disabled="!canSend" @click="send">{{ editing ? 'Save edit' : 'Reply' }}</button>
+        </div>
+      </section>
+    </Teleport>
   </div>
 </template>

@@ -67,7 +67,10 @@ export function createReportsHandler({ roles, store, reporterRoleId, reviewerRol
     if (pathname === '/reports/mine' && method === 'GET') {
       if (!can.reporter) return reply(403, { error: 'Reports are open to XVIIIth Legion members.' })
       const rows = await store.listByReporter(user.id)
-      return reply(200, rows.map(({ id, reportedMember, status, createdAt, updatedAt }) => ({ id, reportedMember, status, createdAt, updatedAt })))
+      return reply(
+        200,
+        rows.map(({ id, reportedMember, status, createdAt, updatedAt }) => ({ id, reportedMember, status, createdAt, updatedAt })),
+      )
     }
 
     const reviewerOrAdmin = can.reviewer || can.admin

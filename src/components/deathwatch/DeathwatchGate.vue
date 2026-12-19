@@ -12,7 +12,11 @@ const auth = useAuth()
 const store = useDeathwatch()
 
 // auth.token reads storage and isn't reactive; auth.member is (signing out clears it), so it drives the check.
-watch(() => auth.member, () => store.load(auth.token), { immediate: true })
+watch(
+  () => auth.member,
+  () => store.load(auth.token),
+  { immediate: true },
+)
 
 // The cogitator's wake (DeathwatchBoot) plays over the gate once per visit to the site (the tab's session): once it
 // ends cleared, it is not shown again until the tab is closed. Refused, it plays again on the next try. Never with

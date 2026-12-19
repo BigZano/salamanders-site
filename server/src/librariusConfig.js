@@ -21,8 +21,7 @@ import { parseWebhookUrl } from './librariusWebhook.js'
 /** A Discord channel id, as LIBRARIUS_CHANNEL_ID must be. */
 const CHANNEL_ID = /^\d{17,20}$/
 
-const REPORT =
-  'Librarius is not configured, so every /librarius route answers 503 and the gateway stays off: LIBRARIUS_CHANNEL_ID (not a Discord channel id).'
+const REPORT = 'Librarius is not configured, so every /librarius route answers 503 and the gateway stays off: LIBRARIUS_CHANNEL_ID (not a Discord channel id).'
 
 export function librariusConfig(env) {
   if (typeof env !== 'object' || env === null) throw new TypeError('env must be an object.')

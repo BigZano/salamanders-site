@@ -84,9 +84,7 @@ export function slotAverages(slotWeapons) {
       totals[gauge].n++
     }
   }
-  return Object.fromEntries(
-    Object.entries(totals).map(([g, { sum, n }]) => [g, sum / n]),
-  )
+  return Object.fromEntries(Object.entries(totals).map(([g, { sum, n }]) => [g, sum / n]))
 }
 
 /** Gauges are drawn on a 0-10 scale, matching the in-game bars. */

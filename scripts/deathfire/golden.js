@@ -140,7 +140,9 @@ try {
   }
 
   document.getElementById('golden').textContent = JSON.stringify(out)
-  log.textContent = Object.entries(out).map(([k, v]) => `${k}  ${v}`).join('\n')
+  log.textContent = Object.entries(out)
+    .map(([k, v]) => `${k}  ${v}`)
+    .join('\n')
   document.title = 'golden'
 } catch (e) {
   log.textContent = `failed: ${e && e.stack ? e.stack : e}`

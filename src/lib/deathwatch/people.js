@@ -49,7 +49,8 @@ export async function listAccess(token) {
 
 export async function addAccess(token, discordId, kind) {
   if (local()) {
-    if (!given().some((r) => r.id === discordId && r.kind === kind)) given().push({ id: discordId, kind, grantedBy: 'Watch Commander', grantedAt: new Date().toISOString() })
+    if (!given().some((r) => r.id === discordId && r.kind === kind))
+      given().push({ id: discordId, kind, grantedBy: 'Watch Commander', grantedAt: new Date().toISOString() })
     return
   }
   await request('/deathwatch/access', { method: 'POST', token, body: { discordId, kind } })

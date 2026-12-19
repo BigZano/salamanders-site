@@ -42,7 +42,10 @@ export function termsOfService(tx) {
     })
     .filter((s) => s.title.length || s.subs.length)
   return {
-    head: lines(t.ts_h).map((l) => l.trim()).filter(Boolean).map(inline),
+    head: lines(t.ts_h)
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .map(inline),
     intro: paras(t.ts_i),
     sections,
     end: paras(t.ts_e),

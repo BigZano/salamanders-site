@@ -45,7 +45,12 @@ export function insertEntries(tocNodes, col, archive) {
 
 /** Threads for "Also in the archive" under this collection's ToC: [{ id, name }], oldest first. */
 export function unlistedThreads(col, archive, tocNodes) {
-  const linked = new Set(tocNodes.flatMap((nodes) => linkedThreads(nodes, archive)).filter(([key]) => key === col.key).map(([, id]) => id))
+  const linked = new Set(
+    tocNodes
+      .flatMap((nodes) => linkedThreads(nodes, archive))
+      .filter(([key]) => key === col.key)
+      .map(([, id]) => id),
+  )
   return [...col.threads]
     .filter(([id]) => id !== col.tocThreadId && !linked.has(id) && !col.toc.hide.includes(id))
     .map(([id, e]) => ({ id, name: e.thread.name }))

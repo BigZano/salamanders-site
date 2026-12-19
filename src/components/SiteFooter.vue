@@ -22,8 +22,8 @@ const footerLinks = computed(() => links.value.filter((l) => l.to !== '/'))
     </div>
     <div class="rule-forge" />
     <p class="footer-fine">
-      © {{ year }} Salamanders clan · A fan-run community for Warhammer 40,000: Space
-      Marine 2. Not affiliated with or endorsed by Games Workshop or Focus Entertainment.
+      © {{ year }} Salamanders clan · A fan-run community for Warhammer 40,000: Space Marine 2. Not affiliated with or endorsed by Games Workshop or Focus
+      Entertainment.
     </p>
   </footer>
 </template>

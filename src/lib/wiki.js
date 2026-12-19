@@ -6,19 +6,22 @@ export const WIKI = 'https://spacemarine2.fandom.com/wiki/'
 export const QUALITIES = ['Standard', 'Master-Crafted', 'Artificer', 'Relic', 'Heroic']
 
 export const clean = (s) =>
-  (s || '').replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim()
+  (s || '')
+    .replace(/\[[^\]]*\]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
 export const slug = (s) =>
-  (s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+  (s || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
 export const normalizeQuality = (s) => {
   const t = clean(s).toLowerCase()
   return QUALITIES.find((q) => t.includes(q.toLowerCase())) || ''
 }
 
 const docFrom = (html) => new DOMParser().parseFromString(html, 'text/html')
-const findHeading = (doc, label) =>
-  [...doc.querySelectorAll('h2,h3,h4')].find((h) =>
-    clean(h.textContent).toLowerCase().includes(label.toLowerCase()),
-  )
+const findHeading = (doc, label) => [...doc.querySelectorAll('h2,h3,h4')].find((h) => clean(h.textContent).toLowerCase().includes(label.toLowerCase()))
 const nextTable = (heading) => {
   let n = heading?.nextElementSibling
   while (n && !/^H[234]$/.test(n.tagName)) {
@@ -32,9 +35,7 @@ const nextTable = (heading) => {
 
 async function api(params) {
   const url = new URL(API)
-  Object.entries({ ...params, format: 'json', origin: '*' }).forEach(([k, v]) =>
-    url.searchParams.set(k, v),
-  )
+  Object.entries({ ...params, format: 'json', origin: '*' }).forEach(([k, v]) => url.searchParams.set(k, v))
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 8000)
   try {

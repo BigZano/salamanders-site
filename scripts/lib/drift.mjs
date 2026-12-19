@@ -6,7 +6,10 @@
  */
 const NUMBERS = /\d+(?:\.\d+)?/g
 
-const squash = (s) => String(s ?? '').replace(/\s+/g, ' ').trim()
+const squash = (s) =>
+  String(s ?? '')
+    .replace(/\s+/g, ' ')
+    .trim()
 const numbersOf = (s) => (squash(s).match(NUMBERS) || []).join('|')
 
 /**

@@ -31,8 +31,7 @@ const isCommander = (verdict) => verdict.watchCommander
  * → { body } parsed from a JSON request, or { status, error } for the reply to give instead.
  * Text that is not JSON leaves `body` undefined, which parseDocWrite and parseAccessBody refuse as malformed.
  */
-const readJson = (request) =>
-  readJsonWithin(request, { maxBytes: MAX_BODY_BYTES, tooLarge: 'The request is too large (2 MB at most).' })
+const readJson = (request) => readJsonWithin(request, { maxBytes: MAX_BODY_BYTES, tooLarge: 'The request is too large (2 MB at most).' })
 
 /**
  * Who the Event Tracker's documents name, in the live event and every archived one: the Discord ids its Kill Teams

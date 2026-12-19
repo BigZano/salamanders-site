@@ -50,7 +50,10 @@ const weeks = computed(() => {
   return t.value.wk.map((w, i) => ({ i, w, cum: (cum += w), pct: (w / mx) * 100 }))
 })
 const missions = computed(() =>
-  [...t.value.m].filter((m) => m[0] >= 1 && m[0] <= 4).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((m) => ({ m, mvp: m[2] ? missionMvp(m, S.value) : null })),
+  [...t.value.m]
+    .filter((m) => m[0] >= 1 && m[0] <= 4)
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1])
+    .map((m) => ({ m, mvp: m[2] ? missionMvp(m, S.value) : null })),
 )
 const kia = computed(() => t.value.ro.filter((n) => props.R.kia.has(n)))
 </script>
@@ -70,31 +73,59 @@ const kia = computed(() => t.value.ro.filter((n) => props.R.kia.has(n)))
     <span v-if="!t.ro.length" class="dw-sub">none</span>
   </div>
   <div class="dw-tiles">
-    <div class="dw-tile"><p class="dw-tile-label">Rank</p><span class="dw-tile-value">{{ t.r }}</span></div>
-    <div class="dw-tile"><p class="dw-tile-label">Event points</p><span class="dw-tile-value">{{ num(t.tot) }}</span></div>
+    <div class="dw-tile">
+      <p class="dw-tile-label">Rank</p>
+      <span class="dw-tile-value">{{ t.r }}</span>
+    </div>
+    <div class="dw-tile">
+      <p class="dw-tile-label">Event points</p>
+      <span class="dw-tile-value">{{ num(t.tot) }}</span>
+    </div>
     <div class="dw-tile">
       <p class="dw-tile-label">Move</p>
       <span class="dw-tile-value" :class="t.mv > 0 ? 'up' : t.mv < 0 ? 'down' : ''">{{ t.mv > 0 ? `▲${t.mv}` : t.mv < 0 ? `▼${-t.mv}` : '–' }}</span>
     </div>
-    <div class="dw-tile"><p class="dw-tile-label">Gap to #1</p><span class="dw-tile-value">{{ t.gap ? `−${num(t.gap)}` : '–' }}</span></div>
-    <div class="dw-tile"><p class="dw-tile-label">Missions played</p><span class="dw-tile-value">{{ t.pl }}</span></div>
-    <div v-if="kia.length" class="dw-tile"><p class="dw-tile-label">KIA</p><span class="dw-tile-value down">{{ kia.length }} of {{ t.ro.length }}</span></div>
+    <div class="dw-tile">
+      <p class="dw-tile-label">Gap to #1</p>
+      <span class="dw-tile-value">{{ t.gap ? `−${num(t.gap)}` : '–' }}</span>
+    </div>
+    <div class="dw-tile">
+      <p class="dw-tile-label">Missions played</p>
+      <span class="dw-tile-value">{{ t.pl }}</span>
+    </div>
+    <div v-if="kia.length" class="dw-tile">
+      <p class="dw-tile-label">KIA</p>
+      <span class="dw-tile-value down">{{ kia.length }} of {{ t.ro.length }}</span>
+    </div>
   </div>
 
   <h2 class="dw-plaque">Operatives</h2>
   <p v-if="notes" class="dw-sub">
-    Only missions played for this Kill Team. MVP counts home Kill Team missions only. Guests (players not on this Kill Team’s roster) are highlighted and shown without MVP.
+    Only missions played for this Kill Team. MVP counts home Kill Team missions only. Guests (players not on this Kill Team’s roster) are highlighted and shown
+    without MVP.
   </p>
   <div class="dw-scroll">
     <table class="dw-table">
       <thead>
         <tr>
-          <th class="l">Operative</th><th>Obj</th><th>Kills</th><th>Special</th><th>Melee</th><th>Ranged</th><th>Items</th><th>Dmg taken</th><th>Incaps</th><th>Revives</th><th>MVP</th>
+          <th class="l">Operative</th>
+          <th>Obj</th>
+          <th>Kills</th>
+          <th>Special</th>
+          <th>Melee</th>
+          <th>Ranged</th>
+          <th>Items</th>
+          <th>Dmg taken</th>
+          <th>Incaps</th>
+          <th>Revives</th>
+          <th>MVP</th>
         </tr>
       </thead>
       <tbody>
         <tr v-for="x in players" :key="x.n" :class="{ guest: x.guest }">
-          <td class="l"><b><PlayerName :name="x.n" :R="R" :to="to.player(x.n)" :guest="x.guest" /></b></td>
+          <td class="l">
+            <b><PlayerName :name="x.n" :R="R" :to="to.player(x.n)" :guest="x.guest" /></b>
+          </td>
           <td>{{ x.a.o }}</td>
           <td>{{ num(x.a.k) }}</td>
           <td>{{ x.a.s }}</td>
@@ -114,14 +145,23 @@ const kia = computed(() => t.value.ro.filter((n) => props.R.kia.has(n)))
   <div class="dw-scroll">
     <table class="dw-table">
       <thead>
-        <tr><th class="l">Week</th><th>Points</th><th>Total</th><th><span class="dw-sr-only">Share of the best week</span></th></tr>
+        <tr>
+          <th class="l">Week</th>
+          <th>Points</th>
+          <th>Total</th>
+          <th><span class="dw-sr-only">Share of the best week</span></th>
+        </tr>
       </thead>
       <tbody>
         <tr v-for="w in weeks" :key="w.i">
-          <td class="l"><b>Week {{ w.i + 1 }}</b></td>
+          <td class="l">
+            <b>Week {{ w.i + 1 }}</b>
+          </td>
           <td>{{ num(w.w) }}</td>
           <td>{{ num(w.cum) }}</td>
-          <td class="bar-cell"><span class="bar"><i :style="{ width: `${w.pct}%` }" /></span></td>
+          <td class="bar-cell">
+            <span class="bar"><i :style="{ width: `${w.pct}%` }" /></span>
+          </td>
         </tr>
       </tbody>
     </table>
@@ -132,7 +172,19 @@ const kia = computed(() => t.value.ro.filter((n) => props.R.kia.has(n)))
     <table class="dw-table">
       <thead>
         <tr>
-          <th class="l">Mission</th><th>Kills</th><th>Special</th><th>Melee</th><th>Ranged</th><th>Incaps</th><th>Revives</th><th>Seed</th><th>Armoury</th><th>Relic</th><th>Ext</th><th>Points</th><th class="l">MVP</th>
+          <th class="l">Mission</th>
+          <th>Kills</th>
+          <th>Special</th>
+          <th>Melee</th>
+          <th>Ranged</th>
+          <th>Incaps</th>
+          <th>Revives</th>
+          <th>Seed</th>
+          <th>Armoury</th>
+          <th>Relic</th>
+          <th>Ext</th>
+          <th>Points</th>
+          <th class="l">MVP</th>
         </tr>
       </thead>
       <tbody>

@@ -44,15 +44,17 @@ async function save() {
 <template>
   <template v-if="data.status === 'ready'">
     <button type="button" class="pe-open" @click="open">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13 7l4 4" /></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 20h4L19 9l-4-4L4 16z" />
+        <path d="M13 7l4 4" />
+      </svg>
       Edit page
     </button>
     <dialog ref="dialog" class="pe" aria-labelledby="pe-title">
       <form @submit.prevent="save">
         <h2 id="pe-title" class="pe-title">Edit page</h2>
         <p class="pe-hint">
-          Blank line = new paragraph · **bold** · *italic* · [link text](https://…). An empty field hides that part; “Default” brings back the
-          standard text.
+          Blank line = new paragraph · **bold** · *italic* · [link text](https://…). An empty field hides that part; “Default” brings back the standard text.
         </p>
         <div v-for="[k, label] in fields" :key="k" class="pe-f">
           <span :id="`pe-l-${k}`">{{ label }}</span>
@@ -160,7 +162,11 @@ async function save() {
   width: 100%;
   box-sizing: border-box;
   padding: 10px;
-  font: 0.8rem / 1.45 ui-monospace, Menlo, Consolas, monospace;
+  font:
+    0.8rem / 1.45 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
   white-space: pre-wrap;
   color: var(--dw-ink);
   border: 1px solid var(--dw-line-2);

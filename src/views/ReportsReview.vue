@@ -31,9 +31,7 @@ onMounted(load)
 
 const OPEN = ['received', 'under_review']
 const shown = computed(() =>
-  reports.value.filter((r) =>
-    filter.value === 'open' ? OPEN.includes(r.status) : filter.value === 'mine' ? r.handler?.id === auth.member?.id : true,
-  ),
+  reports.value.filter((r) => (filter.value === 'open' ? OPEN.includes(r.status) : filter.value === 'mine' ? r.handler?.id === auth.member?.id : true)),
 )
 
 async function open(r) {
@@ -64,8 +62,8 @@ async function act(action) {
   }
 }
 
-const escalateLink = computed(() =>
-  selected.value && prefillUrl(selected.value, { filer: auth.member?.username, followUp: followUp.value, note: note.value.trim() }),
+const escalateLink = computed(
+  () => selected.value && prefillUrl(selected.value, { filer: auth.member?.username, followUp: followUp.value, note: note.value.trim() }),
 )
 const where = (r) => (r.medium === 'other' ? r.mediumOther : MEDIUM_LABELS[r.medium])
 const when = (d) => new Date(d).toLocaleString()
@@ -109,11 +107,16 @@ const when = (d) => new Date(d).toLocaleString()
         <article v-if="selected" class="panel-forge rv-detail">
           <h2>#{{ selected.id }} · {{ selected.reportedMember }}</h2>
           <dl>
-            <dt>Status</dt><dd>{{ api.STATUS_LABELS[selected.status] }}</dd>
-            <dt>Reported by</dt><dd>{{ selected.reporter.username }}</dd>
-            <dt>When</dt><dd>{{ selected.incidentDate || 'Not given' }}</dd>
-            <dt>Where</dt><dd>{{ where(selected) }}</dd>
-            <dt>Others present</dt><dd>{{ selected.witnesses || 'None given' }}</dd>
+            <dt>Status</dt>
+            <dd>{{ api.STATUS_LABELS[selected.status] }}</dd>
+            <dt>Reported by</dt>
+            <dd>{{ selected.reporter.username }}</dd>
+            <dt>When</dt>
+            <dd>{{ selected.incidentDate || 'Not given' }}</dd>
+            <dt>Where</dt>
+            <dd>{{ where(selected) }}</dd>
+            <dt>Others present</dt>
+            <dd>{{ selected.witnesses || 'None given' }}</dd>
           </dl>
           <p class="rv-desc">{{ selected.description }}</p>
           <p v-if="selected.resolutionNote" class="rv-note"><strong>Reclusiarch note:</strong> {{ selected.resolutionNote }}</p>
@@ -124,27 +127,31 @@ const when = (d) => new Date(d).toLocaleString()
           </div>
 
           <div v-if="access.reviewer && selected.status === 'under_review'" class="rv-actions">
-            <label>Notes (required to resolve; added to the official form on escalation)
+            <label
+              >Notes (required to resolve; added to the official form on escalation)
               <textarea v-model="note" class="field-forge" rows="4" maxlength="4000" />
             </label>
             <button class="btn-drake btn-md" :disabled="busy || !note.trim()" @click="act('resolve')">Resolve</button>
 
             <div class="rv-escalate">
-              <label>Follow-up with those involved?
-                <select v-model="followUp" class="field-forge"><option>Yes</option><option>No</option></select>
+              <label
+                >Follow-up with those involved?
+                <select v-model="followUp" class="field-forge">
+                  <option>Yes</option>
+                  <option>No</option>
+                </select>
               </label>
               <a class="btn-ember btn-md" :href="escalateLink" target="_blank" rel="noopener" @click="formOpened = true">
                 1. Open official form (pre-filled)
               </a>
-              <button class="btn-ember btn-md" :disabled="busy || !formOpened" @click="act('escalate')">
-                2. I submitted it: mark escalated
-              </button>
+              <button class="btn-ember btn-md" :disabled="busy || !formOpened" @click="act('escalate')">2. I submitted it: mark escalated</button>
             </div>
           </div>
 
           <!-- Admin failsafe -->
           <div v-if="access.admin && ['resolved', 'escalated'].includes(selected.status)" class="rv-actions">
-            <label>Reason to reopen (failsafe)
+            <label
+              >Reason to reopen (failsafe)
               <textarea v-model="note" class="field-forge" rows="2" maxlength="4000" />
             </label>
             <button class="btn-ember btn-md" :disabled="busy || !note.trim()" @click="act('reopen')">Reopen</button>

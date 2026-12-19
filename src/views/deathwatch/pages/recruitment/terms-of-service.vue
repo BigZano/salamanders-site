@@ -20,9 +20,7 @@ onMounted(() => {
 })
 const tos = computed(() => termsOfService(data.cfg.tx))
 const text = (segs) => segs.map((s) => s.t).join('')
-const contents = computed(() =>
-  tos.value.sections.map((s) => ({ id: `rc-s${s.n}`, label: `Section ${s.n}${s.title.length ? ` — ${text(s.title)}` : ''}` })),
-)
+const contents = computed(() => tos.value.sections.map((s) => ({ id: `rc-s${s.n}`, label: `Section ${s.n}${s.title.length ? ` — ${text(s.title)}` : ''}` })))
 // The short version (ts_tl), in a modal <dialog> opened from above Section 1.
 const tl = computed(() => tldr(data.cfg.tx))
 const tlDialog = useTemplateRef('tlDialog')
@@ -61,11 +59,16 @@ const tlDialog = useTemplateRef('tlDialog')
         </dialog>
       </template>
       <section v-for="s in tos.sections" :key="s.n" class="rc-s">
-        <h3 :id="`rc-s${s.n}`" class="dw-plaque">Section {{ s.n }}<template v-if="s.title.length"> — <Inline :segs="s.title" /></template></h3>
+        <h3 :id="`rc-s${s.n}`" class="dw-plaque">
+          Section {{ s.n }}<template v-if="s.title.length"> — <Inline :segs="s.title" /></template>
+        </h3>
         <template v-for="(sub, j) in s.subs" :key="j">
           <h4 v-if="sub.title.length">{{ s.n }}.{{ j + 1 }} — <Inline :segs="sub.title" /></h4>
           <ol v-if="sub.clauses.length">
-            <li v-for="(c, k) in sub.clauses" :key="k"><b class="rc-n">{{ s.n }}.{{ j + 1 }}.{{ k + 1 }}</b><span><Inline :segs="c" /></span></li>
+            <li v-for="(c, k) in sub.clauses" :key="k">
+              <b class="rc-n">{{ s.n }}.{{ j + 1 }}.{{ k + 1 }}</b
+              ><span><Inline :segs="c" /></span>
+            </li>
           </ol>
         </template>
       </section>

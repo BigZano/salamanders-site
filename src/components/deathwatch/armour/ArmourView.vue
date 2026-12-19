@@ -117,7 +117,10 @@ function pick(title, open = false) {
 
       <button type="button" class="av-bar" @click="sheet = true">
         <i class="av-thumb" :style="thumb(part)" aria-hidden="true" />
-        <span><b>{{ part[0] }}</b>View colours &amp; details</span>
+        <span
+          ><b>{{ part[0] }}</b
+          >View colours &amp; details</span
+        >
         <svg class="av-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg>
       </button>
     </div>

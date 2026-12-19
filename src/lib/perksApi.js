@@ -11,8 +11,7 @@ import { request } from './buildsApi'
 export const getCorrections = () => request('/perk-corrections', { cache: 'no-cache' })
 export const getPrivileges = (token) => request('/privileges/me', { token })
 export const submitCorrection = (correction, token) => request('/perk-corrections', { method: 'POST', token, body: correction })
-export const revertCorrection = (id, note, token) =>
-  request(`/perk-corrections/${id}/revert`, { method: 'POST', token, body: note ? { note } : {} })
+export const revertCorrection = (id, note, token) => request(`/perk-corrections/${id}/revert`, { method: 'POST', token, body: note ? { note } : {} })
 
 export function getHistory({ subject, q, before } = {}, token) {
   const p = new URLSearchParams()

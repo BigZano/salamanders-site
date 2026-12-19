@@ -116,10 +116,13 @@ export function createUploadQueue({ upload, onRetry = () => {} } = {}) {
     const outcome = outcomeOf(answer)
     if (!outcome.ok && AGAIN.has(outcome.status) && tries < UPLOADS.tries) {
       onRetry({ n: job.n, status: outcome.status, error: outcome.error })
-      const timer = setTimeout(() => {
-        resting.delete(timer)
-        attempt(job, tries + 1)
-      }, retryDelay(tries - 1))
+      const timer = setTimeout(
+        () => {
+          resting.delete(timer)
+          attempt(job, tries + 1)
+        },
+        retryDelay(tries - 1),
+      )
       resting.set(timer, job)
       return
     }
@@ -134,7 +137,7 @@ export function createUploadQueue({ upload, onRetry = () => {} } = {}) {
   }
 
   function add(file, n) {
-    if (!Number.isInteger(n)) throw new TypeError('a picture\'s place is a whole number')
+    if (!Number.isInteger(n)) throw new TypeError("a picture's place is a whole number")
     if (n < 1 || n > MAX_PLACE) throw new RangeError(`a picture's place is from 1 to ${MAX_PLACE}`)
     if (stopped) return Promise.resolve(STOPPED)
     return new Promise((resolve) => {

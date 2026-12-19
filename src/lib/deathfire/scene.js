@@ -60,7 +60,6 @@ function makeGlow() {
   return cv
 }
 
-
 export function createScene(w, h, o = {}) {
   // The mountain and the moon come as baked pictures (`o.mountain`, `o.moonImage`), or are painted here by the
   // painter (`o.painter`, the painting module). The painter is handed in, and this file never loads it, so a visitor who gets
@@ -91,7 +90,19 @@ export function createScene(w, h, o = {}) {
   // button ends, so the whole mountain stands below it and nothing of the river lies under reading text.
   const stack = phone && Number.isFinite(o.textBottom)
   const dpr = o.dpr ?? 1
-  const L = { sky: true, moon: true, plume: true, ridges: true, relief: true, river: true, lake: true, monolith: true, fog: true, embers: true, ...(o.layers || {}) }
+  const L = {
+    sky: true,
+    moon: true,
+    plume: true,
+    ridges: true,
+    relief: true,
+    river: true,
+    lake: true,
+    monolith: true,
+    fog: true,
+    embers: true,
+    ...(o.layers || {}),
+  }
   // the look's numbers (`o.tune`): read as tn.<key> ?? default
   const tn = o.tune || {}
   // `quiet`: the far ranges stand without their live volcanoes (no pin of light, no wisp, no halo), for pages where small
@@ -344,7 +355,12 @@ export function createScene(w, h, o = {}) {
       // The channel opens a little as it nears the shore, then spreads into a fan as it runs out onto the lake: its
       // banks curve away from each other, as a stream's do where it meets still water. `fan` is how far that has gone.
       fan[i] = sm((s - (mouthS - 0.035)) / (1 - mouthS + 0.035))
-      hw[i] = chb * (0.13 + 0.3 * Math.pow(s, 1.25)) * (phone ? 0.78 : 1) * (1 + 0.1 * (vnoise(s * 6, 4.4) - 0.5)) * (1 + 0.4 * sm((s - (mouthS - 0.14)) / 0.14) + 1.5 * fan[i] * fan[i])
+      hw[i] =
+        chb *
+        (0.13 + 0.3 * Math.pow(s, 1.25)) *
+        (phone ? 0.78 : 1) *
+        (1 + 0.1 * (vnoise(s * 6, 4.4) - 0.5)) *
+        (1 + 0.4 * sm((s - (mouthS - 0.14)) / 0.14) + 1.5 * fan[i] * fan[i])
     }
     return { pts, N, nx, ny, hw, fan, length, inlet: pts[N], mouth: pts[mouthI], mouthI, mouthS }
   })()
@@ -429,7 +445,12 @@ export function createScene(w, h, o = {}) {
     // The mean heat wanted along the river, as [fraction, heat]; its slope is the chance of losing a step per row.
     // It falls fast below the breach and then holds: the river is still a deep orange where it meets the lake. (The
     // rolling source takes about three more steps off, so the lake end sits near 16.)
-    const target = o.lavaCurve ?? [[0, SOURCE], [0.1, 27], [0.4, 23], [1, 20.5]]
+    const target = o.lavaCurve ?? [
+      [0, SOURCE],
+      [0.1, 27],
+      [0.4, 23],
+      [1, 20.5],
+    ]
     const lose = new Float32Array(rows)
     const mean = new Float32Array(rows) // where a cell settles if nothing crusts it: the curve less the source's dip
     const heal = new Float32Array(rows) // the chance a crusted cell takes back two steps of heat this row
@@ -666,10 +687,35 @@ export function createScene(w, h, o = {}) {
   // Both outer walls carry on up from the flanks, so the crown is the top of the mountain and not something set on it.
   // The walls break at uneven angles, mostly steep with a few slants (fractured basalt), never tread and riser.
   const crownPts = [
-    [-1, 0], [-0.98, -0.34], [-0.92, -0.6], [-0.88, -0.86], [-0.78, -0.98], [-0.66, -1.06], [-0.58, -0.84], [-0.54, -0.52], [-0.45, -0.26], [-0.4, -0.06],
-    [-0.26, 0.02], [-0.12, -0.03],
-    [-0.14, -0.58], [-0.04, -0.92], [-0.06, -1.4], [0.04, -1.62], [0.03, -1.98], [0.2, -2.12], [0.36, -2.25], [0.46, -2.0], [0.54, -2.04],
-    [0.58, -1.66], [0.7, -1.5], [0.72, -1.1], [0.8, -0.92], [0.84, -0.58], [0.95, -0.4], [0.97, -0.2], [1, 0],
+    [-1, 0],
+    [-0.98, -0.34],
+    [-0.92, -0.6],
+    [-0.88, -0.86],
+    [-0.78, -0.98],
+    [-0.66, -1.06],
+    [-0.58, -0.84],
+    [-0.54, -0.52],
+    [-0.45, -0.26],
+    [-0.4, -0.06],
+    [-0.26, 0.02],
+    [-0.12, -0.03],
+    [-0.14, -0.58],
+    [-0.04, -0.92],
+    [-0.06, -1.4],
+    [0.04, -1.62],
+    [0.03, -1.98],
+    [0.2, -2.12],
+    [0.36, -2.25],
+    [0.46, -2.0],
+    [0.54, -2.04],
+    [0.58, -1.66],
+    [0.7, -1.5],
+    [0.72, -1.1],
+    [0.8, -0.92],
+    [0.84, -0.58],
+    [0.95, -0.4],
+    [0.97, -0.2],
+    [1, 0],
   ].map(([x, y], i, all) => {
     const pin = i === 0 || i === all.length - 1
     return { x: peakX + (x + (pin ? 0 : rr(-0.012, 0.012))) * rw * mx, y: rimY + (y + (pin ? 0 : rr(-0.02, 0.02))) * ch }
@@ -754,7 +800,17 @@ export function createScene(w, h, o = {}) {
       }
       // The near side: the ridge from the col climbs in knees, with a lesser horn and a notch before the summit, so the
       // line is never a smooth slope. [along the chord, share of the rise]
-      const knees = [[0, 0], [0.16, 0.07], [0.32, 0.19], [0.47, 0.5], [0.56, 0.36], [0.7, 0.58], [0.84, 0.77], [0.93, 0.9], [1, 1]]
+      const knees = [
+        [0, 0],
+        [0.16, 0.07],
+        [0.32, 0.19],
+        [0.47, 0.5],
+        [0.56, 0.36],
+        [0.7, 0.58],
+        [0.84, 0.77],
+        [0.93, 0.9],
+        [1, 1],
+      ]
       const ridge = knees.map(([t, up], k) => {
         if (k === 0) return col
         if (k === knees.length - 1) return so
@@ -957,7 +1013,12 @@ export function createScene(w, h, o = {}) {
     const squeeze = (v, c) => (v < 0.85 * c ? v : 0.85 * c + 0.15 * c * (1 - Math.exp(-(v - 0.85 * c) / (0.15 * c))))
     // ash plains: one or two stretches where every band drops low, a little out of step from band to band
     const gr = mulberry32((seed ^ 0x51ed) >>> 0)
-    const gaps = phone ? [{ c: 0.72 + 0.16 * gr(), hw: 0.12 }] : [{ c: 0.44 + 0.18 * gr(), hw: 0.045 + 0.03 * gr() }, { c: 0.8 + 0.14 * gr(), hw: 0.04 + 0.03 * gr() }]
+    const gaps = phone
+      ? [{ c: 0.72 + 0.16 * gr(), hw: 0.12 }]
+      : [
+          { c: 0.44 + 0.18 * gr(), hw: 0.045 + 0.03 * gr() },
+          { c: 0.8 + 0.14 * gr(), hw: 0.04 + 0.03 * gr() },
+        ]
     const slide = [0, 0.03, -0.025, 0.015]
     const dipAt = (x, b) => {
       let d = 0
@@ -1049,7 +1110,8 @@ export function createScene(w, h, o = {}) {
       for (let i = 0; i < N; i++) {
         const x = X0 + i * STEP
         const above = env[i] - ridge[i]
-        if (above > 1) env[i] += (vnoise(x * 0.19 + b * 3.3, b + 0.5) - 0.5) * Math.min(above * 0.16, 7 * S) + (vnoise(x * 0.06 + b * 9, 2.2) - 0.5) * above * 0.1
+        if (above > 1)
+          env[i] += (vnoise(x * 0.19 + b * 3.3, b + 0.5) - 0.5) * Math.min(above * 0.16, 7 * S) + (vnoise(x * 0.06 + b * 9, 2.2) - 0.5) * above * 0.1
         if (env[i] < ridge[i]) env[i] = ridge[i]
         if (i < from) env[i] = 0
       }
@@ -1083,15 +1145,28 @@ export function createScene(w, h, o = {}) {
           for (const nb of nearer) for (let i = p.i - 3; i <= p.i + 3; i++) if (nb.env[i] > p.e - 6 * S) return false
           return true
         }
-        const order = summits.filter(shows).map((p) => ({ p, k: lr() })).sort((a, z) => a.k - z.k)
+        const order = summits
+          .filter(shows)
+          .map((p) => ({ p, k: lr() }))
+          .sort((a, z) => a.k - z.k)
         let n = 0
         for (const { p } of order) {
           if (n >= (want[fi] ?? 1)) break
           if (lives.some((v) => Math.abs(v.x - p.x) < w * 0.07)) continue
           const tw = 3.5 * S
           const notch = Math.max(2.5 * S, 0.08 * p.e)
-          for (let i = Math.ceil((p.x - tw - X0) / STEP); i <= Math.floor((p.x + tw - X0) / STEP); i++) bd.env[i] -= notch * (1 - Math.abs(X0 + i * STEP - p.x) / tw)
-          lives.push({ b: bd.b, x: p.x, y: shoreY - (p.e - notch * 0.8), r: lerp(6, 9, lr()) * S, ph: lr() * TAU, len: h * (0.036 + 0.024 * lr()), lean: 0.45 + 0.3 * lr(), sway: lr() - 0.3 })
+          for (let i = Math.ceil((p.x - tw - X0) / STEP); i <= Math.floor((p.x + tw - X0) / STEP); i++)
+            bd.env[i] -= notch * (1 - Math.abs(X0 + i * STEP - p.x) / tw)
+          lives.push({
+            b: bd.b,
+            x: p.x,
+            y: shoreY - (p.e - notch * 0.8),
+            r: lerp(6, 9, lr()) * S,
+            ph: lr() * TAU,
+            len: h * (0.036 + 0.024 * lr()),
+            lean: 0.45 + 0.3 * lr(),
+            sway: lr() - 0.3,
+          })
           n++
         }
       })
@@ -1267,8 +1342,6 @@ export function createScene(w, h, o = {}) {
     return out
   })()
 
-
-
   const paintGround = (g) => {
     g.beginPath()
     g.moveTo(-10, h + 10)
@@ -1298,8 +1371,18 @@ export function createScene(w, h, o = {}) {
     // the rise up front stands on the open side, away from the mountain: the lake's point runs in under its edge
     const X = (u) => (lake.dir > 0 ? u * w : (1 - u) * w)
     const ctrl = phone
-      ? [{ x: X(0.56), y: h + 6 }, { x: X(0.8), y: h - h * 0.045 }, { x: X(1) + 10 * lake.dir, y: h - h * 0.07 }]
-      : [{ x: X(0.47), y: h + 6 }, { x: X(0.6), y: h - h * 0.07 }, { x: X(0.73), y: h - h * 0.105 }, { x: X(0.88), y: h - h * 0.17 }, { x: X(1) + 10 * lake.dir, y: h - h * 0.14 }]
+      ? [
+          { x: X(0.56), y: h + 6 },
+          { x: X(0.8), y: h - h * 0.045 },
+          { x: X(1) + 10 * lake.dir, y: h - h * 0.07 },
+        ]
+      : [
+          { x: X(0.47), y: h + 6 },
+          { x: X(0.6), y: h - h * 0.07 },
+          { x: X(0.73), y: h - h * 0.105 },
+          { x: X(0.88), y: h - h * 0.17 },
+          { x: X(1) + 10 * lake.dir, y: h - h * 0.14 },
+        ]
     const { pts } = jagged(ctrl, 0.07, 4)
     forePts = pts
     g.beginPath()
@@ -1334,7 +1417,42 @@ export function createScene(w, h, o = {}) {
   // painted here. The geometry above is still worked out, so the river, the lake and the light all sit on it.
   let baked = null
   // what the painter needs to know of this scene (all of it settled by now)
-  const geo = { H, L, P, PLATE, R, ROWS, breach, ch, crownPts, crustAt, dpr, fall, flip, groundH, h, halfBase, left, lines, mark, mx, o, peakX, phone, right, rimY, river, riverXAt, rr, rw, shoreY, shoulders, tipY, tn, w }
+  const geo = {
+    H,
+    L,
+    P,
+    PLATE,
+    R,
+    ROWS,
+    breach,
+    ch,
+    crownPts,
+    crustAt,
+    dpr,
+    fall,
+    flip,
+    groundH,
+    h,
+    halfBase,
+    left,
+    lines,
+    mark,
+    mx,
+    o,
+    peakX,
+    phone,
+    right,
+    rimY,
+    river,
+    riverXAt,
+    rr,
+    rw,
+    shoreY,
+    shoulders,
+    tipY,
+    tn,
+    w,
+  }
   if (o.mountain) {
     const { image, meta } = o.mountain
     const k = H / meta.H
@@ -1372,7 +1490,17 @@ export function createScene(w, h, o = {}) {
     baked = {
       cv: cut.cv,
       // all in px of the window it was painted in; the picture itself is `dpr` times as fine
-      meta: { H, peakX, rimY, x: x0 / dpr, y: y0 / dpr, w: (x1 - x0 + 1) / dpr, h: (y1 - y0 + 1) / dpr, riverU: riverLine.u[rowFoot] * mx, touches: { left: x0 === 0, right: x1 === mw - 1 } },
+      meta: {
+        H,
+        peakX,
+        rimY,
+        x: x0 / dpr,
+        y: y0 / dpr,
+        w: (x1 - x0 + 1) / dpr,
+        h: (y1 - y0 + 1) / dpr,
+        riverU: riverLine.u[rowFoot] * mx,
+        touches: { left: x0 === 0, right: x1 === mw - 1 },
+      },
     }
   } else o.painter.paintMountain(land.g, geo)
   mark('mountainFinish')
@@ -1590,7 +1718,8 @@ export function createScene(w, h, o = {}) {
         bev = bev > 0 ? bev * bev * 3 * seen : 0
         const nearK = clamp01((sy - gt) / (h - gt))
         const gr = hash2(i * 3 + 11, j * 7 + 5) * 2 - 1
-        const grey = (13 + 10 * PLATE[1] + gr * 2 + 1.5 * vnoise(sx * 0.07 + 7, sy * 0.14 + 2) + bev) * (1 - 0.55 * clamp01(1.4 - ep0) * seen) * (1 - 0.5 * nearK)
+        const grey =
+          (13 + 10 * PLATE[1] + gr * 2 + 1.5 * vnoise(sx * 0.07 + 7, sy * 0.14 + 2) + bev) * (1 - 0.55 * clamp01(1.4 - ep0) * seen) * (1 - 0.5 * nearK)
         const cool = 0.5 * (1 - nearK)
         const dr = grey - 1.5 * cool
         const dg = grey * 0.965 + 1.5 * cool
@@ -1694,7 +1823,13 @@ export function createScene(w, h, o = {}) {
     }
     // The mean heat wanted on the way out, as [fraction, heat]: the river's last heat at the mouth, deep red at the
     // far point. Its slope is the chance of losing a step per row.
-    const target = [[0, SRC], [0.05, 19.5], [0.22, 16.5], [0.55, 12.5], [1, 8]].map(([s, v]) => [s, v * lakeHeatT])
+    const target = [
+      [0, SRC],
+      [0.05, 19.5],
+      [0.22, 16.5],
+      [0.55, 12.5],
+      [1, 8],
+    ].map(([s, v]) => [s, v * lakeHeatT])
     const lose = new Float32Array(rows)
     const mean = new Float32Array(rows) // where a cell settles if nothing crusts it
     const heal = new Float32Array(rows) // the chance a crusted cell takes back two steps of heat this row
@@ -1754,7 +1889,11 @@ export function createScene(w, h, o = {}) {
       step()
     }
     return {
-      x0, y0, S, lw, lh,
+      x0,
+      y0,
+      S,
+      lw,
+      lh,
       cv: surf.cv,
       g: surf.g,
       img,
@@ -2077,7 +2216,8 @@ export function createScene(w, h, o = {}) {
     }
     const big = Math.random() < 0.07
     const e = {
-      x, y,
+      x,
+      y,
       vx: rand(0.02, 0.2),
       vy: big ? rand(0.25, 0.5) : rand(0.5, 1.5),
       size: big ? rand(14, 24) : rand(2.6, 7.5),
@@ -2633,7 +2773,16 @@ export function createScene(w, h, o = {}) {
     ctx.globalAlpha = Math.min(1, heat * 0.9) * breachK
     ctx.drawImage(glow, breach.x - ms / 2, breach.y - ms * 0.42, ms, ms * 0.75)
     // lava spat up off the breach
-    if (spits.length < 14 + 10 * stir && Math.random() < 0.16 * dt * (1 + 2 * stir)) spits.push({ x: breach.x + rand(-0.14, 0.14) * ch, y: breach.y, vx: rand(-0.7, 0.7) * (ch / 70), vy: -rand(1.4, 3.8) * (ch / 70), age: 0, life: rand(0.6, 1.5), size: rand(1.2, 2.8) })
+    if (spits.length < 14 + 10 * stir && Math.random() < 0.16 * dt * (1 + 2 * stir))
+      spits.push({
+        x: breach.x + rand(-0.14, 0.14) * ch,
+        y: breach.y,
+        vx: rand(-0.7, 0.7) * (ch / 70),
+        vy: -rand(1.4, 3.8) * (ch / 70),
+        age: 0,
+        life: rand(0.6, 1.5),
+        size: rand(1.2, 2.8),
+      })
     for (let i = spits.length - 1; i >= 0; i--) {
       const s = spits[i]
       s.age += secs
@@ -2773,5 +2922,30 @@ export function createScene(w, h, o = {}) {
     const p = riverAt(i / 40)
     return [p.x, p.y]
   })
-  return { draw, erupt, dispose, heatNow: () => ({ breathe: lastBreathe, flare: Math.min(1, flare) }), info: { riverPath, bake: { mountain: baked, moon: moon.cv }, riverU: riverLine.u[rowFoot] * mx, timing, layers: { sky: sky.cv, hills: hills.cv, land: land.cv, fore: fore.cv, ground: lakeBox.cv }, overEdge, peakX, rimY, ch, H, shoreY, breach, tipY, stack, inlet: river.inlet, lake, lakeSpan, monolith: mono } }
+  return {
+    draw,
+    erupt,
+    dispose,
+    heatNow: () => ({ breathe: lastBreathe, flare: Math.min(1, flare) }),
+    info: {
+      riverPath,
+      bake: { mountain: baked, moon: moon.cv },
+      riverU: riverLine.u[rowFoot] * mx,
+      timing,
+      layers: { sky: sky.cv, hills: hills.cv, land: land.cv, fore: fore.cv, ground: lakeBox.cv },
+      overEdge,
+      peakX,
+      rimY,
+      ch,
+      H,
+      shoreY,
+      breach,
+      tipY,
+      stack,
+      inlet: river.inlet,
+      lake,
+      lakeSpan,
+      monolith: mono,
+    },
+  }
 }

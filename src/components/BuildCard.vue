@@ -23,10 +23,7 @@ const slots = [
       <h2 class="b-name">{{ build.title }}</h2>
       <span class="b-tags">
         <span class="b-class">{{ build.className }}</span>
-        <span
-          v-if="isStaleBuild(build)"
-          class="b-stale"
-          title="Perks in this build changed after it was made. Open it in the builder to review."
+        <span v-if="isStaleBuild(build)" class="b-stale" title="Perks in this build changed after it was made. Open it in the builder to review."
           >Needs review</span
         >
       </span>
@@ -45,11 +42,7 @@ const slots = [
       <div v-for="s in slots" :key="s.key">
         <dt>{{ s.label }}</dt>
         <dd>
-          <RouterLink
-            v-if="build.weapons[s.key]"
-            class="b-weapon"
-            :to="{ path: '/armoury', query: { w: build.weapons[s.key] } }"
-          >
+          <RouterLink v-if="build.weapons[s.key]" class="b-weapon" :to="{ path: '/armoury', query: { w: build.weapons[s.key] } }">
             {{ weaponLabel(build.weapons[s.key]) }}
           </RouterLink>
           <span v-else>—</span>
@@ -64,12 +57,7 @@ const slots = [
 
     <div class="b-actions">
       <button class="btn-drake btn-sm" @click="$emit('open', build)">Open in builder</button>
-      <button
-        v-if="canDelete"
-        class="btn-ghost btn-sm"
-        :disabled="deleting"
-        @click="$emit('remove', build)"
-      >
+      <button v-if="canDelete" class="btn-ghost btn-sm" :disabled="deleting" @click="$emit('remove', build)">
         {{ deleting ? 'Deleting…' : 'Delete' }}
       </button>
     </div>

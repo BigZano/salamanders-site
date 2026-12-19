@@ -29,25 +29,45 @@ const companies = computed(() =>
       <div class="pod-head">
         <span class="pod-rank">{{ t.r }}</span>
         <div>
-          <h3 class="pod-name"><RouterLink class="dw-link" :to="team(t.id)">{{ t.n }}</RouterLink></h3>
+          <h3 class="pod-name">
+            <RouterLink class="dw-link" :to="team(t.id)">{{ t.n }}</RouterLink>
+          </h3>
           <small>{{ t.co }} Company · {{ t.pl }} missions</small>
         </div>
       </div>
-      <p class="pod-pts"><span>{{ num(t.tot) }}</span><small>event points</small></p>
-      <p class="pod-foot"><span>Ø {{ num(Math.round(t.avg)) }}/mission</span><span>{{ t.gap ? `−${num(t.gap)} to #1` : 'Leading' }}</span></p>
+      <p class="pod-pts">
+        <span>{{ num(t.tot) }}</span><small>event points</small>
+      </p>
+      <p class="pod-foot">
+        <span>Ø {{ num(Math.round(t.avg)) }}/mission</span><span>{{ t.gap ? `−${num(t.gap)} to #1` : 'Leading' }}</span>
+      </p>
     </li>
   </ol>
   <div class="dw-scroll">
     <table class="dw-table">
       <thead>
-        <tr><th>#</th><th class="l">Kill Team</th><th>W1</th><th>W2</th><th>W3</th><th>W4</th><th>Total</th><th>Gap</th><th>Ø/mission</th></tr>
+        <tr>
+          <th>#</th>
+          <th class="l">Kill Team</th>
+          <th>W1</th>
+          <th>W2</th>
+          <th>W3</th>
+          <th>W4</th>
+          <th>Total</th>
+          <th>Gap</th>
+          <th>Ø/mission</th>
+        </tr>
       </thead>
       <tbody>
         <tr v-for="t in R.ts" :key="t.id" :class="medal(t) < 4 ? `m${medal(t)}` : ''">
           <td class="rank">{{ t.r }}</td>
           <td class="l">
-            <b><RouterLink class="dw-link" :to="team(t.id)">{{ t.n }}</RouterLink></b>
-            <small>{{ t.co }} <span :class="t.mv > 0 ? 'up' : t.mv < 0 ? 'down' : ''">{{ move(t) }}</span></small>
+            <b
+              ><RouterLink class="dw-link" :to="team(t.id)">{{ t.n }}</RouterLink></b
+            >
+            <small
+              >{{ t.co }} <span :class="t.mv > 0 ? 'up' : t.mv < 0 ? 'down' : ''">{{ move(t) }}</span></small
+            >
           </td>
           <td v-for="(w, j) in t.wk" :key="j">{{ num(w) }}</td>
           <td class="big">{{ num(t.tot) }}</td>
@@ -64,11 +84,17 @@ const companies = computed(() =>
   <div class="dw-scroll">
     <table class="dw-table">
       <thead>
-        <tr><th class="l">Company</th><th>Kill Teams</th><th>Points</th></tr>
+        <tr>
+          <th class="l">Company</th>
+          <th>Kill Teams</th>
+          <th>Points</th>
+        </tr>
       </thead>
       <tbody>
         <tr v-for="c in companies" :key="c.c">
-          <td class="l"><b>{{ c.c }}</b></td>
+          <td class="l">
+            <b>{{ c.c }}</b>
+          </td>
           <td>{{ c.n }}</td>
           <td class="big">{{ num(c.pts) }}</td>
         </tr>

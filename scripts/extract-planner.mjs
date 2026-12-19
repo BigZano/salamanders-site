@@ -17,7 +17,10 @@ function grab(startDecl, endDecl) {
   if (s === -1) throw new Error(`not found: ${startDecl}`)
   const eq = html.indexOf('=', s)
   const end = html.indexOf(endDecl, eq)
-  let body = html.slice(eq + 1, end).trim().replace(/;$/, '')
+  let body = html
+    .slice(eq + 1, end)
+    .trim()
+    .replace(/;$/, '')
   return new Function(`return (${body})`)()
 }
 
@@ -27,10 +30,7 @@ const classMeta = grab('const classMeta=', 'const classOrder=')
 
 mkdirSync(DATA, { recursive: true })
 writeFileSync(resolve(DATA, 'classes.json'), JSON.stringify(classMeta, null, 2) + '\n')
-writeFileSync(
-  resolve(DATA, 'weapons.json'),
-  JSON.stringify({ categories, fallbackWeapons }, null, 2) + '\n',
-)
+writeFileSync(resolve(DATA, 'weapons.json'), JSON.stringify({ categories, fallbackWeapons }, null, 2) + '\n')
 
 const nClasses = Object.keys(classMeta).length
 const nWeapons = Object.values(fallbackWeapons).reduce((n, a) => n + a.length, 0)

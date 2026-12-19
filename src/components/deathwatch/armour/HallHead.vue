@@ -43,7 +43,8 @@ const archived = () => {
 }
 const line = () => head().line ?? archived() ?? (data.cfg.tx?.cur_n || DEFAULT_EVENT_NAME)
 const tabs = () => AREAS[props.area].tabs.filter((t) => !t.command || store.command)
-const icon = (t) => (t.command ? 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3' : (ICONS[t.slug] ?? 'M12 3 4.5 6v5.5c0 4.4 3.1 8.2 7.5 9.5 4.4-1.3 7.5-5.1 7.5-9.5V6z'))
+const icon = (t) =>
+  t.command ? 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3' : (ICONS[t.slug] ?? 'M12 3 4.5 6v5.5c0 4.4 3.1 8.2 7.5 9.5 4.4-1.3 7.5-5.1 7.5-9.5V6z')
 const to = (t) => ({ path: resolveArea({ area: props.area, tab: t.slug }).canonical, query: route.query.scene ? { scene: route.query.scene } : {} })
 </script>
 

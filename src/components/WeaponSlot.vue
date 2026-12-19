@@ -56,22 +56,14 @@ const wikiUrl = computed(() => WIKI + encodeURIComponent(weapon.value))
     <div class="slot-bar">
       <span class="slot-label">{{ label }}</span>
 
-      <select
-        class="slot-select"
-        :value="weapon"
-        :disabled="!options.length"
-        :aria-label="label"
-        @change="planner.setWeapon(slot, $event.target.value)"
-      >
+      <select class="slot-select" :value="weapon" :disabled="!options.length" :aria-label="label" @change="planner.setWeapon(slot, $event.target.value)">
         <option value="">
           {{ options.length ? 'None selected' : `No ${label.toLowerCase()} for this class` }}
         </option>
         <option v-for="w in options" :key="w" :value="w">{{ weaponLabel(w) }}</option>
       </select>
 
-      <span v-if="weapon" class="slot-pts" :class="{ spent: spent > 0 }">
-        {{ spent }} {{ spent === 1 ? 'perk' : 'perks' }}
-      </span>
+      <span v-if="weapon" class="slot-pts" :class="{ spent: spent > 0 }"> {{ spent }} {{ spent === 1 ? 'perk' : 'perks' }} </span>
 
       <button v-if="weapon" class="slot-toggle" :aria-expanded="open" @click="toggle">
         {{ open ? 'Hide tree' : 'Perk tree' }}
@@ -80,9 +72,7 @@ const wikiUrl = computed(() => WIKI + encodeURIComponent(weapon.value))
     </div>
 
     <div v-if="open && weapon" class="slot-body">
-      <div v-if="status === 'loading'" class="slot-msg">
-        <span class="spinner" /> Syncing {{ weapon }} from the wiki…
-      </div>
+      <div v-if="status === 'loading'" class="slot-msg"><span class="spinner" /> Syncing {{ weapon }} from the wiki…</div>
 
       <div v-else-if="status === 'error'" class="slot-msg slot-msg-error">
         <p>No perk tree for {{ weapon }} yet — the wiki page has no readable perk table.</p>

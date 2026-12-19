@@ -62,7 +62,10 @@ watch(q, () => {
   clearTimeout(t)
   t = setTimeout(() => load(), 300)
 })
-watch(() => auth.member?.id, () => load())
+watch(
+  () => auth.member?.id,
+  () => load(),
+)
 
 async function run(fn) {
   if (busy.value) return
@@ -97,10 +100,24 @@ const when = (d) => new Date(d).toLocaleString()
     </StatePanel>
     <template v-else>
       <div class="hist-tools">
-        <button v-for="f in FILTERS" :key="f.label" type="button" class="hist-filter tab-forge rm-fade" :class="{ on: subject === f.key }" @click="subject = f.key">
+        <button
+          v-for="f in FILTERS"
+          :key="f.label"
+          type="button"
+          class="hist-filter tab-forge rm-fade"
+          :class="{ on: subject === f.key }"
+          @click="subject = f.key"
+        >
           {{ f.label }}
         </button>
-        <input v-model="q" type="search" class="hist-search field-forge" maxlength="80" placeholder="Weapon, class, perk or build…" aria-label="Search history" />
+        <input
+          v-model="q"
+          type="search"
+          class="hist-search field-forge"
+          maxlength="80"
+          placeholder="Weapon, class, perk or build…"
+          aria-label="Search history"
+        />
       </div>
 
       <StatePanel v-if="error" kind="error" class="hist-error" :body="error" />
@@ -130,8 +147,18 @@ const when = (d) => new Date(d).toLocaleString()
             </div>
             <pre class="hist-snap">{{ JSON.stringify(e.snapshot, null, 2) }}</pre>
             <div class="hist-actions">
-              <button v-if="e.subject === 'perk_correction' && e.action === 'created'" type="button" class="btn-ghost btn-sm" :disabled="busy" @click="revert(e)">Revert</button>
-              <button v-if="canRevoke && e.actor.id !== me && e.actor.id !== '0'" type="button" class="btn-ghost btn-sm" @click="revoking = e">Revoke {{ e.actor.username }}</button>
+              <button
+                v-if="e.subject === 'perk_correction' && e.action === 'created'"
+                type="button"
+                class="btn-ghost btn-sm"
+                :disabled="busy"
+                @click="revert(e)"
+              >
+                Revert
+              </button>
+              <button v-if="canRevoke && e.actor.id !== me && e.actor.id !== '0'" type="button" class="btn-ghost btn-sm" @click="revoking = e">
+                Revoke {{ e.actor.username }}
+              </button>
             </div>
             <form v-if="revoking?.id === e.id" class="hist-revoke" @submit.prevent="revoke">
               <label :for="`reason-${e.id}`">Reason (required)</label>

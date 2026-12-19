@@ -43,7 +43,7 @@ export function buildSnapshot({ existing = null, roles, members, roleIds, now, p
       continue
     }
     pulled = true
-    const holders = new Map((prune ? [] : kept?.holders ?? []).map((h) => [h.id, h]))
+    const holders = new Map((prune ? [] : (kept?.holders ?? [])).map((h) => [h.id, h]))
     const current = new Set()
     for (const m of members) {
       if (!m.roles?.includes(id)) continue
@@ -81,4 +81,3 @@ export function checkStartingPoint({ existing, lock, fresh = false }) {
     )
   }
 }
-

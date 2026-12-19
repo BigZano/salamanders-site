@@ -35,10 +35,13 @@ export function createReportsStore(pool) {
   const inTx = createInTx(pool)
 
   const event = (q, id, actor, action, note) =>
-    q.query(
-      'insert into report_events (report_id, actor_discord_id, actor_username, action, note) values ($1,$2,$3,$4,$5)',
-      [id, actor.id, actor.username, action, note],
-    )
+    q.query('insert into report_events (report_id, actor_discord_id, actor_username, action, note) values ($1,$2,$3,$4,$5)', [
+      id,
+      actor.id,
+      actor.username,
+      action,
+      note,
+    ])
 
   async function get(id, q = pool) {
     const { rows } = await q.query(`select ${COLUMNS} from reports where id = $1`, [id])

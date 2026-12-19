@@ -148,10 +148,10 @@ export function createGalleryStore(pool) {
     async hasDiscordItem(messageId, attachmentId) {
       needId(messageId, 'messageId')
       needId(attachmentId, 'attachmentId')
-      const { rows } = await pool.query(
-        'select 1 from gallery_items where discord_message_id = $1 and discord_attachment_id = $2 limit 1',
-        [messageId, attachmentId],
-      )
+      const { rows } = await pool.query('select 1 from gallery_items where discord_message_id = $1 and discord_attachment_id = $2 limit 1', [
+        messageId,
+        attachmentId,
+      ])
       return rows.length > 0
     },
 
@@ -187,10 +187,7 @@ export function createGalleryStore(pool) {
     eraseByOwner: async (id, user) => {
       needId(user?.id, 'user.id')
       return inTx(async (q) => {
-        const { rows } = await q.query('select status, r2_key from gallery_items where id = $1 and author_discord_id = $2 for update', [
-          id,
-          user.id,
-        ])
+        const { rows } = await q.query('select status, r2_key from gallery_items where id = $1 and author_discord_id = $2 for update', [id, user.id])
         if (!rows.length) return 'missing'
         if (!OWNER_REMOVABLE.includes(rows[0].status)) return 'conflict'
         return { key: await wipe(q, id, rows[0].r2_key) }
@@ -333,10 +330,7 @@ export function createGalleryStore(pool) {
 
     /** The newest approved or pending polled clips, for the poll to check against Discord. → [{ id, discord_message_id }]. */
     async watchedClipIds({ newest = 50 } = {}) {
-      const { rows } = await pool.query(
-        `select id, discord_message_id from gallery_items ${WATCHED_POLLED} order by id desc limit $1`,
-        [newest],
-      )
+      const { rows } = await pool.query(`select id, discord_message_id from gallery_items ${WATCHED_POLLED} order by id desc limit $1`, [newest])
       return rows
     },
 
@@ -397,11 +391,7 @@ export function createGalleryStore(pool) {
     purgeFile: async (id, remove) => {
       needId(id, 'id')
       return inTx(async (q) => {
-        const { rows } = await q.query(`select id, r2_key from gallery_items where id = $1 and ${PURGE_DUE} for update`, [
-          id,
-          [...PURGEABLE],
-          PURGE_AFTER_DAYS,
-        ])
+        const { rows } = await q.query(`select id, r2_key from gallery_items where id = $1 and ${PURGE_DUE} for update`, [id, [...PURGEABLE], PURGE_AFTER_DAYS])
         if (!rows.length) return false
         await remove(rows[0].r2_key)
         await q.query('update gallery_items set file_purged_at = now() where id = $1', [id])

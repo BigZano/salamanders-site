@@ -53,9 +53,7 @@ function validateToc(collections) {
 }
 
 export function orderMessages(messages) {
-  return messages
-    .filter((m) => RENDERED_TYPES.has(m.type))
-    .sort((a, b) => a.position - b.position || cmpSnowflake(a.id, b.id))
+  return messages.filter((m) => RENDERED_TYPES.has(m.type)).sort((a, b) => a.position - b.position || cmpSnowflake(a.id, b.id))
 }
 function cmpSnowflake(a, b) {
   const x = BigInt(a)

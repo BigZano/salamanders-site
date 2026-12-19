@@ -19,9 +19,7 @@ onMounted(() => {
   if (data.status !== 'ready') data.load(auth.token)
 })
 const rq = computed(() => requirements(data.cfg.tx))
-const contents = computed(() =>
-  rq.value.blocks.flatMap((b, i) => (b.title.length ? [{ id: `rc-b${i}`, label: b.title.map((s) => s.t).join('') }] : [])),
-)
+const contents = computed(() => rq.value.blocks.flatMap((b, i) => (b.title.length ? [{ id: `rc-b${i}`, label: b.title.map((s) => s.t).join('') }] : [])))
 </script>
 
 <template>

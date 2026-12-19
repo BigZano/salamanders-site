@@ -13,7 +13,12 @@ DOOM_PALETTE.forEach((c, i) => DOOM.set(c, i * 3))
 // the middle of the ramp is a deep orange, and the top four steps run warm white instead of pure white.
 export const MOLTEN = new Float32Array(DOOM_PALETTE.length * 3)
 DOOM_PALETTE.forEach(([r, g, b], i) => MOLTEN.set([Math.min(255, r * 1.18 + (i ? 12 : 0)), g * 0.84, b * 0.8], i * 3))
-;[[255, 222, 128], [255, 234, 166], [255, 243, 202], [255, 251, 232]].forEach((c, k) => MOLTEN.set(c, (TOP - 3 + k) * 3))
+;[
+  [255, 222, 128],
+  [255, 234, 166],
+  [255, 243, 202],
+  [255, 251, 232],
+].forEach((c, k) => MOLTEN.set(c, (TOP - 3 + k) * 3))
 
 // "Forge": the two ramps blended. Doom's own orange and gold tint the hot middle of the molten ramp (`tint`, 0..1),
 // and the cool end runs a deeper red (`red`, 0..1). The top steps stay the molten warm white.

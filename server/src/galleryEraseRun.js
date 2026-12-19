@@ -32,8 +32,7 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL })
 try {
   const out = await eraseFor({ store: createGalleryStore(pool), r2, ...target })
   console.log(
-    `Erased ${out.items} items (${out.files} with a file); ${out.leftForTonight} files R2 would not delete now, ` +
-      'left for the backup run to retry.',
+    `Erased ${out.items} items (${out.files} with a file); ${out.leftForTonight} files R2 would not delete now, ` + 'left for the backup run to retry.',
   )
 } catch (err) {
   console.error(`Erase failed: ${err?.name ?? 'Error'}: ${err?.message ?? ''}`)

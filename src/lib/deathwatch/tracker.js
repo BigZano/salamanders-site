@@ -40,8 +40,7 @@ export const clone = (x) => JSON.parse(JSON.stringify(x))
 export const weightsOf = (custom) => ({ ...WEIGHTS, ...custom })
 
 /** Event points for one played mission. */
-export const missionPoints = (m, S) =>
-  S.base + m[4] * S.gs + m[5] * S.ar + m[6] * S.rl + (S[m[7]] || 0) + sum(m[8], 10) * S.rev - sum(m[8], 9) * S.inc
+export const missionPoints = (m, S) => S.base + m[4] * S.gs + m[5] * S.ar + m[6] * S.rl + (S[m[7]] || 0) + sum(m[8], 10) * S.rev - sum(m[8], 9) * S.inc
 
 /** One player's MVP score for one objective. */
 export const rowMvp = (r, S) => r[3] / S.mk + r[4] * S.ms + r[10] * S.mr - r[9] * S.mi + S.mp
@@ -168,7 +167,10 @@ export function slotIds(names, deployment, team) {
 }
 
 /** A Kill Team's Discord ids, as Manage filled its slots (`di`, name → id): → [[name, id]], Discord ids only. */
-export const idsOf = (t) => (t?.di !== null && typeof t?.di === 'object' && !Array.isArray(t.di) ? Object.entries(t.di).filter(([, id]) => typeof id === 'string' && /^\d{17,20}$/.test(id)) : [])
+export const idsOf = (t) =>
+  t?.di !== null && typeof t?.di === 'object' && !Array.isArray(t.di)
+    ? Object.entries(t.di).filter(([, id]) => typeof id === 'string' && /^\d{17,20}$/.test(id))
+    : []
 
 /**
  * The checks that point at what to fix: each finding is { label } and where it is, a team (t: its id), a mission
@@ -291,7 +293,12 @@ export const awardsOf = (R, n) =>
 export function mainClass(p) {
   const e = Object.entries(p.c)
   const m = Math.max(0, ...e.map((x) => x[1]))
-  return m ? e.filter((x) => x[1] === m).map((x) => x[0]).sort((a, b) => classRank(a) - classRank(b)) : []
+  return m
+    ? e
+        .filter((x) => x[1] === m)
+        .map((x) => x[0])
+        .sort((a, b) => classRank(a) - classRank(b))
+    : []
 }
 
 /** One mission's best player by MVP score, or null. */
@@ -299,7 +306,13 @@ export const missionMvp = (m, S) => (m[8] ?? []).filter((r) => r[0]).sort((a, b)
 
 /** The best mission a team can play, as [label, points] parts, and their total. */
 export function bestMission(S) {
-  const slot = S.gs + (SLOTS - 1) * S.rl >= SLOTS * S.rl ? [['Gene-Seed', S.gs], [`${SLOTS - 1} Guardian Relics`, (SLOTS - 1) * S.rl]] : [[`${SLOTS} Guardian Relics`, SLOTS * S.rl]]
+  const slot =
+    S.gs + (SLOTS - 1) * S.rl >= SLOTS * S.rl
+      ? [
+          ['Gene-Seed', S.gs],
+          [`${SLOTS - 1} Guardian Relics`, (SLOTS - 1) * S.rl],
+        ]
+      : [[`${SLOTS} Guardian Relics`, SLOTS * S.rl]]
   const parts = [['Played mission', S.base], ...slot, ['3 Armoury Data', 3 * S.ar], ['Extermination Rank', Math.max(S.A, S.B)]]
   return { parts, total: parts.reduce((a, x) => a + x[1], 0) }
 }
@@ -369,7 +382,16 @@ export function parseBackup(x) {
       rk,
       rows.map(([name, cls, ...nums]) => [name, cls, ...nums.map(toNum)]),
     ])
-    return { id: t.id, n: t.n, co: typeof t.co === 'string' ? t.co : COMPANIES[0], ro: t.ro.map(String), ki: Array.isArray(t.ki) ? t.ki.map(String) : [], kw, di: Object.fromEntries(idsOf(t)), m }
+    return {
+      id: t.id,
+      n: t.n,
+      co: typeof t.co === 'string' ? t.co : COMPANIES[0],
+      ro: t.ro.map(String),
+      ki: Array.isArray(t.ki) ? t.ki.map(String) : [],
+      kw,
+      di: Object.fromEntries(idsOf(t)),
+      m,
+    }
   })
   let scoring = null
   if (x.scoring && typeof x.scoring === 'object') {
@@ -386,7 +408,16 @@ export function archiveDoc(teams, S, name, at = new Date()) {
     name,
     at: at.toISOString(),
     sc: { ...S },
-    teams: Object.values(teams).map((t) => ({ id: t.id, n: t.n, co: t.co, ro: t.ro ?? [], ki: t.ki ?? [], kw: t.kw ?? {}, di: Object.fromEntries(idsOf(t)), m: t.m ?? [] })),
+    teams: Object.values(teams).map((t) => ({
+      id: t.id,
+      n: t.n,
+      co: t.co,
+      ro: t.ro ?? [],
+      ki: t.ki ?? [],
+      kw: t.kw ?? {},
+      di: Object.fromEntries(idsOf(t)),
+      m: t.m ?? [],
+    })),
     sum: { champ: c && c.tot > 0 ? c.n : '', pts: c ? c.tot : 0, nt: R.ts.length, nm: R.ts.reduce((a, t) => a + t.pl, 0) },
   }
 }
@@ -412,4 +443,8 @@ export function nextOpenSlot(t, w, o) {
 }
 
 /** A file-name slug: lowercase letters and digits joined by "-". */
-export const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+export const slug = (s) =>
+  String(s)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')

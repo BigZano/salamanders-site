@@ -17,14 +17,7 @@ import { createVerdictCache } from './verdictCache.js'
 const SNOWFLAKE = /^\d{17,20}$/
 const isSnowflake = (v) => typeof v === 'string' && SNOWFLAKE.test(v)
 
-export function createGalleryAccess({
-  roles,
-  memberRoleId,
-  approverRoleIds,
-  ttlMs,
-  maxEntries,
-  now,
-}) {
+export function createGalleryAccess({ roles, memberRoleId, approverRoleIds, ttlMs, maxEntries, now }) {
   // One snowflake or nothing, so a stray null or undefined in a role list can never match it.
   const memberId = isSnowflake(memberRoleId) ? memberRoleId : null
   // Stryker disable next-line ArrayDeclaration: the fallback is filtered like any list, so a stray element is dropped

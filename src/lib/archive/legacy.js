@@ -21,8 +21,7 @@ const hasUnknownKey = (o, allowed) => Object.keys(o).some((k) => !allowed.includ
 // typeof first: a number or a one-element array would otherwise coerce into a match.
 const isSnowflake = (v) => typeof v === 'string' && SNOWFLAKE.test(v)
 const hasHidden = (s, allowNewlines) => [...s].some((c) => !(allowNewlines && c === '\n') && HIDDEN.test(c))
-const isPlain = (s, max, { newlines = false } = {}) =>
-  typeof s === 'string' && s !== '' && s === s.trim() && [...s].length <= max && !hasHidden(s, newlines)
+const isPlain = (s, max, { newlines = false } = {}) => typeof s === 'string' && s !== '' && s === s.trim() && [...s].length <= max && !hasHidden(s, newlines)
 
 // Date.parse rolls 2026-02-31 over to March; only a value that survives the round trip is a real date.
 // No typeof guard: a non-string can never equal the string toISOString() returns.

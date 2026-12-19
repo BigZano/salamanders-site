@@ -7,9 +7,7 @@
 import { GUILD_ID } from './registry'
 
 const SNOW = '\\d{17,20}'
-const URL_RE = new RegExp(
-  `^<?https?://(?:(?:ptb|canary)\\.)?discord(?:app)?\\.com/channels/(${SNOW}|@me)/(${SNOW})(?:/(${SNOW}))?/?>?$`,
-)
+const URL_RE = new RegExp(`^<?https?://(?:(?:ptb|canary)\\.)?discord(?:app)?\\.com/channels/(${SNOW}|@me)/(${SNOW})(?:/(${SNOW}))?/?>?$`)
 const MENTION_RE = new RegExp(`^<#(${SNOW})>$`)
 const KEY_RE = new RegExp(`^${SNOW}(?:/${SNOW})?$`)
 const DISCORD_HOST = /(^|\.)(discord(app)?\.com|discord\.gg)$/i

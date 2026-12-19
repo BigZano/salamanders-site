@@ -65,15 +65,7 @@ const classFilter = ref('')
 
 /** Everything a build is made of is searchable: name, role, notes, perks, weapons. */
 function haystack(b) {
-  return [
-    b.title,
-    b.role,
-    b.notes,
-    b.className,
-    ...(b.perks || []),
-    ...(b.prestigePicks || []),
-    ...Object.values(b.weapons || {}),
-  ]
+  return [b.title, b.role, b.notes, b.className, ...(b.perks || []), ...(b.prestigePicks || []), ...Object.values(b.weapons || {})]
     .filter(Boolean)
     .join(' ')
     .toLowerCase()
@@ -81,17 +73,11 @@ function haystack(b) {
 
 const filtered = computed(() => {
   const q = query.value.trim().toLowerCase()
-  return builds.value.filter(
-    (b) =>
-      (!classFilter.value || b.className === classFilter.value) &&
-      (!q || haystack(b).includes(q)),
-  )
+  return builds.value.filter((b) => (!classFilter.value || b.className === classFilter.value) && (!q || haystack(b).includes(q)))
 })
 
 // Only offer class chips for classes the gallery actually contains.
-const usedClasses = computed(() =>
-  CLASS_NAMES.filter((c) => builds.value.some((b) => b.className === c)),
-)
+const usedClasses = computed(() => CLASS_NAMES.filter((c) => builds.value.some((b) => b.className === c)))
 
 // Verified members first, everyone else below, by the server's per-viewer flag — see src/lib/buildGroups.js.
 const groups = computed(() => splitByMembership(filtered.value))
@@ -141,8 +127,8 @@ async function remove(b) {
     <PageHeader eyebrow="Field-tested" title="Recommended Builds">
       <p class="page-lede">
         Builds the Chapter has posted. Make one in the
-        <RouterLink to="/planner" class="ilink">Perk Builder</RouterLink> and save it from
-        the Your Build panel — sign in with Discord first so it's tied to your name.
+        <RouterLink to="/planner" class="ilink">Perk Builder</RouterLink> and save it from the Your Build panel — sign in with Discord first so it's tied to
+        your name.
       </p>
     </PageHeader>
 
@@ -153,19 +139,9 @@ async function remove(b) {
 
     <!-- Search + filter -->
     <div v-if="!loading && !loadError && builds.length" class="b-tools">
-      <input
-        v-model="query"
-        class="b-search field-forge"
-        type="search"
-        placeholder="Search builds, perks, weapons, notes…"
-        aria-label="Search builds"
-      />
+      <input v-model="query" class="b-search field-forge" type="search" placeholder="Search builds, perks, weapons, notes…" aria-label="Search builds" />
       <div class="b-filters" role="group" aria-label="Filter by class">
-        <button
-          class="b-chip tab-forge rm-fade"
-          :class="{ on: !classFilter }"
-          @click="classFilter = ''"
-        >
+        <button class="b-chip tab-forge rm-fade" :class="{ on: !classFilter }" @click="classFilter = ''">
           All
           <span class="b-chip-n">{{ builds.length }}</span>
         </button>
@@ -184,11 +160,7 @@ async function remove(b) {
       </div>
     </div>
 
-    <StatePanel
-      v-if="!loading && builds.length && !filtered.length"
-      kind="empty"
-      body="No builds match that search."
-    />
+    <StatePanel v-if="!loading && builds.length && !filtered.length" kind="empty" body="No builds match that search." />
 
     <!-- Verified members' builds, first and badged -->
     <section v-if="groups.member.length" class="b-section">

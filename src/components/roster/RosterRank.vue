@@ -16,12 +16,7 @@ defineProps({
 </script>
 
 <template>
-  <div
-    class="rs-row"
-    :data-rank="row.rank.key"
-    :data-tier="withTier ? row.rank.tier : undefined"
-    :data-lateral="row.rank.lateral ? '' : undefined"
-  >
+  <div class="rs-row" :data-rank="row.rank.key" :data-tier="withTier ? row.rank.tier : undefined" :data-lateral="row.rank.lateral ? '' : undefined">
     <component :is="`h${level}`" class="rs-rank-label">
       {{ row.rank.label }}<span class="rs-count">{{ row.members.length }}</span>
     </component>

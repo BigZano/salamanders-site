@@ -51,14 +51,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', outside))
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </summary>
         <nav class="ah-dd-list" :aria-label="label">
-          <RouterLink
-            v-for="u in list"
-            :key="u.name"
-            class="ah-pick-link"
-            :to="to(tab, u)"
-            :aria-current="u === current ? 'page' : undefined"
-            @click="close"
-          >
+          <RouterLink v-for="u in list" :key="u.name" class="ah-pick-link" :to="to(tab, u)" :aria-current="u === current ? 'page' : undefined" @click="close">
             <img :src="u.ico" alt="" width="28" height="28" />
             <span>{{ u.name }}</span>
             <i v-if="u.wip" class="ah-wip">WIP</i>

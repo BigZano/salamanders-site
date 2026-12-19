@@ -40,26 +40,38 @@ const signed = (v) => `${v < 0 ? '−' : '+'}${num(Math.abs(v))}`
     <h2 class="dw-plaque">Event points per mission</h2>
     <ul class="bars">
       <li v-for="b in bars(points)" :key="b.l" :class="{ neg: b.v < 0 }">
-        <span class="bl">{{ b.l }}</span><span class="bt"><i :style="{ width: `${b.w}%` }" /></span><b>{{ signed(b.v) }}<small>{{ b.u }}</small></b>
+        <span class="bl">{{ b.l }}</span><span class="bt"><i :style="{ width: `${b.w}%` }" /></span
+        ><b
+          >{{ signed(b.v) }}<small>{{ b.u }}</small></b
+        >
       </li>
     </ul>
     <h2 class="dw-plaque">Best possible mission</h2>
     <div class="eq">
       <template v-for="([l, v], i) in best.parts" :key="l">
         <span v-if="i" class="op" aria-hidden="true">+</span>
-        <div class="dw-tile"><p class="dw-tile-label">{{ l }}</p><span class="dw-tile-value">{{ num(v) }}</span></div>
+        <div class="dw-tile">
+          <p class="dw-tile-label">{{ l }}</p>
+          <span class="dw-tile-value">{{ num(v) }}</span>
+        </div>
       </template>
       <span class="op" aria-hidden="true">=</span>
-      <div class="dw-tile total"><p class="dw-tile-label">Total</p><span class="dw-tile-value">{{ num(best.total) }}</span></div>
+      <div class="dw-tile total">
+        <p class="dw-tile-label">Total</p>
+        <span class="dw-tile-value">{{ num(best.total) }}</span>
+      </div>
     </div>
     <p v-if="gate.canEdit" class="dw-sub">
-      Gene-Seed and Guardian Relics share {{ SLOTS }} slots. Plus {{ num(S.rev) }} per revive, minus {{ num(S.inc) }} per incapacitation. A Kill Team's event points
-      are the sum of all its missions.
+      Gene-Seed and Guardian Relics share {{ SLOTS }} slots. Plus {{ num(S.rev) }} per revive, minus {{ num(S.inc) }} per incapacitation. A Kill Team's event
+      points are the sum of all its missions.
     </p>
     <h2 class="dw-plaque">MVP score per objective</h2>
     <ul class="bars">
       <li v-for="b in bars(mvp)" :key="b.l" :class="{ neg: b.v < 0 }">
-        <span class="bl">{{ b.l }}</span><span class="bt"><i :style="{ width: `${b.w}%` }" /></span><b>{{ signed(b.v) }}<small>{{ b.u }}</small></b>
+        <span class="bl">{{ b.l }}</span><span class="bt"><i :style="{ width: `${b.w}%` }" /></span
+        ><b
+          >{{ signed(b.v) }}<small>{{ b.u }}</small></b
+        >
       </li>
     </ul>
   </TrackerState>

@@ -21,8 +21,7 @@ const active = ref('primary')
 const q = ref('')
 const classNames = Object.keys(classes)
 
-const classesFor = (name) =>
-  classNames.filter((c) => classes[c].weapons[active.value]?.includes(name))
+const classesFor = (name) => classNames.filter((c) => classes[c].weapons[active.value]?.includes(name))
 
 const list = computed(() =>
   weapons.fallbackWeapons[active.value]
@@ -112,11 +111,7 @@ const gauges = computed(() => {
 
 const figures = computed(() => Object.entries(version.value?.figures || {}))
 
-const canEquip = computed(
-  () =>
-    activeWeapon.value &&
-    classes[planner.activeClass].weapons[active.value]?.includes(activeWeapon.value),
-)
+const canEquip = computed(() => activeWeapon.value && classes[planner.activeClass].weapons[active.value]?.includes(activeWeapon.value))
 function equip() {
   if (!canEquip.value) return
   planner.setWeapon(active.value, activeWeapon.value)
@@ -161,25 +156,13 @@ watch(() => route.query.w, openFromQuery)
           <span class="cat-count">{{ weapons.fallbackWeapons[c.key].length }}</span>
         </button>
       </div>
-      <input
-        v-model="q"
-        class="w-search field-forge"
-        type="search"
-        placeholder="Search weapons…"
-        aria-label="Search weapons"
-      />
+      <input v-model="q" class="w-search field-forge" type="search" placeholder="Search weapons…" aria-label="Search weapons" />
     </div>
 
     <div class="a-layout">
       <!-- Weapon list -->
       <nav class="w-list" aria-label="Weapons">
-        <button
-          v-for="w in list"
-          :key="w.name"
-          class="w-item rm-fade"
-          :class="{ on: activeWeapon === w.name }"
-          @click="selectWeapon(w.name)"
-        >
+        <button v-for="w in list" :key="w.name" class="w-item rm-fade" :class="{ on: activeWeapon === w.name }" @click="selectWeapon(w.name)">
           {{ weaponLabel(w.name) }}
           <span class="w-item-users">{{ w.users.length }}</span>
         </button>
@@ -188,26 +171,11 @@ watch(() => route.query.w, openFromQuery)
 
       <!-- Weapon detail -->
       <div ref="detail" class="w-detail">
-        <StatePanel
-          v-if="status === 'idle'"
-          kind="prompt"
-          class="w-prompt"
-          body="Select a weapon to plan its perk tree."
-        />
+        <StatePanel v-if="status === 'idle'" kind="prompt" class="w-prompt" body="Select a weapon to plan its perk tree." />
 
-        <StatePanel
-          v-else-if="status === 'loading'"
-          kind="loading"
-          :body="`Syncing ${weaponLabel(activeWeapon)} from the wiki…`"
-        />
+        <StatePanel v-else-if="status === 'loading'" kind="loading" :body="`Syncing ${weaponLabel(activeWeapon)} from the wiki…`" />
 
-        <StatePanel
-          v-else-if="status === 'error'"
-          kind="error"
-          class="w-error"
-          :title="weaponLabel(activeWeapon)"
-          :body="errorMsg"
-        >
+        <StatePanel v-else-if="status === 'error'" kind="error" class="w-error" :title="weaponLabel(activeWeapon)" :body="errorMsg">
           <button class="btn-drake btn-sm" @click="selectWeapon(activeWeapon)">Retry</button>
           <a class="btn-ghost btn-sm" :href="wikiUrl(activeWeapon)" target="_blank" rel="noopener">Open wiki ↗</a>
         </StatePanel>
@@ -258,12 +226,7 @@ watch(() => route.query.w, openFromQuery)
                 <span class="gauge-label">{{ g.label }}</span>
                 <span class="gauge-track">
                   <span class="gauge-fill" :class="g.trend" :style="{ width: g.pct + '%' }" />
-                  <span
-                    v-if="g.avgPct !== null"
-                    class="gauge-avg"
-                    :style="{ left: g.avgPct + '%' }"
-                    :title="`Slot average ${g.delta >= 0 ? '' : ''}`"
-                  />
+                  <span v-if="g.avgPct !== null" class="gauge-avg" :style="{ left: g.avgPct + '%' }" :title="`Slot average ${g.delta >= 0 ? '' : ''}`" />
                 </span>
                 <span class="gauge-val">{{ g.raw }}</span>
                 <span class="gauge-delta" :class="g.trend">
@@ -273,8 +236,7 @@ watch(() => route.query.w, openFromQuery)
             </ul>
 
             <p class="gauges-key">
-              Bars are the in-game 0–{{ GAUGE_MAX }} ratings. The notch marks the
-              {{ active }} average; the number is this weapon's difference from it.
+              Bars are the in-game 0–{{ GAUGE_MAX }} ratings. The notch marks the {{ active }} average; the number is this weapon's difference from it.
             </p>
 
             <dl v-if="figures.length" class="figures">
@@ -289,15 +251,11 @@ watch(() => route.query.w, openFromQuery)
             <button class="btn-ember btn-sm" :disabled="!canEquip" @click="equip">
               {{ canEquip ? `Equip for ${planner.activeClass}` : `Not for ${planner.activeClass}` }}
             </button>
-            <a class="btn-ghost btn-sm" :href="wikiUrl(activeWeapon)" target="_blank" rel="noopener">
-              Open wiki ↗
-            </a>
+            <a class="btn-ghost btn-sm" :href="wikiUrl(activeWeapon)" target="_blank" rel="noopener"> Open wiki ↗ </a>
           </div>
 
           <WeaponTree v-if="!data.perksPending" :weapon="activeWeapon" :data="data" />
-          <p v-else class="w-pending">
-            Perk tree not published yet. The wiki has this weapon's stats but not its perk list.
-          </p>
+          <p v-else class="w-pending">Perk tree not published yet. The wiki has this weapon's stats but not its perk list.</p>
         </template>
       </div>
     </div>
@@ -586,28 +544,16 @@ watch(() => route.query.w, openFromQuery)
   height: 12px;
   border: 1px solid var(--color-ash);
   border-radius: var(--radius-sm);
-  background-image: repeating-linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--color-bone) 5%, transparent) 0 calc(10% - 1px),
-    transparent calc(10% - 1px) 10%
-  );
+  background-image: repeating-linear-gradient(90deg, color-mix(in srgb, var(--color-bone) 5%, transparent) 0 calc(10% - 1px), transparent calc(10% - 1px) 10%);
   overflow: hidden;
 }
 .gauge-fill {
   position: absolute;
   inset: 0 auto 0 0;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--color-ember) 45%, var(--color-obsidian)),
-    var(--color-ember)
-  );
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-ember) 45%, var(--color-obsidian)), var(--color-ember));
 }
 .gauge-fill.over {
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--color-ember) 60%, var(--color-obsidian)),
-    var(--color-ember-light)
-  );
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-ember) 60%, var(--color-obsidian)), var(--color-ember-light));
 }
 .gauge-fill.under {
   background: linear-gradient(90deg, var(--color-ash), var(--color-ash-2));

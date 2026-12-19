@@ -25,20 +25,23 @@ export const PAGE_TEXTS = {
     ['nm_h', 'Chronicles of Command (“## ” = group heading · one “- ” line per commander · ||text|| = hidden until opened)'],
     ['nm_vi', 'Honored Veterans: introduction'],
     ['nm_vk', 'Honored Veterans: badge on every card (empty = “Honored Veteran”)'],
-    ['nm_v', 'Honored Veterans (one block per veteran, separated by a blank line · first line = Name — Epithet · add [sealed] at the end of the first line to seal the card)'],
+    [
+      'nm_v',
+      'Honored Veterans (one block per veteran, separated by a blank line · first line = Name — Epithet · add [sealed] at the end of the first line to seal the card)',
+    ],
     ['nm_e', 'Closing (a paragraph in **…** is a battle cry, the last one is the largest)'],
   ],
   'recruitment/terms-of-service': [
     ['ts_h', 'Header (one point per line)'],
     ['ts_i', 'Introduction (a paragraph in *…* is shown as a quote)'],
-    ['ts_tl', 'TL;DR above Section 1 (first line = subtitle · `## ` starts a group · `- ` a point · any other line a note under the points · empty hides the button)'],
+    [
+      'ts_tl',
+      'TL;DR above Section 1 (first line = subtitle · `## ` starts a group · `- ` a point · any other line a note under the points · empty hides the button)',
+    ],
     ...[1, 2, 3, 4, 5, 6].map((n) => [`ts${n}`, `Section ${n} ${SECTION}`]),
     ['ts_e', 'Closing (a paragraph in *…* is shown as a quote)'],
   ],
-  'recruitment/requirements': [
-    ['rq_q', 'Epigraph'],
-    ...[1, 2, 3].map((n) => [`rq${n}`, `Block ${n} ${BLOCK}`]),
-  ],
+  'recruitment/requirements': [['rq_q', 'Epigraph'], ...[1, 2, 3].map((n) => [`rq${n}`, `Block ${n} ${BLOCK}`])],
   'armouringhall/restricted-wargear': [
     ['rw_h', 'Header (title · subtitle · heading, one per line)'],
     ['rw_i', 'Introduction'],
@@ -63,8 +66,7 @@ export function pageTexts(area, tab, sub) {
 export const defaultText = (k) => (Object.hasOwn(DEFAULTS, k) ? DEFAULTS[k] : '')
 
 /** What a page shows for a key: the stored text, else an older page's (armourTexts.legacyText), else the default. */
-export const textOf = (tx, k) =>
-  (tx && Object.hasOwn(tx, k) && typeof tx[k] === 'string' ? tx[k] : undefined) ?? legacyText(tx, k) ?? defaultText(k)
+export const textOf = (tx, k) => (tx && Object.hasOwn(tx, k) && typeof tx[k] === 'string' ? tx[k] : undefined) ?? legacyText(tx, k) ?? defaultText(k)
 
 /**
  * The stored texts after an edit: every other text kept, each edited one stored unless it equals its default, and the

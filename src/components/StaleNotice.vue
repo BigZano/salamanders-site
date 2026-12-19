@@ -6,11 +6,7 @@ defineEmits(['dismiss'])
 
 const replaced = computed(() => props.notices.filter((n) => n.kind === 'replaced').length)
 const noun = (n) => `${n} perk${n === 1 ? '' : 's'}`
-const heading = computed(() =>
-  replaced.value
-    ? `Perks changed: re-pick ${noun(replaced.value)}`
-    : `Perks changed: review ${noun(props.notices.length)}`,
-)
+const heading = computed(() => (replaced.value ? `Perks changed: re-pick ${noun(replaced.value)}` : `Perks changed: review ${noun(props.notices.length)}`))
 const lead = computed(() =>
   replaced.value
     ? 'This build was made before some perks changed. The ones that no longer exist were removed along with their notes.'

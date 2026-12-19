@@ -77,9 +77,7 @@ export function createGalleryPoll({
     const { url, size, contentType, ext } = download
     const cap = capFor({ kind, gameplay: row.gameplay })
     if (!fits(await store.storedBytes(), size, cap)) {
-      throw new CopyRefused(
-        cap === OTHER_CLIPS_CAP_BYTES ? 'past 7 GB stored, only #gameplay clips are copied' : 'the Reliquarium is full, 9 GB stored',
-      )
+      throw new CopyRefused(cap === OTHER_CLIPS_CAP_BYTES ? 'past 7 GB stored, only #gameplay clips are copied' : 'the Reliquarium is full, 9 GB stored')
     }
     const r2Key = `clips/${row.messageId}/${row.attachmentId}.${ext}`
     // One deadline for the download and the upload it streams into.

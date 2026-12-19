@@ -28,7 +28,8 @@ const finder = reactive(useMemberSearch((q) => props.search(q)))
 const box = ref(null)
 const at = ref(0)
 
-const isMember = (m) => typeof m === 'object' && m !== null && typeof m.id === 'string' && SNOWFLAKE.test(m.id) && typeof m.name === 'string' && /\S/.test(m.name)
+const isMember = (m) =>
+  typeof m === 'object' && m !== null && typeof m.id === 'string' && SNOWFLAKE.test(m.id) && typeof m.name === 'string' && /\S/.test(m.name)
 const members = computed(() => (Array.isArray(finder.results) ? finder.results.filter(isMember) : []))
 watch(members, () => (at.value = 0))
 

@@ -64,9 +64,7 @@ const librariusDown = computed(() => librarius.status === 'unavailable')
 // A second try at the Librarius, from the note above the tabs, is made with the page where it is: the galleries have answered,
 // and a Retry that took the page away and put it back would lose whatever was typed into it.
 const retrying = ref(false)
-const busy = computed(
-  () => pending(gallery.status) || (pending(librarius.status) && !(retrying.value && galleryOpen.value)),
-)
+const busy = computed(() => pending(gallery.status) || (pending(librarius.status) && !(retrying.value && galleryOpen.value)))
 const open = computed(() => !busy.value && (galleryOpen.value || librariusOpen.value))
 
 // What the gate says while the page is shut, from the two answers. Both settled: both asking to sign in, or both refusing, say
@@ -134,11 +132,7 @@ watch(
 
 <template>
   <section class="rq">
-    <PageHeader
-      eyebrow="Members only"
-      title="Reliquarium"
-      lede="The Librarius, clips and artwork from the Legion, kept in one place."
-    />
+    <PageHeader eyebrow="Members only" title="Reliquarium" lede="The Librarius, clips and artwork from the Legion, kept in one place." />
 
     <div v-if="!open" class="rq-gate surface" :aria-busy="busy ? 'true' : undefined">
       <template v-if="gate === 'signin'">
@@ -164,13 +158,7 @@ watch(
       </div>
 
       <nav class="rq-tabs" aria-label="Reliquarium sections">
-        <RouterLink
-          v-for="t in tabs"
-          :key="t.key"
-          class="rq-tab"
-          :to="`/reliquarium/${t.key}`"
-          :aria-current="t.key === tab ? 'page' : null"
-        >
+        <RouterLink v-for="t in tabs" :key="t.key" class="rq-tab" :to="`/reliquarium/${t.key}`" :aria-current="t.key === tab ? 'page' : null">
           {{ t.label }}
           <span v-if="t.key === 'review' && waiting > 0" class="rq-badge">{{ waiting }}</span>
         </RouterLink>

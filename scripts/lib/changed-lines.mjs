@@ -158,7 +158,8 @@ export function ownTestFiles(sources, tracked) {
 // somewhere, never pass one with a real survivor. Such a survivor is checked by hand, or the run is made again with
 // --related (testFiles null), which leaves the choice to vitest's related mode, as the full run does.
 export function runOptions({ patterns, testFiles }) {
-  if (!isPathList(patterns, { filled: true })) throw new TypeError('patterns must be a non-empty list: with none, Stryker would mutate every file the base config lists.')
+  if (!isPathList(patterns, { filled: true }))
+    throw new TypeError('patterns must be a non-empty list: with none, Stryker would mutate every file the base config lists.')
   if (testFiles !== null && !isPathList(testFiles, { filled: true })) {
     throw new TypeError('testFiles must be a non-empty list, or null for related mode: with an empty one, Stryker would run every test.')
   }

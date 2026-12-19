@@ -14,18 +14,16 @@ export function createDeathwatchStore(pool) {
   const inTx = createInTx(pool)
 
   const history = (q, col, id, op, doc, actorId) =>
-    q.query(
-      'insert into deathwatch_doc_history (col, doc_id, op, doc, actor_discord_id) values ($1,$2,$3,$4::jsonb,$5)',
-      [col, id, op, JSON.stringify(doc), actorId],
-    )
+    q.query('insert into deathwatch_doc_history (col, doc_id, op, doc, actor_discord_id) values ($1,$2,$3,$4::jsonb,$5)', [
+      col,
+      id,
+      op,
+      JSON.stringify(doc),
+      actorId,
+    ])
 
   const accessEvent = (q, discordId, kind, actorId, action) =>
-    q.query('insert into deathwatch_access_events (discord_id, kind, actor_discord_id, action) values ($1,$2,$3,$4)', [
-      discordId,
-      kind,
-      actorId,
-      action,
-    ])
+    q.query('insert into deathwatch_access_events (discord_id, kind, actor_discord_id, action) values ($1,$2,$3,$4)', [discordId, kind, actorId, action])
 
   return {
     /** → { teams, cfg, archive }, each an id → document map. */

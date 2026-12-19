@@ -31,7 +31,9 @@ function save(entry) {
   written.add(entry.file)
   total += bytes.length
   const t = entry.touches
-  console.log(`${entry.file}: ${entry.px.join(' x ')} px, ${(bytes.length / 1024).toFixed(1)} KB${t && (t.left || t.right) ? '  !! the mountain runs off the canvas' : ''}`)
+  console.log(
+    `${entry.file}: ${entry.px.join(' x ')} px, ${(bytes.length / 1024).toFixed(1)} KB${t && (t.left || t.right) ? '  !! the mountain runs off the canvas' : ''}`,
+  )
 }
 save(meta.moon)
 for (const kind of ['desktop', 'phone']) save(meta[kind].mountain)
