@@ -86,6 +86,16 @@
   }
 }
 
+/* How much of a ledger pane is solid; the mountain shows through the rest. A phone gets more, as it has no blur. */
+:root {
+  --pane-dense: 0.85;
+}
+@media (max-width: 600px) {
+  :root {
+    --pane-dense: 0.9;
+  }
+}
+
 /* ------------------------------------------------------------------ *
  * Base
  * ------------------------------------------------------------------ */
