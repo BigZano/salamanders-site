@@ -1,0 +1,5 @@
+# Commits that only changed how code is laid out. `git blame` reads past them on GitHub, and on your machine after
+# `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
+
+# chore(repo): one reformat of the source that ships, with Prettier
+0d3df8fb41e90816c2b3cf4545bb27fe5ef59765

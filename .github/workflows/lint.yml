@@ -1,11 +1,13 @@
 name: Lint
 
-# Runs ESLint on pull requests into main and the long-lived feature branches (feat/**), including pull requests from forks.
+# Runs ESLint and the formatter's check (Prettier) on pull requests into main and the long-lived feature branches (feat/**),
+# including pull requests from forks. Unformatted source? `bun run format` on your machine writes it as the check wants it.
 # It is a workflow of its own, with one job that keeps one name, so that the check can be made a required one later.
 # A push to main has no pull request: deploy.yml lints that, before it builds.
 #
 # Keep it free of secrets and write permissions: this workflow runs code from forks. A fork's pull request gets no secrets
-# anyway, and scripts/lint-workflow.test.mjs pins the rest. The rules are in eslint.config.js: mistakes, not formatting.
+# anyway, and scripts/lint-workflow.test.mjs pins the rest. The linter's rules are in eslint.config.js: mistakes, not
+# formatting. What the formatter covers is in .prettierignore: the source that ships, and not the tests.
 
 on:
   pull_request:
@@ -34,3 +36,4 @@ jobs:
           # `bun install` installs husky, which would put the repo's git hooks in the runner's checkout.
           HUSKY: '0'
       - run: bun run lint
+      - run: bun run format:check
