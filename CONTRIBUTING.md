@@ -36,6 +36,48 @@ public issue or pull request about it, because that would publish it again.
    bun install
    ```
 
+### Windows
+
+Git for Windows turns line endings into CRLF when it checks files out by default, and a few tests then fail on a
+stray `\r`. Before you clone, run `git config --global core.autocrlf false`. If you already cloned, run it inside the
+project folder, then `git rm -rq --cached .` and `git reset --hard` to check the files out again (this throws away
+changes you have not committed).
+
+### Windows on ARM
+
+ARM laptops (Snapdragon and the like) are not officially supported, but the site runs on them. Bun installs the ARM
+build of its native tools, yet it cannot start the tools in `node_modules/.bin` there: `bun install` stops at the
+`husky` step and `bun run dev` stops at `vite`, both with `bun: unknown error`. Node from nodejs.org's x64 installer
+runs them, as long as the native packages match it, so install with Bun but run the tools with Node:
+
+```
+bun install --ignore-scripts --cpu=x64 --os=win32
+node node_modules\husky\bin.js
+```
+
+The first line installs the x64 native packages and skips the `prepare` step; the second sets up the Git hooks that
+step would have. Then run each `bun run` command from Running and checking it through Node instead:
+
+```
+node node_modules\vite\bin\vite.js                         # bun run dev
+node node_modules\vitest\vitest.mjs run                    # bun run test
+node node_modules\eslint\bin\eslint.js . --max-warnings 0  # bun run lint
+node node_modules\prettier\bin\prettier.cjs --check .      # bun run format:check
+node node_modules\vite\bin\vite.js build                   # bun run build
+```
+
+The commit hook calls `bun run test` whenever `bun` is on your PATH, so it fails there with the same error (the
+push hook runs `bun` too). Run its two steps yourself, then commit with `git commit --no-verify` and say so in the pull
+request:
+
+```
+node scripts/archive-leak-guard.mjs --staged
+node node_modules\vitest\vitest.mjs run
+```
+
+x64 Node runs under emulation on ARM, so it is slower, and a few tests with tight time limits can time out. Which
+ones changes from run to run; a test that fails the same way every time is a real failure.
+
 ## Starting a piece of work
 
 Branch from `main`, unless your work belongs to an area branch (see below). Give your branch a prefix from this table,
