@@ -35,9 +35,31 @@ describe('ledger.css', () => {
     expect(outside).not.toMatch(/backdrop-filter/)
   })
 
+  // Every block that is the book itself, alone or listed with .ledger-scope (not `.ledger-book > :first-child`, which is a pane).
+  const bare = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  const bookBlocks = () =>
+    [...bare.matchAll(/((?:\.ledger-scope,\s*)?\.ledger-book)\s*\{([^{}]*)\}/g)].map((m) => ({ selector: m[1].replace(/\s+/g, ' '), body: m[2] }))
+
   it('never clips the book itself, which would hide the mountain from its panes', () => {
-    const book = css.match(/\.ledger-book\s*\{[^}]*\}/)?.[0] ?? ''
-    expect(book).not.toBe('')
-    expect(book).not.toMatch(/clip-path/)
+    const books = bookBlocks()
+    // the variables (with .ledger-scope), the frame, and the phone block that sets the narrower variables
+    expect(books).toHaveLength(3)
+    for (const b of books) expect(b.body, b.selector).not.toMatch(/clip-path/)
+  })
+
+  it('gives its variables to .ledger-scope too, and keeps the frame on the book alone', () => {
+    const books = bookBlocks()
+    const scoped = books.filter((b) => b.selector === '.ledger-scope, .ledger-book')
+    // the base values and the phone's narrower ones are declared on both selectors
+    expect(scoped).toHaveLength(2)
+    for (const b of scoped) {
+      expect(b.body).toMatch(/--ledger-no:/)
+      expect(b.body).toMatch(/--ledger-edge:/)
+      expect(b.body).not.toMatch(/border-image|padding:|position:/)
+    }
+    expect(scoped[0].body).toMatch(/--ledger-fill:/)
+    const frame = books.find((b) => b.selector === '.ledger-book')
+    expect(frame.body).toMatch(/border-image/)
+    expect(frame.body).not.toMatch(/--ledger-[a-z-]+\s*:/)
   })
 })

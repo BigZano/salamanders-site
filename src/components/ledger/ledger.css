@@ -7,10 +7,10 @@
  * The density is the one token --pane-dense in style.css, a little more solid on a phone, which gets no blur.
  * tests: ledger.test.js reads this file as text. */
 
-/* The book: one framed object that holds the title page, the register and whatever stands below it. It sets the
-   look's variables for everything inside. It has no fill and is never cut to the frame's corners: a clip-path on
-   it would make it the backdrop root, and its panes' blur could no longer see the mountain behind the page. The
-   first and last panes cut their own outer corners instead (below). */
+/* The look's variables. A page puts .ledger-scope on the element that holds both the book and anything that must
+   look like it but cannot sit inside it (the phone sheet: a child of the book would be its last child and be cut
+   to the frame's corners, and a dialog must never be clipped). The book sets the same values for itself. */
+.ledger-scope,
 .ledger-book {
   --ledger-no: 3.6rem; /* the entry-number column */
   --ledger-kind: 5.2rem; /* the kind column: wide enough for "Privilege" */
@@ -23,6 +23,13 @@
   --ledger-fill: color-mix(in srgb, var(--color-pitch) calc(var(--pane-dense) * 100%), transparent);
   --ledger-frame: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96' fill='none'><path d='M14 1H82L95 14V82L82 95H14L1 82V14Z' stroke='%23dfb85b' stroke-opacity='.5' stroke-width='1.5'/><path d='M17 6.5H79L89.5 17V79L79 89.5H17L6.5 79V17Z' stroke='%23dfb85b' stroke-opacity='.15'/><path d='M1 17v10M95 17v10M1 69v10M95 69v10' stroke='%23dfb85b' stroke-opacity='.85' stroke-width='3'/></svg>");
   --ledger-grain: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .78  0 0 0 0 .84  0 0 0 0 .78  0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* The book: one framed object that holds the title page, the register and whatever stands below it. It has no
+   fill and is never cut to the frame's corners: a clip-path on it would make it the backdrop root, and its panes'
+   blur could no longer see the mountain behind the page. The first and last panes cut their own outer corners
+   instead (below). */
+.ledger-book {
   position: relative;
   padding: var(--ledger-pad);
   border: 1px solid transparent;
@@ -132,6 +139,7 @@
 }
 
 @media (max-width: 600px) {
+  .ledger-scope,
   .ledger-book {
     --ledger-no: 2.7rem;
     --ledger-pad: 7px;
