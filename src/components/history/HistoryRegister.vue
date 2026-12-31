@@ -49,7 +49,7 @@ const WORDING_WIDTHS = [62, 48, 71, 40, 66, 54, 45]
     </div>
 
     <template v-else>
-      <section v-for="d in days" :key="d.events[0].id" class="hist-day">
+      <section v-for="d in days" :key="d.events.at(-1).id" class="hist-day">
         <h2 class="hist-day-h">
           <span class="hist-day-date">{{ dayLong(d.day) }}</span>
           <span class="hist-day-wd"
@@ -137,7 +137,7 @@ const WORDING_WIDTHS = [62, 48, 71, 40, 66, 54, 45]
 .hist-line,
 .hist-sk-row {
   display: grid;
-  grid-template-columns: var(--ledger-no) 3.4rem minmax(0, 1fr) minmax(0, auto) var(--ledger-kind);
+  grid-template-columns: var(--ledger-no) 3.4rem minmax(0, 1fr) fit-content(12rem) var(--ledger-kind);
   column-gap: 1rem;
   align-items: baseline;
 }

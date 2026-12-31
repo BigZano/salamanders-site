@@ -776,6 +776,125 @@ describe('History.vue: the revoked list and Reinstate', () => {
   })
 })
 
+describe('History.vue: an action, a load, and what is on screen meanwhile', () => {
+  const ids = (w) => w.findAll('.hist-item').map((i) => i.attributes('id'))
+
+  it('asks for older entries of the list that is on screen, not of a filter whose load failed', async () => {
+    const w = await open([edit(5)], { next: 5 })
+    getHistory.mockRejectedValueOnce(new Error('The server is away.'))
+    await w.findAll('.hist-filter')[2].trigger('click')
+    await flushPromises()
+    // the Builds tab is lit, but its load failed: the list on screen is still the whole ledger's
+    expect(ids(w)).toEqual(['entry-5'])
+    getHistory.mockResolvedValueOnce(page([edit(4)]))
+    await w.get('button.hist-more').trigger('click')
+    await flushPromises()
+    expect(getHistory).toHaveBeenLastCalledWith({ subject: null, q: '', before: 5 }, 'tok')
+    expect(ids(w)).toEqual(['entry-5', 'entry-4'])
+  })
+
+  it('asks for older entries of the list that is on screen while a search is still waiting to be sent', async () => {
+    const w = await open([edit(5)], { next: 5 })
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    await w.get('input.hist-search').setValue('bolt')
+    getHistory.mockResolvedValueOnce(page([edit(4)]))
+    await w.get('button.hist-more').trigger('click')
+    expect(getHistory).toHaveBeenLastCalledWith({ subject: null, q: '', before: 5 }, 'tok')
+  })
+
+  it('says a refusal in the page when the entry it was asked from has been closed meanwhile', async () => {
+    const answer = deferred()
+    const revert = vi.fn(() => answer.promise)
+    const w = await open([edit(5), edit(4)], { revert })
+    await lineOf(w, 5).trigger('click')
+    await buttonNamed(w, 'Revert').trigger('click')
+    // the reader moves on before the server answers
+    await lineOf(w, 4).trigger('click')
+    answer.reject(new Error('already reverted'))
+    await flushPromises()
+    expect(w.get('.hist-error').text()).toContain('already reverted')
+    expect(w.find('.hist-action-error').exists()).toBe(false)
+    expect(w.vm.openId).toBe(4)
+    expect(getHistory).toHaveBeenCalledTimes(1)
+  })
+
+  it('closes the entry an action was asked from when it lands, and leaves one that was opened meanwhile', async () => {
+    const answer = deferred()
+    const revert = vi.fn(() => answer.promise)
+    const w = await open([edit(5), edit(4)], { revert })
+    await lineOf(w, 5).trigger('click')
+    await buttonNamed(w, 'Revert').trigger('click')
+    await lineOf(w, 4).trigger('click')
+    answer.resolve()
+    await flushPromises()
+    expect(getHistory).toHaveBeenCalledTimes(2)
+    expect(w.vm.openId).toBe(4)
+    expect(w.find('#entry-4 .hist-detail').exists()).toBe(true)
+  })
+
+  it('leaves an open entry open when someone is reinstated from the revoked list', async () => {
+    reinstatePrivileges.mockResolvedValue({})
+    const w = await open([edit(5)], { revocations: [revocation(3)] })
+    await lineOf(w, 5).trigger('click')
+    await buttonNamed(w.get('.hist-revoked'), 'Reinstate').trigger('click')
+    await flushPromises()
+    expect(reinstatePrivileges).toHaveBeenCalledOnce()
+    expect(getHistory).toHaveBeenCalledTimes(2)
+    expect(w.vm.openId).toBe(5)
+  })
+
+  it('puts the keyboard back on the row when an action lands and its buttons go, the new entry above it or not', async () => {
+    const revert = vi.fn().mockResolvedValue()
+    const w = await open([edit(5)], { revert })
+    await lineOf(w, 5).trigger('click')
+    const button = buttonNamed(w, 'Revert')
+    button.element.focus()
+    expect(document.activeElement).toBe(button.element)
+    // the reload brings the revert that was just written, at the head of the same day
+    getHistory.mockResolvedValueOnce(page([strike(7, 5), edit(5)]))
+    await button.trigger('click')
+    await flushPromises()
+    expect(ids(w)).toEqual(['entry-7', 'entry-5'])
+    expect(document.activeElement).toBe(lineOf(w, 5).element)
+  })
+
+  it('does not take the keyboard from where the reader has put it since', async () => {
+    const answer = deferred()
+    const revert = vi.fn(() => answer.promise)
+    const w = await open([edit(5)], { revert })
+    await lineOf(w, 5).trigger('click')
+    const button = buttonNamed(w, 'Revert')
+    button.element.focus()
+    await button.trigger('click')
+    const search = w.get('input.hist-search').element
+    search.focus()
+    answer.resolve()
+    await flushPromises()
+    expect(w.vm.openId).toBeNull()
+    expect(document.activeElement).toBe(search)
+  })
+
+  it('shows the placeholder again while it tries again after a load that failed with nothing to show', async () => {
+    getHistory.mockRejectedValueOnce(Object.assign(new Error('The server is away.'), { status: 503 }))
+    const w = mount(History, { attachTo: document.body })
+    wrappers.push(w)
+    await flushPromises()
+    expect(w.get('.hist-error').text()).toContain('The server is away.')
+    expect(w.find('.hist-sk').exists()).toBe(false)
+    const again = deferred()
+    getHistory.mockReturnValueOnce(again.promise)
+    await w.findAll('.hist-filter')[1].trigger('click')
+    // asked again, not answered: neither the old refusal nor a bare page
+    expect(w.find('.hist-error').exists()).toBe(false)
+    expect(w.find('.hist-empty').exists()).toBe(false)
+    expect(w.find('.hist-sk').exists()).toBe(true)
+    again.resolve(page([edit(5)]))
+    await flushPromises()
+    expect(w.find('.hist-sk').exists()).toBe(false)
+    expect(ids(w)).toEqual(['entry-5'])
+  })
+})
+
 describe('History.vue: searching', () => {
   it('marks the query the server last answered, not the letters still being typed or waited on', async () => {
     const w = await open([edit(5)])
@@ -966,6 +1085,15 @@ describe('History.vue: on a phone', () => {
     await lineOf(w, 5).trigger('click')
     resize(false)
     await flushPromises()
+    expect(w.vm.openId).toBe(5)
+    expect(w.find('#entry-5 .hist-detail').exists()).toBe(true)
+    // the sheet, now out of use, finishes sliding away and closes: that is not the reader closing the entry
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    resize(true)
+    await nextTick()
+    resize(false)
+    await vi.advanceTimersByTimeAsync(400)
+    await nextTick()
     expect(w.vm.openId).toBe(5)
     expect(w.find('#entry-5 .hist-detail').exists()).toBe(true)
     expect(w.get('#entry-5 .hist-line').attributes('aria-expanded')).toBe('true')

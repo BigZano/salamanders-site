@@ -74,6 +74,15 @@ describe('entryParts', () => {
     expect(entryParts(e)).toEqual({ what: 'Walking Arsenal', did: 'deleted', rest: 'their own build' })
   })
 
+  it('goes by who the author is, not by what they are called, when the record holds both ids', () => {
+    // the author has changed their name since the build was posted: it is still their own
+    const renamed = build(3, { title: 'Walking Arsenal', author: { id: '4', username: 'tam_hesiod' } }, { actor: { id: '4', username: 'tam_of_the_anvil' } })
+    expect(entryParts(renamed).rest).toBe('their own build')
+    // two people who are called the same are not the same person
+    const namesake = build(3, { title: 'Walking Arsenal', author: { id: '4', username: 'tam_hesiod' } }, { actor: { id: '5', username: 'tam_hesiod' } })
+    expect(entryParts(namesake).rest).toBe('build by tam_hesiod')
+  })
+
   it('names the author of a build deleted by someone else, or nothing when there is no author', () => {
     expect(entryParts(build(3, { title: 'Walking Arsenal', author: { username: 'tam_hesiod' } })).rest).toBe('build by tam_hesiod')
     expect(entryParts(build(3, { title: 'Walking Arsenal' })).rest).toBe('')

@@ -43,8 +43,15 @@ let debounce
 let flashTimer
 let gone = false
 
-// The placeholder shows until the first load has settled; after that a load keeps what is on screen.
-const skeleton = computed(() => !settled.value)
+// What the list on screen was asked with (the filter and the search of the last answer that was applied): "Older entries"
+// continues that list, whatever tab has been pressed or letters typed since.
+let applied = { subject: null, q: '' }
+
+// A load that failed with nothing to show: the error stands in for the ledger.
+const blank = computed(() => failed.value && !events.value.length)
+// The placeholder shows until the first load has settled, and again while a blank page tries again; otherwise a load keeps
+// what is on screen.
+const skeleton = computed(() => !settled.value || (blank.value && loading.value))
 
 async function load(more = false) {
   error.value = ''
@@ -55,7 +62,7 @@ async function load(more = false) {
   const mine = ++seq
   loading.value = true
   // What this request asked for, so what it answers is read against that and not against what has been typed since.
-  const asked = { subject: subject.value, q: q.value.trim(), before: more ? next.value : null }
+  const asked = more ? { ...applied, before: next.value } : { subject: subject.value, q: q.value.trim(), before: null }
   try {
     const answer = await api.getHistory(asked, auth.token)
     if (mine !== seq) return
@@ -63,6 +70,7 @@ async function load(more = false) {
     next.value = answer.next
     revocations.value = answer.revocations
     markQ.value = asked.q
+    applied = { subject: asked.subject, q: asked.q }
     failed.value = false
     // The newest entry of the ledger, said once: from the first load that was not narrowed and found one.
     if (!more && !lastWritten.value && !asked.subject && !asked.q && answer.events.length) lastWritten.value = answer.events[0].createdAt
@@ -99,7 +107,7 @@ const pairs = computed(() => pairStrikes(events.value))
 const byId = computed(() => new Map(events.value.map((e) => [e.id, e])))
 const written = computed(() => (lastWritten.value ? `${dayLong(dayKey(lastWritten.value))}, ${clock(lastWritten.value)}` : ''))
 // A failed load with nothing to show is not an empty ledger: the error says so, and "No entries" would be a second, wrong, answer.
-const showRegister = computed(() => !(failed.value && !events.value.length))
+const showRegister = computed(() => !blank.value || loading.value)
 const filtered = computed(() => subject.value !== null || markQ.value !== '')
 
 // ---- Who may do what (the server's word is final; this only hides what the caller cannot use) ----
@@ -111,22 +119,36 @@ const canRevoke = (e) => revoker.value && e.actor.id !== me.value && e.actor.id 
 const canReinstate = (e) => revoker.value && e.subject === 'privilege' && e.action === 'revoked' && revocations.value.some((r) => r.id === e.snapshot?.id)
 
 // ---- Actions ----
-// An action closes the open entry and reloads when the server takes it. When it refuses, the message goes to the entry or the
-// standing row it was asked from, which stays as it is. The message is set before `busy` falls, in the same step, so an open entry
-// that closes its revoke form when `busy` falls sees the refusal with it.
+// An action closes the entry it was asked from and reloads when the server takes it. When it refuses, the message goes to the
+// entry or the standing row it was asked from, which stays as it is. The message is set before `busy` falls, in the same step,
+// so an open entry that closes its revoke form when `busy` falls sees the refusal with it.
 async function run(where, id, fn) {
   if (busy.value) return
   busy.value = true
   actionError.value = null
   try {
     await fn()
-    openId.value = null
+    // Only the entry that was acted on: the reader may have opened another while the server thought.
+    if (where === 'entry' && openId.value === id) {
+      openId.value = null
+      await keepFocus(id)
+    }
     await load()
   } catch (err) {
-    actionError.value = { where, id, text: err.message || 'That did not go through.' }
+    const text = err.message || 'That did not go through.'
+    // An entry that has been closed since cannot say it: the page does, so a refusal is never lost.
+    if (where === 'entry' && openId.value !== id) error.value = text
+    else actionError.value = { where, id, text }
   } finally {
     busy.value = false
   }
+}
+// The buttons of an entry go with it when it closes, and the keyboard with them: it is handed to the entry's row. Not when the
+// reader has put it somewhere else since, nor on a phone, where the sheet is still sliding away and hands it back itself.
+async function keepFocus(id) {
+  await nextTick()
+  if (gone || (document.activeElement && document.activeElement !== document.body)) return
+  document.querySelector(`#entry-${id} .hist-line`)?.focus({ preventScroll: true })
 }
 const revert = (e) => run('entry', e.id, () => corrections.revert(Number(e.subjectId), null, auth.token))
 const revoke = (e, reason) => run('entry', e.id, () => api.revokePrivileges(e.actor.id, { reason, username: e.actor.username }, auth.token))

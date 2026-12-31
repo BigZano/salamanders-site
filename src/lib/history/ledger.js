@@ -32,7 +32,10 @@ function perkParts(e, s) {
 
 function buildParts(e, s) {
   const author = s.author?.username
-  const rest = !author ? '' : author === e.actor.username ? 'their own build' : `build by ${author}`
+  // Who someone is, is their id: a name can change, and two people can share one. Old records without ids go by the name.
+  const ids = s.author?.id != null && e.actor.id != null
+  const own = ids ? String(s.author.id) === String(e.actor.id) : author === e.actor.username
+  const rest = !author ? '' : own ? 'their own build' : `build by ${author}`
   return { what: entryName(e, s.title), did: 'deleted', rest }
 }
 

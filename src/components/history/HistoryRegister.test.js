@@ -61,6 +61,18 @@ describe('HistoryRegister', () => {
     expect(w.findAll('section.hist-day').map((s) => s.findAll('li.hist-item').length)).toEqual([2, 1, 1])
   })
 
+  it("keeps a day's rows where they are when a newer entry is written at the head of that day", async () => {
+    // an action writes a new entry at the top of today: the rows already there are the same elements, so one that held
+    // the keyboard still does
+    const w = register([ev(411), ev(410)])
+    const before = row(w, 411).element
+    const line = row(w, 411).get('.hist-line').element
+    await w.setProps({ events: [ev(412), ev(411), ev(410)] })
+    expect(w.findAll('li.hist-item').map((i) => i.attributes('id'))).toEqual(['entry-412', 'entry-411', 'entry-410'])
+    expect(row(w, 411).element).toBe(before)
+    expect(row(w, 411).get('.hist-line').element).toBe(line)
+  })
+
   it('shows a row as its number, time, wording, hand and kind, and nothing of the live page\'s stud', () => {
     const w = register([ev(412, { createdAt: at(2026, 12, 16, 21, 58) }), build(411), privilege(410)])
     const r = row(w, 412)
@@ -168,6 +180,15 @@ describe('HistoryRegister', () => {
 describe('HistoryRegister styles', () => {
   const source = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'HistoryRegister.vue'), 'utf8')
   const style = source.slice(source.indexOf('<style'))
+
+  it('caps the hand column, so a long name is cut short and does not squeeze the entry beside it', () => {
+    const grid = style.match(/\.hist-line,[^{]*\{[^}]*grid-template-columns:([^;]+);/)?.[1] ?? style.match(/grid-template-columns:([^;]+);/)[1]
+    expect(grid).toMatch(/fit-content\(12rem\)/)
+    expect(grid).not.toMatch(/minmax\(0,\s*auto\)/)
+    const hand = style.match(/\.hist-hand\s*\{([^}]*)\}/)[1]
+    expect(hand).toMatch(/text-overflow:\s*ellipsis/)
+    expect(hand).toMatch(/overflow:\s*hidden/)
+  })
 
   it('has no side border, raw colour, literal radius or literal font size, and no press squeeze on the row', () => {
     expect(style).not.toMatch(/border-left/)
