@@ -451,7 +451,7 @@ describe.each(['HistoryEntryDetail.vue', 'HistoryMark.vue'])('%s styles', (file)
 describe('HistoryEntryDetail wrapping', () => {
   const source = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'HistoryEntryDetail.vue'), 'utf8')
   const style = source.slice(source.indexOf('<style'))
-  const rule = (selector) => style.match(new RegExp(`${selector.replace(/[.]/g, '\\.')}\\s*\\{([^}]*)\\}`))?.[1] ?? ''
+  const rule = (selector) => style.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([^}]*)\\}`))?.[1] ?? ''
 
   it('lets the wording and the raw record break anywhere, and scrolls the raw record inside its own box', () => {
     expect(rule('.hist-change dd')).toMatch(/overflow-wrap:\s*anywhere/)
