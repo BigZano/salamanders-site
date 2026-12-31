@@ -340,7 +340,10 @@ function inline(nodes, ic, atStart = false) {
     // Any other mark that starts with the character `out` ends with has a zero-width space before it: `*a***b**` is read as an
     // italic of `a**`, and the bold left over pairs with the next one, however far on. (After an escape it changes nothing.)
     const joint = out.at(-1)
-    out = isItalic && italic && piece.startsWith('*') ? out.slice(0, -1) + piece.slice(1) : out + (TOUCHING.includes(joint) && piece.startsWith(joint) ? ZWSP : '') + piece
+    out =
+      isItalic && italic && piece.startsWith('*')
+        ? out.slice(0, -1) + piece.slice(1)
+        : out + (TOUCHING.includes(joint) && piece.startsWith(joint) ? ZWSP : '') + piece
     if (isItalic) italic = piece.endsWith('*')
     else if (piece !== '') italic = false
     start = node.type === 'br' || (start && piece === '')
@@ -531,7 +534,10 @@ function scan(text, stack) {
     const first = m[0][0]
     if (first === '`') {
       const ticks = m[0][1] === '`' ? '``' : '`'
-      events.push({ at, end: at + ticks.length, stack: toggled(open, ticks), shuts: false, opens: true }, { at: end - ticks.length, end, stack: open, shuts: true, opens: false })
+      events.push(
+        { at, end: at + ticks.length, stack: toggled(open, ticks), shuts: false, opens: true },
+        { at: end - ticks.length, end, stack: open, shuts: true, opens: false },
+      )
     } else if (first === '\\') events.push({ at, end, stack: open, shuts: false, opens: false })
     else if (first !== '<') {
       let shuts = false
@@ -817,7 +823,16 @@ export function split(text, limit) {
     const parts = plan(rows, { cap: () => limit - width, maxSpecials: Infinity, repair: false })
     const needed = markWidth(parts.length)
     if (needed <= width) {
-      return parts.map((part, i) => marked(i + 1, parts.length, piecesOf(rows, part.from, part.to).map((row) => row.text + (row.eol ? '\n' : '')).join(''), part.from.off > 0))
+      return parts.map((part, i) =>
+        marked(
+          i + 1,
+          parts.length,
+          piecesOf(rows, part.from, part.to)
+            .map((row) => row.text + (row.eol ? '\n' : ''))
+            .join(''),
+          part.from.off > 0,
+        ),
+      )
     }
     width = needed
   }

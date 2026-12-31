@@ -53,7 +53,7 @@ export function pathBounds(d) {
   }
   let cx = 0
   let cy = 0
-  for (let i = 0; i < tokens.length; ) {
+  for (let i = 0; i < tokens.length;) {
     const cmd = tokens[i++]
     if (cmd === 'Z') continue
     if (cmd === 'M' || cmd === 'L') {
@@ -122,11 +122,7 @@ function skullGroup(size, x = 0, y = 0) {
   const paths = SKULL_OPS.map((op) => {
     const opacity = op.cls === 'skull-ember' ? EMBER_OPACITY : op.opacity
     return (
-      `<path d="${op.d}" fill="${flat(op.fill) ?? 'none'}"` +
-      attr('stroke', flat(op.stroke)) +
-      attr('stroke-width', op.sw) +
-      attr('opacity', opacity) +
-      '/>'
+      `<path d="${op.d}" fill="${flat(op.fill) ?? 'none'}"` + attr('stroke', flat(op.stroke)) + attr('stroke-width', op.sw) + attr('opacity', opacity) + '/>'
     )
   })
   return `<g transform="translate(${n(x + tx)} ${n(y + ty)}) scale(${Math.round(scale * 1e5) / 1e5})" stroke-linejoin="round" stroke-linecap="round">${paths.join('')}</g>`

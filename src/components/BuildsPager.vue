@@ -8,17 +8,9 @@ const emit = defineEmits(['update:page'])
 
 <template>
   <div v-if="pageCount > 1" class="pager">
-    <button class="pager-btn rm-fade" :disabled="page <= 1" @click="emit('update:page', page - 1)">
-      ‹ Prev
-    </button>
+    <button class="pager-btn rm-fade" :disabled="page <= 1" @click="emit('update:page', page - 1)">‹ Prev</button>
     <span class="pager-label">Page {{ page }} of {{ pageCount }}</span>
-    <button
-      class="pager-btn rm-fade"
-      :disabled="page >= pageCount"
-      @click="emit('update:page', page + 1)"
-    >
-      Next ›
-    </button>
+    <button class="pager-btn rm-fade" :disabled="page >= pageCount" @click="emit('update:page', page + 1)">Next ›</button>
   </div>
 </template>
 

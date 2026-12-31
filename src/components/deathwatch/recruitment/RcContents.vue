@@ -61,14 +61,7 @@ function toTop() {
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
       </summary>
       <nav class="rcc-list" aria-label="Contents">
-        <button
-          v-for="it in items"
-          :key="it.id"
-          type="button"
-          class="rcc-item"
-          :aria-current="it.id === current ? 'location' : undefined"
-          @click="jump(it.id)"
-        >
+        <button v-for="it in items" :key="it.id" type="button" class="rcc-item" :aria-current="it.id === current ? 'location' : undefined" @click="jump(it.id)">
           {{ it.label }}
         </button>
       </nav>

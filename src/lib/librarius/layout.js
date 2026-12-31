@@ -89,11 +89,7 @@ export function isArticle(message, nodes) {
   if (typeof message?.content !== 'string' || !Array.isArray(message.attachments)) {
     throw new TypeError('A message needs text content and a list of attachments.')
   }
-  return (
-    message.content.length >= ARTICLE_LENGTH ||
-    message.attachments.filter(isImage).length >= ARTICLE_IMAGES ||
-    hasHeading(nodes)
-  )
+  return message.content.length >= ARTICLE_LENGTH || message.attachments.filter(isImage).length >= ARTICLE_IMAGES || hasHeading(nodes)
 }
 
 const timeOf = (iso) => (typeof iso === 'string' ? Date.parse(iso) : NaN)
@@ -170,13 +166,7 @@ export function groupMessages(messages, articleOf = articleOfMessage) {
     if (i === 0) return { message, grouped: false }
     const before = messages[i - 1]
     const gap = timeOf(message.createdAt) - timeOf(before.createdAt)
-    const grouped =
-      message.authorId === before.authorId &&
-      gap >= 0 &&
-      gap <= GROUP_WINDOW_MS &&
-      !articles[i] &&
-      !articles[i - 1] &&
-      !message.replyTo
+    const grouped = message.authorId === before.authorId && gap >= 0 && gap <= GROUP_WINDOW_MS && !articles[i] && !articles[i - 1] && !message.replyTo
     return { message, grouped }
   })
 }
@@ -224,10 +214,17 @@ function needLength(max) {
 /** → the first line of a message as plain text, spoilers masked, white space collapsed, at most `max` characters. */
 export function excerpt(content, max = 120, { dialect = 'discord' } = {}) {
   needLength(max)
-  const text = plainText(previewNodes(parse(content, { dialect }))).replace(WHITE_SPACE, ' ').trim()
+  const text = plainText(previewNodes(parse(content, { dialect })))
+    .replace(WHITE_SPACE, ' ')
+    .trim()
   const characters = Array.from(text)
   if (characters.length <= max) return text
-  return characters.slice(0, max - 1).join('').trimEnd() + '…'
+  return (
+    characters
+      .slice(0, max - 1)
+      .join('')
+      .trimEnd() + '…'
+  )
 }
 
 /** → the excerpt of a message as the post page reads it: a reply of the site from its source in the extended dialect, else Discord's. */

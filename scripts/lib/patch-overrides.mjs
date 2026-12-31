@@ -10,7 +10,10 @@
  * Everything here is pure; the bake script does the I/O.
  */
 
-const squash = (s) => String(s ?? '').replace(/\s+/g, ' ').trim()
+const squash = (s) =>
+  String(s ?? '')
+    .replace(/\s+/g, ' ')
+    .trim()
 const same = (a, b) => squash(a) === squash(b)
 
 /**

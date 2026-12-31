@@ -246,7 +246,11 @@ async function open(store, token, id, around) {
   }
   beats.delete(store)
   const settling = settleFrom(store)
-  const found = await readOrRefuse(store, () => gen.post, () => api.getPost(token, id))
+  const found = await readOrRefuse(
+    store,
+    () => gen.post,
+    () => api.getPost(token, id),
+  )
   if (found === STALE) return false
   const lastRead = later(found.lastRead, store.post?.id === id ? store.post.lastRead : null)
   const anchor = around ?? lastRead
@@ -343,7 +347,11 @@ async function pollChanges(store, token) {
   const settling = settleFrom(store)
   let got
   try {
-    got = await readOrRefuse(store, () => gen.poll, () => api.getChanges(token, held.id, held.rev))
+    got = await readOrRefuse(
+      store,
+      () => gen.poll,
+      () => api.getChanges(token, held.id, held.rev),
+    )
   } catch (err) {
     return removed(store, err)
   }
@@ -385,7 +393,11 @@ async function pollChanges(store, token) {
   // The post's own facts (its title, whether it is locked, its count of replies), read again: only those are taken from the answer.
   let fresh
   try {
-    fresh = await readOrRefuse(store, () => gen.poll, () => api.getPost(token, held.id))
+    fresh = await readOrRefuse(
+      store,
+      () => gen.poll,
+      () => api.getPost(token, held.id),
+    )
   } catch (err) {
     return removed(store, err)
   }
@@ -481,7 +493,18 @@ function pickedIn(mentions, source) {
 function follow(store) {
   let f = follows.get(store)
   if (f === undefined) {
-    f = { timer: null, inFlight: null, token: null, asked: 0, changes: 0, after: new Map(), sentAt: new Map(), cutoff: new Map(), bodies: new Map(), retrying: new Map() }
+    f = {
+      timer: null,
+      inFlight: null,
+      token: null,
+      asked: 0,
+      changes: 0,
+      after: new Map(),
+      sentAt: new Map(),
+      cutoff: new Map(),
+      bodies: new Map(),
+      retrying: new Map(),
+    }
     follows.set(store, f)
   }
   return f
@@ -565,7 +588,11 @@ function ask(store, token) {
   let gone = false
   f.inFlight = (async () => {
     try {
-      const got = await readOrRefuse(store, () => gen.pending, () => api.getPending(token, postId))
+      const got = await readOrRefuse(
+        store,
+        () => gen.pending,
+        () => api.getPending(token, postId),
+      )
       if (got !== STALE) takePending(store, f, n, got)
     } catch (err) {
       // A post that is gone is the poll's to find, and to tell the page of: there is nothing more to ask about it.
@@ -738,7 +765,11 @@ export const useLibrarius = defineStore('librarius', {
     loadPosts(token) {
       return attempt(this, async () => {
         gen.posts++
-        const got = await readOrRefuse(this, () => gen.posts, () => api.listPosts(token))
+        const got = await readOrRefuse(
+          this,
+          () => gen.posts,
+          () => api.listPosts(token),
+        )
         if (got === STALE) return
         this.posts = got.posts
         takePeople(this, got)
@@ -805,7 +836,8 @@ export const useLibrarius = defineStore('librarius', {
     // only those it may ping; without the list, the ids the text mentions). The pictures it shows (upload:N, by the place upload() was
     // given) go with it. → the entry it is held under, sending; a refusal rejects (see queue()).
     async reply(token, input) {
-      if (!isObject(input) || typeof input.source !== 'string') throw new TypeError('reply takes { source, replyTo, pingReply, mentions }, with the source as text.')
+      if (!isObject(input) || typeof input.source !== 'string')
+        throw new TypeError('reply takes { source, replyTo, pingReply, mentions }, with the source as text.')
       const { source, replyTo = null } = input
       replyToOf(replyTo)
       const mentions = pickedIn(input.mentions, source)
@@ -856,7 +888,8 @@ export const useLibrarius = defineStore('librarius', {
         return Number.isInteger(err?.status) ? { status: err.status, error: err.message } : { status: 0, error: COPY.pictureFailed }
       }
       // A picture that arrives after a sign-out is no one's now.
-      if (typeof answer?.id !== 'string' || !PICTURE_ID.test(answer.id) || pictures.get(this)?.get(draftOf(postId, replyTo)) !== held) return { status: 0, error: COPY.pictureFailed }
+      if (typeof answer?.id !== 'string' || !PICTURE_ID.test(answer.id) || pictures.get(this)?.get(draftOf(postId, replyTo)) !== held)
+        return { status: 0, error: COPY.pictureFailed }
       held.ids[n - 1] = answer.id
       return { n, name: nameOf(file) }
     },

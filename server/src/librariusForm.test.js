@@ -100,7 +100,7 @@ const RE = {
   underline: /__((?:\\[\s\S]|[^\\])+?)__(?!_)/y,
   star: /\*(?=\S)((?:\*\*|\\[\s\S]|\s+(?:\\[\s\S]|[^\s*\\]|\*\*)|[^\s*\\])+?)\*(?!\*)/y,
   score: /\b_((?:__|\\[\s\S]|[^\\_])+?)_\b/y,
-  strike: /~~(?=\S)((?:\\[\s\S]|~(?!~)|[^\s~]|\s(?!~~))+?)~~/y,
+  strike: /~~(?=\S)((?:\\[\s\S]|~(?!~)|[^\s~\\]|\s(?!~~))+?)~~/y,
   spoiler: /\|\|([\s\S]+?)\|\|/y,
 }
 // The rules to try at a character. Where more than one matches (bold and italic at a `*`, underline and italic at a `_`), the longest
@@ -2227,6 +2227,20 @@ describe('toDiscord: what Discord shows of the spoilers of a reply that is cut',
     expect(hiddenOf('> ||ONE\n> two|| three')).toEqual({ ONE: 'all', two: 'all', three: 'none' })
     expect(hiddenOf('```\n||code||\n```\nafter')).toEqual({ code: 'none', after: 'none' })
     expect(hiddenOf('\\|\\|not\\|\\| `||code||` [t](<https://a.example/x||y>) ||HIDDEN||')).toEqual({ not: 'none', code: 'none', t: 'none', HIDDEN: 'all' })
+  })
+
+  // The strikethrough rule is simple-markdown's, to the character: its class leaves a backslash to the escape before it. With a
+  // class that took the backslash too, `\~` could be read two ways: a strike closed on an escaped tilde, which Discord's does
+  // not, and one that never closed took twice as long for each escape in it.
+  it('has a model whose strikethrough reads a backslash as an escape only, and gives up at once a strike that nothing closes', () => {
+    // `\~` is an escaped tilde: one `~` is left after it, the strike closes nowhere, and the spoiler is a spoiler.
+    expect(hiddenOf('~~a ||ONE\\~~ two||')).toEqual({ a: 'none', ONE: 'all', two: 'all' })
+    // With the tilde after it, the escape leaves a pair to close on.
+    expect(hiddenOf('~~a ||ONE\\~~~ two||')).toEqual({ a: 'none', ONE: 'none', two: 'none' })
+    // 28 escapes took the two-way reading about three seconds, and take this one no time that can be measured.
+    const started = performance.now()
+    expect(hiddenOf(`~~${'\\!'.repeat(28)} ||SECRET||`)).toEqual({ SECRET: 'all' })
+    expect(performance.now() - started).toBeLessThan(500)
   })
 
   it('has a model in which marks that touch pair as Discord pairs them, and a spoiler of a space pairs with itself', () => {

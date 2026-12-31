@@ -39,10 +39,17 @@ export async function writeFixture(dir) {
     col.files['assets.json'] = JSON.stringify(assets, null, 1)
     for (const [name, text] of Object.entries(col.files)) await writeFile(join(base, 'data', name), text)
   }
-  await writeFile(join(dir, 'collections.json'), JSON.stringify({
-    accolades: { tocThreadId: index.collections.accolades.tocThreadId },
-    ranks: { tocThreadId: index.collections.ranks.tocThreadId },
-  }, null, 2))
+  await writeFile(
+    join(dir, 'collections.json'),
+    JSON.stringify(
+      {
+        accolades: { tocThreadId: index.collections.accolades.tocThreadId },
+        ranks: { tocThreadId: index.collections.ranks.tocThreadId },
+      },
+      null,
+      2,
+    ),
+  )
   await writeFile(join(dir, 'link-fixes.json'), JSON.stringify(index.fixes, null, 2))
   // The legacy accolades sit beside the collections; the sentinel rides in a blurb so every leak check covers them too.
   index.legacy.accolades[0].blurb += ` ${SENTINEL}-legacy`

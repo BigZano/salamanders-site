@@ -43,10 +43,18 @@ export function heatOf(order, n, between = false) {
 // Kept as a constant, not an import of companies.json: that file is large prose.
 // rosterView.test.js checks the shared ones against it.
 export const SIGILS = {
-  'company-1': 'I', 'company-2': 'II', 'company-3': 'III', 'company-4': 'IV',
-  'company-5': 'V', 'company-6': 'VI', 'company-7': 'VII',
+  'company-1': 'I',
+  'company-2': 'II',
+  'company-3': 'III',
+  'company-4': 'IV',
+  'company-5': 'V',
+  'company-6': 'VI',
+  'company-7': 'VII',
   'venerable-dreadnoughts': 'VD',
-  forge: 'M', librarius: 'L', apothecarion: 'A', reclusiam: 'R',
+  forge: 'M',
+  librarius: 'L',
+  apothecarion: 'A',
+  reclusiam: 'R',
 }
 export const UNASSIGNED_SIGIL = '?'
 
@@ -94,7 +102,10 @@ function branchOf(b) {
   const lead = !b.head.vacant && members.length > 2 ? { rank: b.head.rank, members: members.slice(2) } : null
   const ladder = ladderOf(b.rows, aside, lead)
   return {
-    key: b.key, kind: b.kind, label: b.label, number: b.number ?? null,
+    key: b.key,
+    kind: b.kind,
+    label: b.label,
+    number: b.number ?? null,
     sigil: SIGILS[b.key] ?? '',
     count: (b.head.vacant ? 0 : members.length) + aside.length + countOf(b.rows),
     openable: ladder.length > 0,
@@ -130,7 +141,14 @@ export function buildRosterView(roster) {
   if (unassignedRows.length) {
     unassignedRows.forEach((r) => r.members.forEach((m) => note(m, 'unassigned')))
     if (unassignedRows.some((r) => r.members.some((m) => m.nameMismatch))) mismatch.push('unassigned')
-    unassigned = { key: 'unassigned', label: 'Unassigned', sigil: UNASSIGNED_SIGIL, count: countOf(unassignedRows), openable: true, ladder: ladderOf(unassignedRows, []) }
+    unassigned = {
+      key: 'unassigned',
+      label: 'Unassigned',
+      sigil: UNASSIGNED_SIGIL,
+      count: countOf(unassignedRows),
+      openable: true,
+      ladder: ladderOf(unassignedRows, []),
+    }
   }
 
   const held = roster.highCommand.filter((r) => r.members.length)

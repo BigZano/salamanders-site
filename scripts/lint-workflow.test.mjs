@@ -57,6 +57,18 @@ describe('lint workflow', () => {
     expect(workflow).not.toMatch(/bun run lint.*\|\|/)
   })
 
+  // The formatter's check is a step of the same job: one check, by the one name, says no to a lint error and to unformatted
+  // source alike.
+  it('checks the formatting in the same job, after installing, and never lets a failure pass', () => {
+    const format = stepOf('bun run format:check')
+    expect(format).toBeGreaterThan(stepOf('bun install --frozen-lockfile'))
+    expect(workflow.match(/bun run format:check/g)).toHaveLength(1)
+    expect(workflow).not.toMatch(/bun run format:check.*\|\|/)
+    // The check, never the write: a workflow that formatted the code would pass whatever it was given.
+    const runs = workflow.split('\n').filter((l) => /^\s*(?:- )?run:/.test(l))
+    expect(runs.filter((l) => /bun run format(?!:check)|prettier.*--write/.test(l))).toEqual([])
+  })
+
   it('does not put the git hooks in the runner’s checkout', () => {
     expect(workflow).toMatch(/HUSKY: '0'/)
   })
@@ -80,6 +92,17 @@ describe('deploy workflow', () => {
     expect(lint).toBeLessThan(deployStepOf('bun run build'))
   })
 
+  it('checks the formatting once, beside the lint, before it fetches the archive or builds', () => {
+    const format = deployStepOf('bun run format:check')
+    expect(deploy.match(/bun run format:check/g)).toHaveLength(1)
+    expect(format).toBeGreaterThan(deployStepOf('bun install --frozen-lockfile'))
+    expect(format).toBeLessThan(deployStepOf('seal-archive.mjs fetch'))
+    expect(format).toBeLessThan(deployStepOf('bun run build'))
+    expect(deploy).not.toMatch(/bun run format:check.*\|\|/)
+    const runs = deployLines.filter((l) => /^\s*(?:- )?run:/.test(l))
+    expect(runs.filter((l) => /bun run format(?!:check)|prettier.*--write/.test(l))).toEqual([])
+  })
+
   it('lints before it fetches the sealed archive, so a lint error costs seconds', () => {
     expect(deployStepOf('bun run lint')).toBeGreaterThan(-1)
     expect(deployStepOf('bun run lint')).toBeLessThan(deployStepOf('seal-archive.mjs fetch'))
@@ -97,6 +120,7 @@ describe('deploy workflow', () => {
     const [build, deployJob] = jobs.split(/^ {2}deploy:$/m)
     expect(build).toMatch(/^ {2}build:$/m)
     expect(build).toContain('bun run lint')
+    expect(build).toContain('bun run format:check')
     expect(deployJob).toMatch(/^ {4}needs: build$/m)
   })
 })
@@ -104,5 +128,30 @@ describe('deploy workflow', () => {
 describe('the lint script', () => {
   it('lints the whole tree and lets no warning through', () => {
     expect(scripts.lint).toBe('eslint . --max-warnings 0')
+  })
+})
+
+// What is formatted, and what is left as it was written, is .prettierignore's to say, so that an editor that formats on save
+// and these two scripts agree. The tests are left alone there: a table of cases reads best as rows.
+describe('the format scripts', () => {
+  const ignore = readFileSync(new URL('../.prettierignore', import.meta.url), 'utf8').split('\n').map((l) => l.trim())
+
+  it('check the whole tree, or write it', () => {
+    expect(scripts['format:check']).toBe('prettier --check .')
+    expect(scripts.format).toBe('prettier --write .')
+  })
+
+  it('leave the tests, the data and the documents as they were written', () => {
+    for (const left of ['**/*.test.js', '**/*.test.mjs', 'e2e/', 'src/test-utils/', 'src/data/', 'public/', '*.md', '*.json']) expect(ignore).toContain(left)
+  })
+
+  it('leave out no part of what ships: the site, the API and the scripts are all formatted', () => {
+    for (const line of ignore) expect(line).not.toMatch(/^(src|server|scripts)\/?(\*\*)?\/?$/)
+    expect(ignore.filter((l) => /^(src|server|scripts)\//.test(l)).sort()).toEqual(['src/components/archive/drakeSkull.js', 'src/components/archive/wrought.js', 'src/data/', 'src/test-utils/'])
+  })
+
+  it('pin the formatter to one version, so that an upgrade is a change someone made', () => {
+    const { devDependencies } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+    expect(devDependencies.prettier).toMatch(/^\d+\.\d+\.\d+$/)
   })
 })

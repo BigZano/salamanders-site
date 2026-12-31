@@ -40,7 +40,10 @@ function dropItem(store, id) {
 async function fetchPage(store, kind, token, before) {
   const then = gen[kind]
   try {
-    const got = await unlessStale(() => gen[kind], () => PAGE[kind](token, before))
+    const got = await unlessStale(
+      () => gen[kind],
+      () => PAGE[kind](token, before),
+    )
     return got === STALE ? null : { items: got.items, next: got.next ?? null }
   } finally {
     if (then === gen[kind]) store[kind].loading = false
@@ -107,14 +110,20 @@ export const useGallery = defineStore('gallery', {
 
     loadMine(token) {
       return attempt(this, async () => {
-        const got = await unlessStale(() => seq, () => api.listMine(token))
+        const got = await unlessStale(
+          () => seq,
+          () => api.listMine(token),
+        )
         if (got !== STALE) this.mine = got.items
       })
     },
 
     loadReview(token) {
       return attempt(this, async () => {
-        const got = await unlessStale(() => seq, () => api.listReview(token))
+        const got = await unlessStale(
+          () => seq,
+          () => api.listReview(token),
+        )
         if (got !== STALE) this.review = { items: got.items, sync: got.sync ?? null }
       })
     },
@@ -122,7 +131,10 @@ export const useGallery = defineStore('gallery', {
     /** Approvers only. The newest page of the audit log, replacing what was held. */
     loadEvents(token) {
       return attempt(this, async () => {
-        const got = await unlessStale(() => seq, () => api.listEvents(token, null))
+        const got = await unlessStale(
+          () => seq,
+          () => api.listEvents(token, null),
+        )
         if (got !== STALE) this.events = { items: got.events, next: got.next ?? null }
       })
     },
@@ -133,7 +145,10 @@ export const useGallery = defineStore('gallery', {
       // No cursor means the end of the log: asking without one would fetch the first page again.
       if (cursor === null) return
       await attempt(this, async () => {
-        const got = await unlessStale(() => seq, () => api.listEvents(token, cursor))
+        const got = await unlessStale(
+          () => seq,
+          () => api.listEvents(token, cursor),
+        )
         // The same page asked for twice, or a fresh first page that landed first, would add it a second time.
         if (got === STALE || this.events.next !== cursor) return
         this.events.items.push(...got.events)
@@ -144,7 +159,10 @@ export const useGallery = defineStore('gallery', {
     /** Approvers only. The taken-down pieces whose file can still be deleted for good. */
     loadTakedowns(token) {
       return attempt(this, async () => {
-        const got = await unlessStale(() => seq, () => api.listTakedowns(token))
+        const got = await unlessStale(
+          () => seq,
+          () => api.listTakedowns(token),
+        )
         if (got !== STALE) this.takedowns = got.items
       })
     },

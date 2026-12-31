@@ -90,7 +90,10 @@ watch(q, () => {
   clearTimeout(debounce)
   debounce = setTimeout(() => load(), 300)
 })
-watch(() => auth.member?.id, () => load())
+watch(
+  () => auth.member?.id,
+  () => load(),
+)
 
 const pairs = computed(() => pairStrikes(events.value))
 const byId = computed(() => new Map(events.value.map((e) => [e.id, e])))
@@ -105,8 +108,7 @@ const revoker = computed(() => !!corrections.privileges?.revoker)
 const me = computed(() => corrections.privileges?.id ?? auth.member?.id)
 const canRevert = (e) => e.subject === 'perk_correction' && e.action === 'created' && !pairs.value.struckBy.has(e.id)
 const canRevoke = (e) => revoker.value && e.actor.id !== me.value && e.actor.id !== '0'
-const canReinstate = (e) =>
-  revoker.value && e.subject === 'privilege' && e.action === 'revoked' && revocations.value.some((r) => r.id === e.snapshot?.id)
+const canReinstate = (e) => revoker.value && e.subject === 'privilege' && e.action === 'revoked' && revocations.value.some((r) => r.id === e.snapshot?.id)
 
 // ---- Actions ----
 // An action closes the open entry and reloads when the server takes it. When it refuses, the message goes to the entry or the
@@ -242,7 +244,14 @@ function endFlash() {
               {{ f.label }}
             </button>
           </div>
-          <input v-model="q" type="search" class="hist-search field-forge" maxlength="80" placeholder="Weapon, class, perk or build…" aria-label="Search history" />
+          <input
+            v-model="q"
+            type="search"
+            class="hist-search field-forge"
+            maxlength="80"
+            placeholder="Weapon, class, perk or build…"
+            aria-label="Search history"
+          />
         </div>
 
         <StatePanel v-if="error" kind="error" class="hist-error" :body="error" />

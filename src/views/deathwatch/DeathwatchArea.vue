@@ -227,9 +227,7 @@ watch(viewKey, async (key) => {
     padding: 1.6rem 1.25rem 1.25rem;
     border: 1px solid transparent;
     border-image: var(--dw-frame) 30 / 30px stretch;
-    background-image:
-      var(--dw-scan), var(--dw-grain),
-      linear-gradient(180deg, rgb(8 13 8 / 0.8), rgb(3 6 3 / 0.8));
+    background-image: var(--dw-scan), var(--dw-grain), linear-gradient(180deg, rgb(8 13 8 / 0.8), rgb(3 6 3 / 0.8));
     background-color: transparent;
     backdrop-filter: none;
     clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);

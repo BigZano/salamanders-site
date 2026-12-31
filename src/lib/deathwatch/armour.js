@@ -47,12 +47,48 @@ export const PAINT = {
 }
 
 const HM = [0.909, 3.9, 0.91, 4.54]
-const PAUL = ['Pauldrons', [], ['Left: the Deathwatch Pauldron.', 'Right: the color scheme of your Company of origin (see Company Heraldry).'], [1, 2], [13, 20]]
+const PAUL = [
+  'Pauldrons',
+  [],
+  ['Left: the Deathwatch Pauldron.', 'Right: the color scheme of your Company of origin (see Company Heraldry).'],
+  [1, 2],
+  [13, 20],
+]
 const WAR = ['Wargear', [], ['///CLASSIFIED///'], [3, 4], [47, 43]]
 const RG = 'Right: Watch Company Marking, depending on your Watch Company.'
-const helm = (a, b, t = 'Liberator Gold', lens = 'Mephiston Red') => ['Helm', [['Primary', a], ['Secondary', b], ['Tertiary', t], ['Lenses', lens]], ['Pattern: Mask Pattern.'], [0], [50, 7]]
-const chest = (bp, t = 'Liberator Gold') => ['Breastplate', [['Chest primary', 'Abaddon Black'], ['Chest tertiary', t], ['Backpack primary', bp]], [], [5, 6], [47, 20]]
-const hand = (c) => ['Gauntlets', [['Right primary', c], ['Right secondary', c]], ['Left: the Deathwatch Gauntlet.'], [7, 8], [7, 50]]
+const helm = (a, b, t = 'Liberator Gold', lens = 'Mephiston Red') => [
+  'Helm',
+  [
+    ['Primary', a],
+    ['Secondary', b],
+    ['Tertiary', t],
+    ['Lenses', lens],
+  ],
+  ['Pattern: Mask Pattern.'],
+  [0],
+  [50, 7],
+]
+const chest = (bp, t = 'Liberator Gold') => [
+  'Breastplate',
+  [
+    ['Chest primary', 'Abaddon Black'],
+    ['Chest tertiary', t],
+    ['Backpack primary', bp],
+  ],
+  [],
+  [5, 6],
+  [47, 20],
+]
+const hand = (c) => [
+  'Gauntlets',
+  [
+    ['Right primary', c],
+    ['Right secondary', c],
+  ],
+  ['Left: the Deathwatch Gauntlet.'],
+  [7, 8],
+  [7, 50],
+]
 const greave = (rows, left) => ['Greaves', rows, [left, RG], [9, 10], [74, 69]]
 
 // A specialist's armour: the helm and gauntlet in its own colour (wear), the backpack in its role colour (pack), the
@@ -80,7 +116,11 @@ export const SPECIALIST = [
     wear: 'Wraithbone',
     tert: 'Liberator Gold',
     pack: 'Abaddon Black',
-    greaves: [['Veteran Icon primary', 'Abaddon Black'], ['Veteran Icon secondary', 'Wraithbone'], ['Veteran Icon tertiary', 'Wraithbone']],
+    greaves: [
+      ['Veteran Icon primary', 'Abaddon Black'],
+      ['Veteran Icon secondary', 'Wraithbone'],
+      ['Veteran Icon tertiary', 'Wraithbone'],
+    ],
     left: 'Left: the Veteran Icon (plain pattern), skull and laurel in Wraithbone on Abaddon Black.',
   }),
   specialist({
@@ -93,7 +133,11 @@ export const SPECIALIST = [
     wear: 'Alaitoc Blue',
     tert: 'Liberator Gold',
     pack: 'Alaitoc Blue',
-    greaves: [['Veteran Icon primary', 'Alaitoc Blue'], ['Veteran Icon secondary', 'Averland Sunset'], ['Veteran Icon tertiary', 'Averland Sunset']],
+    greaves: [
+      ['Veteran Icon primary', 'Alaitoc Blue'],
+      ['Veteran Icon secondary', 'Averland Sunset'],
+      ['Veteran Icon tertiary', 'Averland Sunset'],
+    ],
     left: 'Left: the Veteran Icon (plain pattern), skull and laurel in Averland Sunset on Alaitoc Blue.',
   }),
   specialist({
@@ -106,7 +150,10 @@ export const SPECIALIST = [
     wear: 'White Scar',
     tert: 'Liberator Gold',
     pack: 'White Scar',
-    greaves: [['Fire Support Marking primary', 'White Scar'], ['Fire Support Marking secondary', 'Red']],
+    greaves: [
+      ['Fire Support Marking primary', 'White Scar'],
+      ['Fire Support Marking secondary', 'Red'],
+    ],
     left: 'Left: the Fire Support Marking (plain pattern), a red chevron on White Scar.',
   }),
   specialist({
@@ -134,16 +181,39 @@ export const STANDARD = [
     t: ['#e2ffd2', '#8fe068', '#2e6b1d'],
     hm: HM,
     L: [
-      ['Helm', [['Primary', 'Abaddon Black'], ['Tertiary', 'Silver'], ['Lenses', 'Mephiston Red']], ['Pattern: Mask Pattern.'], [0], [50, 7]],
+      [
+        'Helm',
+        [
+          ['Primary', 'Abaddon Black'],
+          ['Tertiary', 'Silver'],
+          ['Lenses', 'Mephiston Red'],
+        ],
+        ['Pattern: Mask Pattern.'],
+        [0],
+        [50, 7],
+      ],
       ['Pauldrons', [], ['Right: the color scheme of your Company of origin (see Company Heraldry).', 'Left: the Deathwatch Pauldron.'], [1, 2], [13, 20]],
       WAR,
     ],
     R: [
-      ['Breastplate', [['Chest primary', 'Abaddon Black'], ['Chest tertiary', 'Silver'], ['Backpack primary', 'Abaddon Black']], [], [5, 6], [47, 20]],
+      [
+        'Breastplate',
+        [
+          ['Chest primary', 'Abaddon Black'],
+          ['Chest tertiary', 'Silver'],
+          ['Backpack primary', 'Abaddon Black'],
+        ],
+        [],
+        [5, 6],
+        [47, 20],
+      ],
       ['Gauntlets', [['Right primary', 'Abaddon Black']], ['Left: the Deathwatch Gauntlet.'], [7, 8], [7, 50]],
       [
         'Greaves',
-        [['Primary', 'Abaddon Black'], ['Right secondary', 'Warpstone Glow']],
+        [
+          ['Primary', 'Abaddon Black'],
+          ['Right secondary', 'Warpstone Glow'],
+        ],
         [
           'Right: Greaves Pattern, Warpstone Glow flames on Abaddon Black.',
           'Both greave icon slots follow your company scheme or your specialist role (see Company Heraldry).',
@@ -170,7 +240,12 @@ const SERGEANT = {
   L: [
     [
       'Helm',
-      [['Primary', 'Khorne Red'], ['Secondary', 'White Scar'], ['Tertiary', 'Liberator Gold'], ['Lenses', 'Liberator Gold']],
+      [
+        ['Primary', 'Khorne Red'],
+        ['Secondary', 'White Scar'],
+        ['Tertiary', 'Liberator Gold'],
+        ['Lenses', 'Liberator Gold'],
+      ],
       ['Pattern: Mask Pattern.'],
       [0],
       [50, 7],
@@ -217,7 +292,16 @@ const watchSpecialist = ({ name, who, onSpecialist, img, spr, ico, t, primary, s
     t,
     L: [helm(primary, secondary, 'Liberator Gold', 'Liberator Gold'), PAUL, ['Wargear', [], ['///CLASSIFIED///'], [3], [47, 43]]],
     R: [
-      ['Breastplate', [['Chest primary', 'Abaddon Black'], ['Chest tertiary', 'Liberator Gold']], [`Backpack: ${own}`], [5, 6], [47, 20]],
+      [
+        'Breastplate',
+        [
+          ['Chest primary', 'Abaddon Black'],
+          ['Chest tertiary', 'Liberator Gold'],
+        ],
+        [`Backpack: ${own}`],
+        [5, 6],
+        [47, 20],
+      ],
       ['Gauntlets', [], [`Right: ${own}`, 'Left: the Deathwatch Gauntlet.'], [7, 8], [7, 50]],
       SERGEANT.R[2],
     ],

@@ -69,20 +69,21 @@ const fmt = (d) => new Date(d).toLocaleDateString()
     <StatePanel v-else-if="!access.reporter" kind="gate" class="r-gate" body="Reports are open to XVIIIth Legion members." />
 
     <template v-if="access?.reporter">
-      <RouterLink v-if="access.reviewer || access.admin" to="/reports/review" class="ilink r-review-link">
-        Open the review queue →
-      </RouterLink>
+      <RouterLink v-if="access.reviewer || access.admin" to="/reports/review" class="ilink r-review-link"> Open the review queue → </RouterLink>
 
       <p v-if="sent" class="r-sent" role="status">Report #{{ sent }} filed. A Reclusiarch has been notified.</p>
 
       <form class="panel-forge r-form" @submit.prevent="submit">
-        <label>Member being reported <span class="req">*</span>
+        <label
+          >Member being reported <span class="req">*</span>
           <input v-model="form.reportedMember" class="field-forge" maxlength="200" required />
         </label>
-        <label>When did it happen?
+        <label
+          >When did it happen?
           <input v-model="form.incidentDate" class="field-forge" type="date" />
         </label>
-        <label>Where did it happen? <span class="req">*</span>
+        <label
+          >Where did it happen? <span class="req">*</span>
           <select v-model="form.medium" class="field-forge" required>
             <option value="" disabled>Choose…</option>
             <option value="text">Discord text channel</option>
@@ -91,13 +92,16 @@ const fmt = (d) => new Date(d).toLocaleDateString()
             <option value="other">Somewhere else</option>
           </select>
         </label>
-        <label v-if="form.medium === 'other'">Where? <span class="req">*</span>
+        <label v-if="form.medium === 'other'"
+          >Where? <span class="req">*</span>
           <input v-model="form.mediumOther" class="field-forge" maxlength="200" required />
         </label>
-        <label>Anyone else present?
+        <label
+          >Anyone else present?
           <input v-model="form.witnesses" class="field-forge" maxlength="1000" placeholder="Names, if it was a private interaction" />
         </label>
-        <label>What happened? <span class="req">*</span>
+        <label
+          >What happened? <span class="req">*</span>
           <textarea v-model="form.description" class="field-forge" rows="7" maxlength="4000" required />
         </label>
 
@@ -108,8 +112,8 @@ const fmt = (d) => new Date(d).toLocaleDateString()
 
         <div v-if="involvesReclusiarch" class="r-bypass surface">
           <p>
-            Reports involving a Reclusiarch go straight to High Command's official form. Nothing is saved here.
-            The form opens pre-filled with what you've written; check it and submit it there.
+            Reports involving a Reclusiarch go straight to High Command's official form. Nothing is saved here. The form opens pre-filled with what you've
+            written; check it and submit it there.
           </p>
           <a class="btn-ember btn-md" :href="officialLink" target="_blank" rel="noopener">Open the official form</a>
         </div>

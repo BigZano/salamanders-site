@@ -15,7 +15,10 @@ const shown = computed(() => props.parts ?? markParts(props.text, props.q))
 </script>
 
 <template>
-  <template v-for="(p, i) in shown" :key="i"><mark v-if="p.hit" class="hist-mark">{{ p.t }}</mark><template v-else>{{ p.t }}</template></template>
+  <template v-for="(p, i) in shown" :key="i"
+    ><mark v-if="p.hit" class="hist-mark">{{ p.t }}</mark
+    ><template v-else>{{ p.t }}</template></template
+  >
 </template>
 
 <style scoped>

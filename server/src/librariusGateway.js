@@ -119,6 +119,8 @@ const needDelay = (value, name) => {
   }
 }
 
+// Kept on one line, so that the Stryker comment covers all of it.
+// prettier-ignore
 // Stryker disable next-line BlockStatement: a message that is not JSON reads as null, or as undefined; the reader takes both for a message with no op
 const parse = (data) => { try { return JSON.parse(data) } catch { return null } }
 
@@ -156,7 +158,11 @@ function socketAddress(base) {
   else throw new TypeError('A gateway address must be of the ws or wss scheme.')
   const host = encodeURIComponent(url.hostname)
   const port = url.port === '' ? '' : `:${encodeURIComponent(url.port)}`
-  const path = url.pathname.split('/').map((segment) => encodeURIComponent(segment)).join('/').replace(/\/+$/, '')
+  const path = url.pathname
+    .split('/')
+    .map((segment) => encodeURIComponent(segment))
+    .join('/')
+    .replace(/\/+$/, '')
   return `${scheme}${host}${port}${path}${QUERY}`
 }
 
@@ -453,11 +459,7 @@ export function createGateway({
     try {
       await Promise.race([new Promise((resolve) => resolve(onDispatch(t, d))), tooLong])
     } catch (err) {
-      fault(
-        err === TIMED_OUT
-          ? `A Librarius gateway handler took too long on ${t}.`
-          : `The Librarius gateway could not handle ${t}: ${words(err)}`,
-      )
+      fault(err === TIMED_OUT ? `A Librarius gateway handler took too long on ${t}.` : `The Librarius gateway could not handle ${t}: ${words(err)}`)
     } finally {
       timers.clearTimeout(timer)
     }

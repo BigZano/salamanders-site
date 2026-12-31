@@ -218,7 +218,8 @@ export function createOutbox({ store, webhook, discord, form = DEFAULT_FORM, gui
   for (const name of STORE_METHODS) if (typeof store?.[name] !== 'function') throw new TypeError(`store.${name} must be a function.`)
   for (const name of ['send', 'edit', 'remove']) if (typeof webhook?.[name] !== 'function') throw new TypeError(`webhook.${name} must be a function.`)
   if (!isId(webhook.id)) throw new TypeError('webhook.id must be a Discord id.')
-  for (const name of ['setArchived', 'deleteMessage', 'messagesAfter']) if (typeof discord?.[name] !== 'function') throw new TypeError(`discord.${name} must be a function.`)
+  for (const name of ['setArchived', 'deleteMessage', 'messagesAfter'])
+    if (typeof discord?.[name] !== 'function') throw new TypeError(`discord.${name} must be a function.`)
   if (!FORMS.includes(form)) throw new TypeError('form must be "v2" or "plain".')
   if (!isId(guildId)) throw new TypeError('guildId must be a Discord id.')
   if (typeof now !== 'function') throw new TypeError('now must be a function.')
@@ -496,7 +497,14 @@ export function createOutbox({ store, webhook, discord, form = DEFAULT_FORM, gui
     const uploadsOf = async () => (held ??= await heldUploads(entry, p))
     progress.images ??= (await uploadsOf()).map((upload, i) => ({ ref: i + 1, name: pictureName(i + 1, upload.contentType) }))
     const { images } = progress
-    const options = (partIds) => ({ form: useForm, authorId: entry.authorId, replyTo: p.replyTo, siteUrl: p.siteUrl, images, thread: { urlBase: urlBase(p.postId), partIds } })
+    const options = (partIds) => ({
+      form: useForm,
+      authorId: entry.authorId,
+      replyTo: p.replyTo,
+      siteUrl: p.siteUrl,
+      images,
+      thread: { urlBase: urlBase(p.postId), partIds },
+    })
     const filesOf = async (built) => {
       if (built.files.length === 0) return []
       const uploads = await uploadsOf()
@@ -510,7 +518,8 @@ export function createOutbox({ store, webhook, discord, form = DEFAULT_FORM, gui
     const n = plan.parts.length
     // Every part is built and checked before the first is sent: a reply that cannot go fails before any of it is in Discord.
     for (const built of plan.parts) bodyOf(useForm, built, p)
-    if (progress.webhookId !== undefined && progress.webhookId !== webhook.id) await startOver(entry, ctx, (landedIds) => toDiscord(p.source, options(landedIds)).parts)
+    if (progress.webhookId !== undefined && progress.webhookId !== webhook.id)
+      await startOver(entry, ctx, (landedIds) => toDiscord(p.source, options(landedIds)).parts)
     const known = progress.parts.map((part) => part.id)
     for (const built of plan.parts.slice(known.length)) await filesOf(built)
     for (let index = known.length; index < n; index++) {
@@ -534,10 +543,20 @@ export function createOutbox({ store, webhook, discord, form = DEFAULT_FORM, gui
       }
       await save(entry)
       // A block of Discord's is noted, with the pause it may have caused, as any other is: the reply is stored without its links, and a restart must still know.
-      if (blocked) await store.noteBlock(entry.id, { event: { action: 'blocked', postId: p.postId, messageId: known[0], note: 'links' }, hold: pause === null ? undefined : { pausedUntil: pause } })
+      if (blocked)
+        await store.noteBlock(entry.id, {
+          event: { action: 'blocked', postId: p.postId, messageId: known[0], note: 'links' },
+          hold: pause === null ? undefined : { pausedUntil: pause },
+        })
     }
     const [head] = progress.parts
-    const attachments = parseMessage({ id: head.id, channel_id: p.postId, type: 0, author: { id: entry.authorId }, attachments: progress.parts.flatMap((part) => part.attachments) }).attachments
+    const attachments = parseMessage({
+      id: head.id,
+      channel_id: p.postId,
+      type: 0,
+      author: { id: entry.authorId },
+      attachments: progress.parts.flatMap((part) => part.attachments),
+    }).attachments
     const done = await store.finishSend(entry.id, {
       message: {
         id: head.id,
@@ -556,13 +575,24 @@ export function createOutbox({ store, webhook, discord, form = DEFAULT_FORM, gui
       },
       partIds: known,
       uploadIds: p.uploads,
-      event: { action: 'send', postId: p.postId, messageId: head.id, note: `${n} ${n === 1 ? 'part' : 'parts'}${progress.linked === false ? ', no links' : ''}` },
+      event: {
+        action: 'send',
+        postId: p.postId,
+        messageId: head.id,
+        note: `${n} ${n === 1 ? 'part' : 'parts'}${progress.linked === false ? ', no links' : ''}`,
+      },
     })
     if (done.stored) return
     // Nothing is stored. With no list of lost parts the post is not stored, and the reply is failed (what landed is removed with
     // it); a part that was deleted in Discord meanwhile takes the reply with it, and the rest of it is removed.
     if (done.gone === null) throw new Refusal(COPY.threadGone)
-    return purge(entry, ctx, known[0], known.filter((id) => !done.gone.includes(id)), PART_DELETED)
+    return purge(
+      entry,
+      ctx,
+      known[0],
+      known.filter((id) => !done.gone.includes(id)),
+      PART_DELETED,
+    )
   }
 
   /**
@@ -575,7 +605,11 @@ export function createOutbox({ store, webhook, discord, form = DEFAULT_FORM, gui
     const progress = progressOf(entry)
     const old = progress.parts.map((part) => part.id)
     if (progress.inflight !== null) {
-      const found = await lookup(ctx, partsFor(old)[progress.inflight].text, { hook: progress.webhookId, startedAt: progress.inflightAt ?? now() - LOOK_FALLBACK_MS, settleAt: (progress.inflightAt ?? 0) + LOOK_WAIT_MS })
+      const found = await lookup(ctx, partsFor(old)[progress.inflight].text, {
+        hook: progress.webhookId,
+        startedAt: progress.inflightAt ?? now() - LOOK_FALLBACK_MS,
+        settleAt: (progress.inflightAt ?? 0) + LOOK_WAIT_MS,
+      })
       if (found !== null) old.push(found.id)
     }
     for (const id of old) await once(entry, `bot:${id}`, () => botDelete(ctx, id))
@@ -622,10 +656,14 @@ export function createOutbox({ store, webhook, discord, form = DEFAULT_FORM, gui
     // ends for good before then has removed nothing, so the restore finds every part where it was; a removal that fails for good is the
     // delete's, and leaves the edit done. The delete names the reply (replyId), which its key does not, so that an end for good of it is told with the reply.
     const surplus = existing.slice(wanted)
-    const queue = surplus.length === 0 ? [] : [{ kind: 'delete', messageKey: surplus[0], payload: { postId: p.postId, partIds: surplus, webhookId: message.webhookId, replyId: message.id } }]
+    const queue =
+      surplus.length === 0
+        ? []
+        : [{ kind: 'delete', messageKey: surplus[0], payload: { postId: p.postId, partIds: surplus, webhookId: message.webhookId, replyId: message.id } }]
     let done
     try {
-      for (let i = 0; i < Math.min(existing.length, wanted); i++) await once(entry, `edit:${existing[i]}`, () => editCall(ctx, existing[i], body(plan.parts[i])))
+      for (let i = 0; i < Math.min(existing.length, wanted); i++)
+        await once(entry, `edit:${existing[i]}`, () => editCall(ctx, existing[i], body(plan.parts[i])))
       for (let index = known.length; index < wanted; index++) {
         // A part that is new carries no file: placement() of the new text is the old one, so no picture falls in it.
         const built = toDiscord(source, options(known)).parts[index]
@@ -652,7 +690,14 @@ export function createOutbox({ store, webhook, discord, form = DEFAULT_FORM, gui
       return purge(entry, ctx, message.id, known, PART_DELETED)
     }
     // Not stored: a part was deleted in Discord while the edit was on its way, or the message is gone. The reply goes, all of it, with the parts the edit added.
-    if (!done.stored) return purge(entry, ctx, message.id, known.filter((id) => !done.gone.includes(id)), PART_DELETED)
+    if (!done.stored)
+      return purge(
+        entry,
+        ctx,
+        message.id,
+        known.filter((id) => !done.gone.includes(id)),
+        PART_DELETED,
+      )
   }
 
   async function runDelete(entry, ctx) {
@@ -689,7 +734,8 @@ export function createOutbox({ store, webhook, discord, form = DEFAULT_FORM, gui
     if (entry.kind === 'edit' && entry.payload.restore !== true && (entry.touched === true || entry.attempts > 0)) {
       queue.push({ kind: 'edit', messageKey: entry.messageKey, payload: { postId, mentions: [], restore: true } })
     }
-    if (landed.length > 0) queue.push({ kind: 'delete', messageKey: landed[0], payload: { postId, partIds: landed, webhookId: entry.payload.progress.webhookId } })
+    if (landed.length > 0)
+      queue.push({ kind: 'delete', messageKey: landed[0], payload: { postId, partIds: landed, webhookId: entry.payload.progress.webhookId } })
     return queue
   }
 
@@ -716,12 +762,21 @@ export function createOutbox({ store, webhook, discord, form = DEFAULT_FORM, gui
     const messageState = state === 'blocked' ? 'blocked' : null
     return async () => {
       const strays = await straysOf(entry)
-      await store.outboxSet(entry.id, { state, error, messageState, queue, hold, event: { ...event, postId: entry.payload.postId, messageId: entry.kind === 'send' ? null : entry.messageKey } })
+      await store.outboxSet(entry.id, {
+        state,
+        error,
+        messageState,
+        queue,
+        hold,
+        event: { ...event, postId: entry.payload.postId, messageId: entry.kind === 'send' ? null : entry.messageKey },
+      })
       const removed = new Set(entry.payload.progress?.done)
       const left = strays.filter((id) => !removed.has(`remove:${id}`))
       if (left.length > 0) {
         const { postId, replyId } = entry.payload
-        report(`the delete ${entry.id} ended for good (${error}), so these parts${replyId === undefined ? '' : ` of the reply ${replyId}`} in post ${postId} may still be in Discord, for a moderator to remove: ${left.join(', ')}.`)
+        report(
+          `the delete ${entry.id} ended for good (${error}), so these parts${replyId === undefined ? '' : ` of the reply ${replyId}`} in post ${postId} may still be in Discord, for a moderator to remove: ${left.join(', ')}.`,
+        )
         const one = left.length === 1
         tellModerators(
           entry.id,
@@ -755,7 +810,13 @@ export function createOutbox({ store, webhook, discord, form = DEFAULT_FORM, gui
     // Anything else may pass: tried again after a wait, and failed when the waits are used up. That holds for what is not of
     // Discord's too (the store failing under this entry): an entry that fails again and again is not tried for ever.
     const attempts = entry.attempts + 1
-    if (attempts > LADDER_MS.length) return fail(entry, err instanceof WebhookError || err instanceof Upstream ? `Discord did not take this ${NOUN[entry.kind]}. Try again in a little while.` : COPY.unsendable)
+    if (attempts > LADDER_MS.length)
+      return fail(
+        entry,
+        err instanceof WebhookError || err instanceof Upstream
+          ? `Discord did not take this ${NOUN[entry.kind]}. Try again in a little while.`
+          : COPY.unsendable,
+      )
     const nextAt = now() + LADDER_MS[attempts - 1]
     // Stryker disable next-line StringLiteral: what is stored is for the owner to read
     return () => store.outboxSet(entry.id, { state: 'pending', attempts, nextAt, error: describe(err) })
@@ -772,7 +833,13 @@ export function createOutbox({ store, webhook, discord, form = DEFAULT_FORM, gui
     if (err.blocked) {
       // The pause the block may have caused is written with it, in one transaction.
       const pause = noteBlockAt(now())
-      return endFor(entry, 'blocked', `Discord blocked this ${NOUN[entry.kind]}.`, { action: 'blocked', note: entry.kind }, pause === null ? undefined : { pausedUntil: pause })
+      return endFor(
+        entry,
+        'blocked',
+        `Discord blocked this ${NOUN[entry.kind]}.`,
+        { action: 'blocked', note: entry.kind },
+        pause === null ? undefined : { pausedUntil: pause },
+      )
     }
     if (err.status === 429) {
       const nextAt = now() + err.retryAfterMs

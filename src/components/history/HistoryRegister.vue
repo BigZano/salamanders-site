@@ -52,7 +52,9 @@ const WORDING_WIDTHS = [62, 48, 71, 40, 66, 54, 45]
       <section v-for="d in days" :key="d.events[0].id" class="hist-day">
         <h2 class="hist-day-h">
           <span class="hist-day-date">{{ dayLong(d.day) }}</span>
-          <span class="hist-day-wd">{{ weekday(d.day) }}<template v-if="near(d.day)">, {{ near(d.day) }}</template></span>
+          <span class="hist-day-wd"
+            >{{ weekday(d.day) }}<template v-if="near(d.day)">, {{ near(d.day) }}</template></span
+          >
           <span class="hist-day-n">{{ d.events.length }} {{ d.events.length === 1 ? 'entry' : 'entries' }}</span>
         </h2>
         <ol class="hist-rows">
@@ -75,17 +77,28 @@ const WORDING_WIDTHS = [62, 48, 71, 40, 66, 54, 45]
               <span class="hist-no" :aria-label="`Entry ${e.id}`">{{ e.id }}</span>
               <span class="hist-time">{{ clock(e.createdAt) }}</span>
               <span class="hist-entry">
-                <b><HistoryMark :text="parts.get(e.id).what" :q="q" /></b> {{ parts.get(e.id).did }}<span v-if="parts.get(e.id).rest" class="hist-rest"><HistoryMark :text="parts.get(e.id).rest" :q="q" /></span>
+                <b><HistoryMark :text="parts.get(e.id).what" :q="q" /></b> {{ parts.get(e.id).did
+                }}<span v-if="parts.get(e.id).rest" class="hist-rest"><HistoryMark :text="parts.get(e.id).rest" :q="q" /></span>
               </span>
               <span class="hist-hand"><HistoryMark :text="e.actor.username" :q="q" /></span>
               <span class="hist-kind" :data-subject="e.subject">{{ KIND[e.subject] }}</span>
             </button>
 
-            <a v-if="pairs.strikes.has(e.id)" class="hist-ref" :href="`#entry-${pairs.strikes.get(e.id)}`" @click.prevent="emit('jump', pairs.strikes.get(e.id))">
+            <a
+              v-if="pairs.strikes.has(e.id)"
+              class="hist-ref"
+              :href="`#entry-${pairs.strikes.get(e.id)}`"
+              @click.prevent="emit('jump', pairs.strikes.get(e.id))"
+            >
               strikes entry {{ pairs.strikes.get(e.id) }} <span aria-hidden="true">↓</span>
             </a>
             <span v-else-if="e.action === 'reverted'" class="hist-ref">strikes an earlier entry</span>
-            <a v-if="pairs.struckBy.has(e.id)" class="hist-ref" :href="`#entry-${pairs.struckBy.get(e.id)}`" @click.prevent="emit('jump', pairs.struckBy.get(e.id))">
+            <a
+              v-if="pairs.struckBy.has(e.id)"
+              class="hist-ref"
+              :href="`#entry-${pairs.struckBy.get(e.id)}`"
+              @click.prevent="emit('jump', pairs.struckBy.get(e.id))"
+            >
               struck by entry {{ pairs.struckBy.get(e.id) }} <span aria-hidden="true">↑</span>
             </a>
 

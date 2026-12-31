@@ -23,9 +23,7 @@ const NOTES = {
   expired: 'Sign in again to see the notable server members.',
 }
 // Once the server has answered, a section of cards it had none for is left out, not shown as a heading over nothing.
-const sections = computed(() =>
-  props.company.sections.filter((s) => !s.notables || props.notablesState !== 'ready' || props.notables?.length),
-)
+const sections = computed(() => props.company.sections.filter((s) => !s.notables || props.notablesState !== 'ready' || props.notables?.length))
 
 // Characters in a member's write-up (everything after the name). Sets the
 // card's share of its row (--bio), so longer bios get more width instead of
@@ -72,12 +70,7 @@ function initials(name) {
 
         <template v-if="s.notables">
           <div v-if="notablesState === 'ready'" class="notables" :data-count="notables.length">
-            <div
-              v-for="(m, j) in notables"
-              :key="j"
-              class="member panel-forge"
-              :style="{ '--bio': bioLength(m) }"
-            >
+            <div v-for="(m, j) in notables" :key="j" class="member panel-forge" :style="{ '--bio': bioLength(m) }">
               <div class="member-head">
                 <span class="avatar">{{ initials(m[0]) }}</span>
                 <p class="member-name">{{ m[0] }}</p>
@@ -121,11 +114,7 @@ function initials(name) {
   font-weight: 700;
   font-size: var(--text-lg);
   color: var(--color-gold);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-gold) 14%, transparent),
-    color-mix(in srgb, var(--color-gold) 3%, transparent)
-  );
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-gold) 14%, transparent), color-mix(in srgb, var(--color-gold) 3%, transparent));
   border: 1px solid color-mix(in srgb, var(--color-gold) 35%, transparent);
   clip-path: polygon(15% 0, 85% 0, 100% 50%, 85% 100%, 15% 100%, 0 50%);
 }

@@ -59,7 +59,10 @@ for (let i = 1; i <= JOBS; i++) {
   const started = performance.now()
   const answer = await scan({ rules: [[source]], texts: [TEXT] })
   const took = Math.round(performance.now() - started)
-  check(answer === null && took <= REFUSED_WITHIN_MS, `job ${i} was refused (answer ${answer === null ? 'null' : 'NOT null'}) in ${took} ms (at most ${REFUSED_WITHIN_MS})`)
+  check(
+    answer === null && took <= REFUSED_WITHIN_MS,
+    `job ${i} was refused (answer ${answer === null ? 'null' : 'NOT null'}) in ${took} ms (at most ${REFUSED_WITHIN_MS})`,
+  )
 }
 
 check(children.length === JOBS, `each job had a child of its own: ${children.length} children (pids ${children.map((c) => c.pid).join(', ')})`)

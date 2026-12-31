@@ -66,7 +66,18 @@ const profile = computed(() => {
     <div v-else class="dw-scroll">
       <table class="dw-table">
         <thead>
-          <tr><th>#</th><th class="l">Operative</th><th>MVP</th><th>Kills</th><th>Special</th><th>Revives</th><th>Incaps</th><th title="Kills per incap">K/D</th><th>Seeds</th><th class="l">Class</th></tr>
+          <tr>
+            <th>#</th>
+            <th class="l">Operative</th>
+            <th>MVP</th>
+            <th>Kills</th>
+            <th>Special</th>
+            <th>Revives</th>
+            <th>Incaps</th>
+            <th title="Kills per incap">K/D</th>
+            <th>Seeds</th>
+            <th class="l">Class</th>
+          </tr>
         </thead>
         <tbody>
           <tr v-for="(p, i) in R.pl" :key="p.n" :class="medal(p) < 4 ? `m${medal(p)}` : ''">
@@ -83,7 +94,11 @@ const profile = computed(() => {
             <td>{{ kd(p.k, p.i) }}</td>
             <td>{{ p.g }}</td>
             <td class="l">
-              <span v-if="mainClass(p).length > 1" :title="mainClass(p).join(', ')">{{ mainClass(p).map((c) => c.slice(0, 4)).join(' / ') }}</span>
+              <span v-if="mainClass(p).length > 1" :title="mainClass(p).join(', ')">{{
+                mainClass(p)
+                  .map((c) => c.slice(0, 4))
+                  .join(' / ')
+              }}</span>
               <span v-else>{{ mainClass(p)[0] ?? '–' }}</span>
             </td>
           </tr>
@@ -108,7 +123,9 @@ const profile = computed(() => {
       <div class="dw-chips">
         <template v-if="profile.home">
           <span class="dw-chip accent">{{ profile.home.co }} Company</span>
-          <span class="dw-chip"><RouterLink class="dw-link" :to="to.team(profile.home.id)">{{ profile.home.n }}</RouterLink></span>
+          <span class="dw-chip"
+            ><RouterLink class="dw-link" :to="to.team(profile.home.id)">{{ profile.home.n }}</RouterLink></span
+          >
         </template>
         <span v-else class="dw-chip">Guest only</span>
         <span v-if="R.kia.has(player)" class="dw-chip down">KIA{{ R.kia.get(player) ? ` W${R.kia.get(player)}` : '' }}</span>
@@ -124,19 +141,48 @@ const profile = computed(() => {
           <span class="dw-tile-value">{{ profile.p ? mvpText(profile.p.mvp) : '–' }}</span>
           <span class="dw-tile-note">{{ profile.p ? `Rank ${profile.rank} of ${R.pl.length}` : 'home missions only' }}</span>
         </div>
-        <div class="dw-tile"><p class="dw-tile-label">Kills</p><span class="dw-tile-value">{{ num(profile.A.k) }}</span></div>
-        <div class="dw-tile"><p class="dw-tile-label">Special</p><span class="dw-tile-value">{{ profile.A.s }}</span></div>
-        <div class="dw-tile"><p class="dw-tile-label">Melee</p><span class="dw-tile-value">{{ num(profile.A.me) }}</span></div>
-        <div class="dw-tile"><p class="dw-tile-label">Ranged</p><span class="dw-tile-value">{{ num(profile.A.ra) }}</span></div>
-        <div class="dw-tile"><p class="dw-tile-label">Items</p><span class="dw-tile-value">{{ profile.A.it }}</span></div>
-        <div class="dw-tile"><p class="dw-tile-label">Revives</p><span class="dw-tile-value">{{ profile.A.v }}</span></div>
-        <div class="dw-tile"><p class="dw-tile-label">Incaps</p><span class="dw-tile-value">{{ profile.A.i }}</span></div>
-        <div class="dw-tile"><p class="dw-tile-label">K/D</p><span class="dw-tile-value">{{ kd(profile.A.k, profile.A.i) }}</span></div>
-        <div class="dw-tile"><p class="dw-tile-label">Gene-Seeds</p><span class="dw-tile-value">{{ profile.A.g }}</span></div>
+        <div class="dw-tile">
+          <p class="dw-tile-label">Kills</p>
+          <span class="dw-tile-value">{{ num(profile.A.k) }}</span>
+        </div>
+        <div class="dw-tile">
+          <p class="dw-tile-label">Special</p>
+          <span class="dw-tile-value">{{ profile.A.s }}</span>
+        </div>
+        <div class="dw-tile">
+          <p class="dw-tile-label">Melee</p>
+          <span class="dw-tile-value">{{ num(profile.A.me) }}</span>
+        </div>
+        <div class="dw-tile">
+          <p class="dw-tile-label">Ranged</p>
+          <span class="dw-tile-value">{{ num(profile.A.ra) }}</span>
+        </div>
+        <div class="dw-tile">
+          <p class="dw-tile-label">Items</p>
+          <span class="dw-tile-value">{{ profile.A.it }}</span>
+        </div>
+        <div class="dw-tile">
+          <p class="dw-tile-label">Revives</p>
+          <span class="dw-tile-value">{{ profile.A.v }}</span>
+        </div>
+        <div class="dw-tile">
+          <p class="dw-tile-label">Incaps</p>
+          <span class="dw-tile-value">{{ profile.A.i }}</span>
+        </div>
+        <div class="dw-tile">
+          <p class="dw-tile-label">K/D</p>
+          <span class="dw-tile-value">{{ kd(profile.A.k, profile.A.i) }}</span>
+        </div>
+        <div class="dw-tile">
+          <p class="dw-tile-label">Gene-Seeds</p>
+          <span class="dw-tile-value">{{ profile.A.g }}</span>
+        </div>
       </div>
       <div class="dw-chips">
         <span class="dw-tile-label">Classes</span>
-        <span v-for="[c, x] in profile.classes" :key="c" class="dw-chip">{{ c }}<b>×{{ x }}</b></span>
+        <span v-for="[c, x] in profile.classes" :key="c" class="dw-chip"
+          >{{ c }}<b>×{{ x }}</b></span
+        >
       </div>
       <h2 class="dw-plaque">Missions</h2>
       <p v-if="notes" class="dw-sub">
@@ -146,7 +192,19 @@ const profile = computed(() => {
         <table class="dw-table">
           <thead>
             <tr>
-              <th class="l">Mission</th><th class="l">Kill Team</th><th class="l">Class</th><th>Kills</th><th>Special</th><th>Melee</th><th>Ranged</th><th>Items</th><th>Dmg taken</th><th>Incaps</th><th>Revives</th><th>Seed</th><th>Score</th>
+              <th class="l">Mission</th>
+              <th class="l">Kill Team</th>
+              <th class="l">Class</th>
+              <th>Kills</th>
+              <th>Special</th>
+              <th>Melee</th>
+              <th>Ranged</th>
+              <th>Items</th>
+              <th>Dmg taken</th>
+              <th>Incaps</th>
+              <th>Revives</th>
+              <th>Seed</th>
+              <th>Score</th>
             </tr>
           </thead>
           <tbody>

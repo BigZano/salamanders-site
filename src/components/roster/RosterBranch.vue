@@ -71,7 +71,12 @@ function collapse() {
   }
   // A snapped close (Collapse all) or reduced motion (0.01ms) has nothing to wait for.
   const ms = (d) => parseFloat(d) * (d.trim().endsWith('ms') ? 1 : 1000)
-  if (getComputedStyle(el).transitionDuration.split(',').every((d) => ms(d) < 1)) return done()
+  if (
+    getComputedStyle(el)
+      .transitionDuration.split(',')
+      .every((d) => ms(d) < 1)
+  )
+    return done()
   const onEnd = (e) => {
     if (e.target === el && e.propertyName === 'grid-template-rows') done()
   }
@@ -155,7 +160,17 @@ function onBeforeMatch() {
 
       <div class="rs-tail">
         <span :title="`${branch.count} members`">{{ branch.count }}</span>
-        <svg v-if="branch.openable" class="rs-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg
+          v-if="branch.openable"
+          class="rs-chev"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
           <path d="M3 6l5 5 5-5" />
         </svg>
       </div>
@@ -210,8 +225,12 @@ function onBeforeMatch() {
   animation: rs-flash 1.4s var(--ease-forge);
 }
 @keyframes rs-flash {
-  0% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-gold) 70%, transparent); }
-  100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-gold) 0%, transparent); }
+  0% {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-gold) 70%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-gold) 0%, transparent);
+  }
 }
 
 .rs-bar {
@@ -233,21 +252,13 @@ function onBeforeMatch() {
   font-weight: 700;
   font-size: var(--text-base);
   color: var(--color-gold);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-gold) 16%, transparent),
-    color-mix(in srgb, var(--color-gold) 3%, transparent)
-  );
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-gold) 16%, transparent), color-mix(in srgb, var(--color-gold) 3%, transparent));
   clip-path: polygon(15% 0, 85% 0, 100% 50%, 85% 100%, 15% 100%, 0 50%);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold) 40%, transparent);
 }
 .rs-panel[data-open] .rs-sigil {
   color: var(--color-whitehot);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-ember) 28%, transparent),
-    color-mix(in srgb, var(--color-gold) 5%, transparent)
-  );
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-ember) 28%, transparent), color-mix(in srgb, var(--color-gold) 5%, transparent));
 }
 .rs-title {
   margin: 0;

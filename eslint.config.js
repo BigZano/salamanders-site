@@ -3,7 +3,7 @@ import vue from 'eslint-plugin-vue'
 import globals from 'globals'
 
 // The linter looks for mistakes, not for style: ESLint's recommended rules, and the Vue plugin's "essential" set (errors in a
-// template or a component, none of its layout rules). Nothing here formats code; a formatter is a later piece of work.
+// template or a component, none of its layout rules). Nothing here formats code: Prettier does that (`bun run format`).
 // `bun run lint` runs it with no warnings allowed, so a rule is either on, and an error, or off.
 const NODE_SIDE = ['server/**', 'scripts/**', 'e2e/**', '*.config.js', '*.config.mjs', 'vitest.setup.js']
 const TESTS = ['**/*.test.js', '**/*.test.mjs', 'e2e/tests/**', 'src/test-utils/**']

@@ -83,6 +83,7 @@ milestones.
 bun run dev        # the site, at http://localhost:5173
 bun run test       # the whole test suite
 bun run lint       # ESLint: mistakes, not formatting
+bun run format     # Prettier: writes the source the way the check wants it
 bun run build      # a production build
 bun run dev:lan    # the site on your network, to open on your phone
 ```
@@ -97,10 +98,20 @@ bun run dev:lan    # the site on your network, to open on your phone
 
 ## Code style
 
-`bun run lint` runs ESLint, and the **Lint** check runs it on every pull request. It looks for mistakes (a name that is
-never used, a key given twice, an error in a template), not for formatting; the rules, and why some are off, are in
-`eslint.config.js`. Nothing formats the code yet, so for the rest follow what the code already does, and a reviewer will
-point it out:
+Two tools check it, and the **Lint** check runs both on every pull request:
+
+- `bun run lint` runs ESLint. It looks for mistakes (a name that is never used, a key given twice, an error in a
+  template), not for formatting; the rules, and why some are off, are in `eslint.config.js`.
+- `bun run format` runs Prettier and writes the files; `bun run format:check` only says which files it would change.
+  It formats the source that ships: the site (`src/`), the API (`server/src/`), the scripts and the config files, as
+  JavaScript, Vue and CSS. It leaves the tests alone, so lay a table of cases out as rows if that reads best, and it
+  leaves the data and the documents alone too; the list is `.prettierignore`. Where a statement must keep its shape,
+  put `// prettier-ignore` on the line above it and say why.
+
+One commit reformatted the whole tree. `git blame` skips it on GitHub; for your own machine, run
+`git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
+
+For the rest follow what the code already does, and a reviewer will point it out:
 
 - Vue components use `<script setup>`.
 - Plain JavaScript, no TypeScript, and single quotes.
@@ -122,7 +133,7 @@ request is squashed (see Review and merge), so get it right. Small branches are 
 - **On `git commit`** the hook checks that no archive files, raw Discord exports, Deathwatch tracker backups or copies
   of the guild's member list are staged, and runs the tests. It is quick. Do not skip it: it is the only local check that stops them being
   committed.
-- **On `git push`** the hook also runs a 2-second check of the Librarius on Bun, the linter, builds the site, checks its
+- **On `git push`** the hook also runs a 2-second check of the Librarius on Bun, the linter and the formatter's check, builds the site, checks its
   Content-Security-Policy and runs coverage, which the maintainers call the full gate. It runs the `bun` on your PATH
   (the one you installed in One-time setup) and stops with a message if there is none. That can take several minutes.
   Passing it is **not** required to merge, and CI does not run it. If it is too slow, fails on code you did not touch, or you are pushing work in progress, push with
@@ -154,13 +165,13 @@ you contribute, GitHub holds your first checks until a maintainer lets them run,
 | No archive files, raw Discord exports, Deathwatch tracker backups or copies of the member list committed | The commit hook and **PR check** |
 | The tests pass | The commit hook and **PR check** |
 | The production build works | **PR check** |
-| No lint errors (`bun run lint`) | The push hook, the **Lint** check, and the deploy: a push to `main` with a lint error is not deployed |
+| No lint errors (`bun run lint`), and the source that ships is formatted (`bun run format:check`) | The push hook, the **Lint** check, and the deploy: a push to `main` that fails either is not deployed |
 | 100% coverage on the gated units | The push hook on your machine, and nowhere else. Optional: not part of CI, not required to merge, skippable with `--no-verify` |
 | Mutation testing on the lines a piece of work changed | The maintainers, once, when the work is finished (`bun run test:mutation:changed`). Not part of CI or of either hook |
 | `main` cannot be deleted or force-pushed, except by an admin | A repository rule |
 | Only the maintainers merge | You have no write access to the original repo |
 | No real names, handles or ids | **Review only**: a maintainer reads the diff |
-| Branch prefix, `type(scope): subject` titles, formatting and the rest of the code style | **Review only** |
+| Branch prefix, `type(scope): subject` titles, the layout of the tests and the rest of the code style | **Review only** |
 | Phone check, `DESIGN.md` rules | **Review only** |
 
 A green check does not mean your pull request is free of real values. Nothing automatic looks for real names, handles

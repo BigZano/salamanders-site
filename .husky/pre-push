@@ -1,6 +1,7 @@
 # Legion Archive merge gate: first the Librarius's AutoMod smoke check on Bun (about 2 seconds: a regular expression over its
 # time budget must leave no child process running, which only Bun can show, so the suite cannot), then the linter (ESLint,
-# some seconds: mistakes it can read off the source, see eslint.config.js; it formats nothing), then the build and its
+# some seconds: mistakes it can read off the source, see eslint.config.js) and the formatter's check (Prettier, some seconds
+# too: it checks the source that ships, see .prettierignore, and writes nothing; `bun run format` writes), then the build and its
 # Content-Security-Policy (they are quick, and the one dist they make is what the archive scan reads below), then the whole
 # suite, then 100% coverage on the gated units, then (locally, where the plaintext exists) a build scan against real-content
 # sentinels. Mutation testing is not part of it: it runs once, when a piece of work is finished, on the lines that work
@@ -15,6 +16,7 @@ if ! command -v bun >/dev/null 2>&1; then
 fi
 bun server/src/librariusRegexSmoke.js || exit 1
 bun run lint || exit 1
+bun run format:check || exit 1
 bun run build >/dev/null && node scripts/check-csp.mjs dist || exit 1
 bun run test || exit 1
 bun run test:coverage || exit 1

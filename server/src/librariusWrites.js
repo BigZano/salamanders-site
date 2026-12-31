@@ -157,7 +157,19 @@ export function siteBase(url) {
  */
 export const mayDelete = (verdict, authorId) => verdict.read === true && (authorId === verdict.user.id || verdict.manageMessages === true)
 
-export function createLibrariusWrites({ store, guild, roster, outbox, limits, guildId, forumId, form = DEFAULT_FORM, siteUrl, now = Date.now, newKey = randomUUID }) {
+export function createLibrariusWrites({
+  store,
+  guild,
+  roster,
+  outbox,
+  limits,
+  guildId,
+  forumId,
+  form = DEFAULT_FORM,
+  siteUrl,
+  now = Date.now,
+  newKey = randomUUID,
+}) {
   if (!FORMS.includes(form)) throw new RangeError('form must be "v2" or "plain".')
   const site = siteBase(siteUrl)
   const postUrl = (postId) => `${site}/reliquarium/librarius/${postId}`
@@ -175,7 +187,9 @@ export function createLibrariusWrites({ store, guild, roster, outbox, limits, gu
 
   /** → whether a member may read the forum, by Discord's rules, from the facts of the guild and the member's roles. */
   const mayRead = (facts, member) =>
-    canRead(permissionsIn({ guildId, ownerId: facts.ownerId, roles: facts.roles, overwrites: facts.overwrites, memberId: member.id, memberRoleIds: member.roles }))
+    canRead(
+      permissionsIn({ guildId, ownerId: facts.ownerId, roles: facts.roles, overwrites: facts.overwrites, memberId: member.id, memberRoleIds: member.roles }),
+    )
 
   /**
    * → { mentions } or { refusal }: the ids of `asked` (the people picked for a mention) that are members of the roster (`people`,
@@ -252,7 +266,12 @@ export function createLibrariusWrites({ store, guild, roster, outbox, limits, gu
     const outcome = await checked(
       verdict,
       postId,
-      { source: body.source, replyTo: target === null ? null : { authorId: target.authorId, url: target.url }, mentions: picked.mentions, uploads: body.uploads },
+      {
+        source: body.source,
+        replyTo: target === null ? null : { authorId: target.authorId, url: target.url },
+        mentions: picked.mentions,
+        uploads: body.uploads,
+      },
       { form, ownUploadIds: held, authorId: verdict.user.id, siteUrl: postUrl(postId) },
     )
     if (outcome.refusal) return outcome.refusal
@@ -316,7 +335,8 @@ export function createLibrariusWrites({ store, guild, roster, outbox, limits, gu
     if (refusal) return refusal
     if (message.authorId !== verdict.user.id) return reply(403, { error: COPY.notAuthor })
     const { layout } = message
-    if (message.origin !== 'site' || !isObject(layout) || !Array.isArray(layout.images) || typeof message.source !== 'string') return reply(403, { error: OUTBOX_COPY.notSite })
+    if (message.origin !== 'site' || !isObject(layout) || !Array.isArray(layout.images) || typeof message.source !== 'string')
+      return reply(403, { error: OUTBOX_COPY.notSite })
     const may = mayNotWrite(verdict, COPY.cantEdit) ?? lockedFor(post, verdict)
     if (may !== null) return may
     if (message.state === 'sending') return reply(409, { error: COPY.busy })
@@ -332,7 +352,8 @@ export function createLibrariusWrites({ store, guild, roster, outbox, limits, gu
     // The message's own pictures are the only ones an edit can hold, so they are what `uploads` must say, or leave unsaid.
     const names = layout.images.map((image) => image.name)
     const replied = isObject(layout.replyTo) ? layout.replyTo : null
-    if (body.uploads !== undefined && body.uploads !== null && JSON.stringify(body.uploads) !== JSON.stringify(names)) return reply(400, { error: OUTBOX_COPY.pictures })
+    if (body.uploads !== undefined && body.uploads !== null && JSON.stringify(body.uploads) !== JSON.stringify(names))
+      return reply(400, { error: OUTBOX_COPY.pictures })
 
     const people = await roster.members({ roles: true })
     const picked = await pickedMentions(body.mentions, people)
@@ -352,7 +373,12 @@ export function createLibrariusWrites({ store, guild, roster, outbox, limits, gu
 
     const taken = limits.take('edit', verdict.user.id)
     if (!taken.ok) return slowDown(taken)
-    await store.enqueueOutbox({ kind: 'edit', messageKey: message.id, authorId: verdict.user.id, payload: { postId: message.postId, source: clean.source, mentions: clean.mentions } })
+    await store.enqueueOutbox({
+      kind: 'edit',
+      messageKey: message.id,
+      authorId: verdict.user.id,
+      payload: { postId: message.postId, source: clean.source, mentions: clean.mentions },
+    })
     outbox?.kick()
     return reply(202, { pending: { key: message.id, state: 'sending' } })
   }
@@ -407,7 +433,13 @@ export function createLibrariusWrites({ store, guild, roster, outbox, limits, gu
 
       const taken = limits.take('upload', verdict.user.id)
       if (!taken.ok) return slowDown(taken)
-      const added = await store.addUpload({ authorId: verdict.user.id, name: `picture.${EXTENSIONS[type]}`, contentType: type, bytes, maxHeldBytes: MAX_HELD_BYTES })
+      const added = await store.addUpload({
+        authorId: verdict.user.id,
+        name: `picture.${EXTENSIONS[type]}`,
+        contentType: type,
+        bytes,
+        maxHeldBytes: MAX_HELD_BYTES,
+      })
       // The store holds nothing past the cap, and says so by giving no id.
       if (added === null) return reply(413, { error: COPY.tooManyHeld })
       return reply(201, { id: added.id })

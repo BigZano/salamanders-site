@@ -113,7 +113,9 @@ watch(
         </div>
         <div v-else-if="shownPhase === 'shut'" key="shut" class="dwb-say">
           <p class="dwb-big">The gate stays shut</p>
-          <p class="dwb-text">Your clearance is not on record. Access is held by the XVIIIth Legion, its Emissaries, the Deathwatch and those the Watch Commander has cleared.</p>
+          <p class="dwb-text">
+            Your clearance is not on record. Access is held by the XVIIIth Legion, its Emissaries, the Deathwatch and those the Watch Commander has cleared.
+          </p>
           <RouterLink class="dwb-back" to="/companies">Return to the companies</RouterLink>
         </div>
         <div v-else-if="shownPhase === 'signin'" key="signin" class="dwb-say">
@@ -140,7 +142,9 @@ watch(
               <i v-else class="no">withheld</i>
             </li>
           </ol>
-          <p class="dwb-ident">Ident <b>{{ operator }}</b></p>
+          <p class="dwb-ident">
+            Ident <b>{{ operator }}</b>
+          </p>
         </div>
       </Transition>
     </div>
@@ -161,8 +165,7 @@ watch(
   --dwb-no: #e0705a; /* refused */
   color: var(--dw-ink);
   background:
-    var(--dw-scan),
-    radial-gradient(circle at 50% 34%, rgb(40 80 30 / 0.35), transparent 32%),
+    var(--dw-scan), radial-gradient(circle at 50% 34%, rgb(40 80 30 / 0.35), transparent 32%),
     radial-gradient(ellipse at 50% 45%, rgb(12 22 11 / 0.88), rgb(2 4 2 / 0.88) 72%);
   /* A touch see-through (0.88): the site's volcano and ash still faintly behind, as everywhere on the site. On the
      window, not on this box (which runs under the footer), so the glow stays behind the seal however tall the
@@ -286,7 +289,9 @@ watch(
 }
 .dwb-net {
   margin: 0;
-  font: 500 0.72rem / 1.4 ui-monospace, monospace;
+  font:
+    500 0.72rem / 1.4 ui-monospace,
+    monospace;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--dw-muted);
@@ -350,7 +355,9 @@ watch(
   margin-top: 0.2rem;
 }
 .dwb-small {
-  font: 500 0.75rem / 1.4 ui-monospace, monospace;
+  font:
+    500 0.75rem / 1.4 ui-monospace,
+    monospace;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: color-mix(in oklab, var(--dw-accent) 60%, var(--dw-muted));
@@ -373,7 +380,9 @@ watch(
   padding: 0;
   list-style: none;
   text-align: left;
-  font: 500 clamp(0.78rem, 1.9vw, 0.9rem) / 1.3 ui-monospace, monospace;
+  font:
+    500 clamp(0.78rem, 1.9vw, 0.9rem) / 1.3 ui-monospace,
+    monospace;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -438,7 +447,9 @@ watch(
   padding-top: 0.6rem;
   border-top: 1px dashed var(--dw-line-2);
   text-align: left;
-  font: 500 0.72rem / 1.4 ui-monospace, monospace;
+  font:
+    500 0.72rem / 1.4 ui-monospace,
+    monospace;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--dw-muted);

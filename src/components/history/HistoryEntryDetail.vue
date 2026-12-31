@@ -126,9 +126,10 @@ watch(
         <dd v-if="diff" class="hist-was">
           <template v-for="(r, i) in wasRuns" :key="i"
             ><template v-if="i">{{ ' ' }}</template
-            ><del v-if="r.changed"><HistoryMark v-if="r.parts" :parts="r.parts" /><template v-else>{{ r.text }}</template></del
-            ><HistoryMark v-else-if="r.parts" :parts="r.parts" /><template v-else>{{ r.text }}</template
-          ></template>
+            ><del v-if="r.changed"
+              ><HistoryMark v-if="r.parts" :parts="r.parts" /><template v-else>{{ r.text }}</template></del
+            ><HistoryMark v-else-if="r.parts" :parts="r.parts" /><template v-else>{{ r.text }}</template></template
+          >
         </dd>
         <dd v-else class="hist-was hist-gone"><HistoryMark :text="was" :q="q" /></dd>
       </template>
@@ -137,9 +138,10 @@ watch(
         <dd v-if="diff">
           <template v-for="(r, i) in nowRuns" :key="i"
             ><template v-if="i">{{ ' ' }}</template
-            ><ins v-if="r.changed"><HistoryMark v-if="r.parts" :parts="r.parts" /><template v-else>{{ r.text }}</template></ins
-            ><HistoryMark v-else-if="r.parts" :parts="r.parts" /><template v-else>{{ r.text }}</template
-          ></template>
+            ><ins v-if="r.changed"
+              ><HistoryMark v-if="r.parts" :parts="r.parts" /><template v-else>{{ r.text }}</template></ins
+            ><HistoryMark v-else-if="r.parts" :parts="r.parts" /><template v-else>{{ r.text }}</template></template
+          >
         </dd>
         <dd v-else-if="gone" class="hist-nothing">removed</dd>
         <dd v-else><HistoryMark :text="now" :q="q" /></dd>
@@ -156,7 +158,9 @@ watch(
         <dt>See</dt>
         <dd class="hist-see">
           <a v-if="strikesId !== null" :href="`#entry-${strikesId}`" @click.prevent="emit('jump', strikesId)">Entry {{ strikesId }}, which this one strikes</a>
-          <a v-if="struckById !== null" :href="`#entry-${struckById}`" @click.prevent="emit('jump', struckById)">Entry {{ struckById }}, which strikes this one</a>
+          <a v-if="struckById !== null" :href="`#entry-${struckById}`" @click.prevent="emit('jump', struckById)"
+            >Entry {{ struckById }}, which strikes this one</a
+          >
           <span v-if="strikesUnknown">Strikes an earlier entry</span>
         </dd>
       </template>

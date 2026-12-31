@@ -4,7 +4,10 @@
 // pairs (about 500 words against 500) the page marks every word as changed rather than freeze while it works.
 const MAX_PAIRS = 250_000
 
-const words = (s) => String(s || '').split(/\s+/).filter(Boolean)
+const words = (s) =>
+  String(s || '')
+    .split(/\s+/)
+    .filter(Boolean)
 const changed = (list) => list.map((t) => ({ t, same: false }))
 
 /** Two lists of { t, same }: the old wording and the new, each word marked as kept or changed. */

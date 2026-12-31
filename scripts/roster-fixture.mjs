@@ -23,8 +23,41 @@ const GUILD = '1322056087792521269'
 const OUT = new URL('../src/data/roster.fixture.json', import.meta.url)
 const FETCHED_AT = '2026-01-01T12:00:00.000Z'
 
-const FIRST = ['Aurelian', 'Cassivel', 'Drusus', 'Evander', 'Fabrian', 'Galen', 'Hadrian', 'Ignatius', 'Justin', 'Kaelen', 'Lucan', 'Marcian', 'Nerius', 'Octavian', 'Perrin', 'Quintus']
-const LAST = ['Ashgrave', 'Brandt', 'Cinder', 'Dross', 'Emberly', 'Flint', 'Garrow', 'Holt', 'Ironside', 'Jorrik', 'Kestrel', 'Lowe', 'Marrow', 'Nightshade', 'Oakheart']
+const FIRST = [
+  'Aurelian',
+  'Cassivel',
+  'Drusus',
+  'Evander',
+  'Fabrian',
+  'Galen',
+  'Hadrian',
+  'Ignatius',
+  'Justin',
+  'Kaelen',
+  'Lucan',
+  'Marcian',
+  'Nerius',
+  'Octavian',
+  'Perrin',
+  'Quintus',
+]
+const LAST = [
+  'Ashgrave',
+  'Brandt',
+  'Cinder',
+  'Dross',
+  'Emberly',
+  'Flint',
+  'Garrow',
+  'Holt',
+  'Ironside',
+  'Jorrik',
+  'Kestrel',
+  'Lowe',
+  'Marrow',
+  'Nightshade',
+  'Oakheart',
+]
 
 const co = (n) => L.COMPANIES[n - 1].roleId
 const cmd = (n) => L.COMPANIES[n - 1].commandRoleIds[0]

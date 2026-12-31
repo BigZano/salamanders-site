@@ -71,7 +71,17 @@ const COPY = {
 
 const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v)
 
-export function createCommand({ discord, store, guildId, repliesOn, siteUrl = SITE_URL, timers = { setTimeout, clearTimeout }, now = Date.now, deadlineMs = 1500, log = console.error }) {
+export function createCommand({
+  discord,
+  store,
+  guildId,
+  repliesOn,
+  siteUrl = SITE_URL,
+  timers = { setTimeout, clearTimeout },
+  now = Date.now,
+  deadlineMs = 1500,
+  log = console.error,
+}) {
   for (const name of ['applicationCommands', 'createMessageCommand', 'interactionCallback']) {
     if (typeof discord?.[name] !== 'function') throw new TypeError(`discord.${name} must be a function.`)
   }
@@ -81,7 +91,8 @@ export function createCommand({ discord, store, guildId, repliesOn, siteUrl = SI
   if (!isId(guildId)) throw new TypeError('guildId must be a Discord id.')
   if (typeof repliesOn !== 'function') throw new TypeError('repliesOn must be a function.')
   if (typeof now !== 'function') throw new TypeError('now must be a function.')
-  if (!Number.isSafeInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > MAX_DEADLINE_MS) throw new RangeError(`deadlineMs must be a whole number of milliseconds from 1 to ${MAX_DEADLINE_MS}.`)
+  if (!Number.isSafeInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > MAX_DEADLINE_MS)
+    throw new RangeError(`deadlineMs must be a whole number of milliseconds from 1 to ${MAX_DEADLINE_MS}.`)
   if (typeof log !== 'function') throw new TypeError('log must be a function.')
   const site = siteBase(siteUrl)
   // What READY goes by: whether the replies were on when the command was made.
@@ -187,7 +198,12 @@ export function createCommand({ discord, store, guildId, repliesOn, siteUrl = SI
       content = (await within(lookup)) ?? fallbackFor(d, messageId)
     }
     try {
-      await discord.interactionCallback(d.id, d.token, { type: CHANNEL_MESSAGE, data: { content, flags: EPHEMERAL, allowed_mentions: { parse: [] } } }, { timeoutMs: callbackTimeout(cameAt) })
+      await discord.interactionCallback(
+        d.id,
+        d.token,
+        { type: CHANNEL_MESSAGE, data: { content, flags: EPHEMERAL, allowed_mentions: { parse: [] } } },
+        { timeoutMs: callbackTimeout(cameAt) },
+      )
     } catch (err) {
       // Stryker disable next-line StringLiteral: as above
       say(`the answer could not be sent: ${describe(err, { secret: d.token })}`)

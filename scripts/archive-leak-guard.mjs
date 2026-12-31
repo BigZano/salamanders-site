@@ -20,20 +20,13 @@ const BLOCKED = [
 // Deathwatch tracker data. Real names live only in the server's database; what can carry them out of it is the
 // Manage pages' "Download backup" file (the old site made the same one), the old site's data file and rolling
 // backups, its config (the old shared passwords) and the .7z archives it was handed over in.
-const DEATHWATCH_BLOCKED = [
-  /(^|\/)deathwatch-(backup|data)[^/]*\.json$/i,
-  /(^|\/)data-backup\//i,
-  /(^|\/)config\.php$/i,
-  /\.7z$/i,
-]
+const DEATHWATCH_BLOCKED = [/(^|\/)deathwatch-(backup|data)[^/]*\.json$/i, /(^|\/)data-backup\//i, /(^|\/)config\.php$/i, /\.7z$/i]
 // The guild's member list (who holds the member role). The server asks Discord for it live; a copy of it must
 // never be committed again, from the sync that used to write it or by hand.
 const MEMBER_LIST_BLOCKED = [/(^|\/)discord-members[^/]*\.json$/i]
 // JSON-key signatures of a raw Discord export, assembled so this file never
 // contains them literally.
-const SIGNATURES = ['guild' + '_id', 'mention' + '_roles', 'available' + '_tags', 'applied' + '_tags', 'permission' + '_overwrites'].map(
-  (k) => '"' + k + '":',
-)
+const SIGNATURES = ['guild' + '_id', 'mention' + '_roles', 'available' + '_tags', 'applied' + '_tags', 'permission' + '_overwrites'].map((k) => '"' + k + '":')
 // A Kill Team document's keys (roster, killed, killed-week). Any backup or data file carries all three, so two
 // is already a dump, however the file was renamed.
 const KILL_TEAM_KEYS = ['r' + 'o', 'k' + 'i', 'k' + 'w'].map((k) => '"' + k + '":')
@@ -76,10 +69,7 @@ function git(args) {
 }
 
 function run(mode) {
-  const list =
-    mode === '--staged'
-      ? git(['diff', '--cached', '--name-only', '-z', '--diff-filter=ACMR'])
-      : git(['ls-files', '-z'])
+  const list = mode === '--staged' ? git(['diff', '--cached', '--name-only', '-z', '--diff-filter=ACMR']) : git(['ls-files', '-z'])
   const paths = list.toString('utf8').split('\0').filter(Boolean)
   const known = knownAssetHashes()
   const problems = []

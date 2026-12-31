@@ -1,4 +1,4 @@
-# What an editor should do without being told. It matches the code as it is; nothing formats the code yet.
+# What an editor should do without being told. It matches the code as it is, and as Prettier writes it (.prettierrc.json).
 root = true
 
 [*]

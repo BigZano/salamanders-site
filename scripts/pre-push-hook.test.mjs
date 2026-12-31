@@ -46,6 +46,15 @@ describe('pre-push hook', () => {
     expect(hook.match(/bun run lint/g)).toHaveLength(1)
   })
 
+  it('checks the formatting right after the lint, and before the build', () => {
+    const format = at('bun run format:check')
+    expect(lines[format]).toBe('bun run format:check || exit 1')
+    expect(format).toBe(at('bun run lint') + 1)
+    expect(format).toBeLessThan(at('bun run build'))
+    // It checks; it does not write: a push must not change the files it is pushing.
+    expect(lines.filter((line) => /bun run format(?!:check)|prettier.*--write/.test(line))).toEqual([])
+  })
+
   it('runs no mutation testing', () => {
     expect(lines.filter((line) => /mutation|stryker/i.test(line))).toEqual([])
   })

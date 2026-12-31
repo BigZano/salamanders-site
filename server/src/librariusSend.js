@@ -265,7 +265,7 @@ function wordsOf(s) {
   const start = new Int32Array(s.length).fill(-1)
   const end = new Int32Array(s.length)
   // Stryker disable next-line EqualityOperator: at the end of the text there is no character, so one place further reads nothing
-  for (let i = 0; i < s.length; ) {
+  for (let i = 0; i < s.length;) {
     const size = s.codePointAt(i) > 0xffff ? 2 : 1
     if (isWord(s.slice(i, i + size))) start.fill(inWord(start, i - 1) ? start[i - 1] : i, i, i + size)
     i += size
@@ -578,7 +578,10 @@ function indexed(keywords) {
     else node.next = childrenOf(longer, to)
     return node
   }
-  const root = childrenOf(keywords.map((_, j) => j), 0)
+  const root = childrenOf(
+    keywords.map((_, j) => j),
+    0,
+  )
   return { keywords, root, nodes }
 }
 
@@ -622,7 +625,7 @@ function earliestIn(folded, { keywords, root, nodes }, allowOf) {
   for (let i = 0; i !== s.length; i++) {
     // The text from `i` on leads down the tree, a unit and the path of a node at a time, as far as it holds them; past its end there is no unit
     // (NaN), and no node.
-    for (let d = i, next = root; next !== null; ) {
+    for (let d = i, next = root; next !== null;) {
       const node = next.get(s.charCodeAt(d))
       if (node === undefined || (node.path !== '' && !s.startsWith(node.path, d + 1))) break
       d += 1 + node.path.length
@@ -726,7 +729,7 @@ export function translatePattern(source) {
 /** → [start, end] of the first match of `re` (a global one) that is not empty, or null. */
 function firstFilled(re, text) {
   // Stryker disable next-line EqualityOperator: no match that is not empty starts at the end of the text
-  for (let from = 0; from < text.length; ) {
+  for (let from = 0; from < text.length;) {
     re.lastIndex = from
     const found = re.exec(text)
     if (found === null) return null
@@ -817,7 +820,12 @@ function workerFailed() {
  * the secrets back. It never keeps the server alive by itself.
  */
 export function spawnRegexWorker() {
-  const child = spawn(process.execPath, [WORKER_FILE], { stdio: ['ignore', 'ignore', 'inherit', 'ipc'], serialization: 'json', env: {}, cwd: dirname(WORKER_FILE) })
+  const child = spawn(process.execPath, [WORKER_FILE], {
+    stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
+    serialization: 'json',
+    env: {},
+    cwd: dirname(WORKER_FILE),
+  })
   child.unref()
   // Stryker disable next-line OptionalChaining: Node's channel can be let go of and Bun's has no such call (its child does not hold the server alive); the suite runs on Node
   child.channel?.unref?.()
@@ -880,7 +888,12 @@ export function createRegexRunner(spawnChild) {
         workerFailed()
       }
     })
-    entry.ready = hear(child, REGEX_READY_MS, (message) => (isObject(message) && message.ready === true ? true : undefined), () => {})
+    entry.ready = hear(
+      child,
+      REGEX_READY_MS,
+      (message) => (isObject(message) && message.ready === true ? true : undefined),
+      () => {},
+    )
     return entry
   }
 
@@ -968,7 +981,10 @@ const UNCHECKED = () => ({ unchecked: true })
 /** → the pattern of a keyword that holds no word, as one that is looked for as it is written, or null. Nothing that folds to nothing has a case, so there is none to ignore. */
 function literalOf(rawKeyword) {
   if (typeof rawKeyword !== 'string' || keywordOf(rawKeyword, DROPPED) !== null) return null
-  const literal = rawKeyword.trim().replace(/^\*+|\*+$/g, '').trim()
+  const literal = rawKeyword
+    .trim()
+    .replace(/^\*+|\*+$/g, '')
+    .trim()
   return literal === '' ? null : new RegExp(literal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'u')
 }
 
@@ -985,7 +1001,13 @@ export function automodUnchecked(rules) {
   if (!Array.isArray(rules)) throw new TypeError('the rules must be a list')
   const names = new Set()
   for (const rule of rules) {
-    if (isObject(rule) && rule.enabled !== false && rule.trigger_type === KEYWORD && listOf(metaOf(rule).regex_patterns).some((source) => translatePattern(source) === null)) names.add(nameOf(rule))
+    if (
+      isObject(rule) &&
+      rule.enabled !== false &&
+      rule.trigger_type === KEYWORD &&
+      listOf(metaOf(rule).regex_patterns).some((source) => translatePattern(source) === null)
+    )
+      names.add(nameOf(rule))
   }
   return [...names]
 }
@@ -1017,7 +1039,12 @@ export function automodMatcher(rules, options = {}) {
   let mentionCap = MENTION_CAP
   const compiled = []
   const applying = rules.filter(
-    (r) => !isAdmin && isObject(r) && r.enabled !== false && !listOf(r.exempt_roles).some((id) => roles.has(id)) && !listOf(r.exempt_channels).some((id) => channels.has(id)),
+    (r) =>
+      !isAdmin &&
+      isObject(r) &&
+      r.enabled !== false &&
+      !listOf(r.exempt_roles).some((id) => roles.has(id)) &&
+      !listOf(r.exempt_channels).some((id) => channels.has(id)),
   )
   for (const rule of applying) {
     const meta = metaOf(rule)
@@ -1025,8 +1052,14 @@ export function automodMatcher(rules, options = {}) {
       mentionCap = Math.min(mentionCap, Number.isInteger(meta.mention_total_limit) ? Math.max(0, meta.mention_total_limit - 1) : 0)
     } else if (rule.trigger_type === KEYWORD) {
       const read = (mode) => ({
-        ...indexed(listOf(meta.keyword_filter).map((k) => keywordOf(k, mode)).filter((k) => k !== null)),
-        allow: listOf(meta.allow_list).map((k) => keywordOf(k, mode)).filter((k) => k !== null),
+        ...indexed(
+          listOf(meta.keyword_filter)
+            .map((k) => keywordOf(k, mode))
+            .filter((k) => k !== null),
+        ),
+        allow: listOf(meta.allow_list)
+          .map((k) => keywordOf(k, mode))
+          .filter((k) => k !== null),
       })
       const patterns = listOf(meta.regex_patterns).map(translatePattern)
       // Stryker disable next-line ConditionalExpression,StringLiteral: the log
@@ -1035,7 +1068,9 @@ export function automodMatcher(rules, options = {}) {
         name: nameOf(rule),
         [DROPPED]: read(DROPPED),
         [SPACED]: read(SPACED),
-        literals: listOf(meta.keyword_filter).map(literalOf).filter((re) => re !== null),
+        literals: listOf(meta.keyword_filter)
+          .map(literalOf)
+          .filter((re) => re !== null),
         patterns: patterns.filter((source) => source !== null),
       })
     }
@@ -1233,7 +1268,8 @@ function displaysOf(components, found = []) {
 const withoutFirstLine = (text, line) => (text === line ? '' : text.startsWith(`${line}\n`) ? text.slice(line.length + 1) : text)
 const withoutLastLine = (text, line) => (text === line ? '' : text.endsWith(`\n${line}`) ? text.slice(0, -line.length - 1) : text)
 // The mark of a part, `**2/3**`, which is followed by a space or a line end (or by nothing, in a part that starts with a picture).
-const withoutMark = (text, mark) => (text.startsWith(mark) && (text.length === mark.length || ' \n'.includes(text[mark.length])) ? text.slice(mark.length + 1) : text)
+const withoutMark = (text, mark) =>
+  text.startsWith(mark) && (text.length === mark.length || ' \n'.includes(text[mark.length])) ? text.slice(mark.length + 1) : text
 
 /**
  * → the texts that the parts of a reply show of the reply itself, as the form built them: the Text Displays of a V2 part, one by one
@@ -1272,7 +1308,8 @@ export async function validateReply(input, options) {
   if (typeof automod !== 'function') throw new TypeError('automod must be a function')
   if (typeof authorId !== 'string') throw new TypeError('authorId must be a string')
   if (typeof siteUrl !== 'string') throw new TypeError('siteUrl must be a string')
-  if (!Number.isInteger(mentionCap) || mentionCap < 0 || mentionCap > MENTION_CAP) throw new RangeError(`mentionCap must be a whole number from 0 to ${MENTION_CAP}`)
+  if (!Number.isInteger(mentionCap) || mentionCap < 0 || mentionCap > MENTION_CAP)
+    throw new RangeError(`mentionCap must be a whole number from 0 to ${MENTION_CAP}`)
   if (ownUploadIds !== undefined && !Array.isArray(ownUploadIds) && !(ownUploadIds instanceof Set)) throw new TypeError('ownUploadIds must be a list or a set')
   const own = new Set(ownUploadIds)
   const cap = Math.min(mentionCap, Number.isInteger(automod.mentionCap) ? automod.mentionCap : MENTION_CAP)
@@ -1331,7 +1368,14 @@ export async function validateReply(input, options) {
     const bare = unmasked(text)
     const reads = [
       ...(bare === text ? [] : [[bare, again()]]),
-      ...each.flatMap(({ text: part, joined }) => (unmasked(part) === part ? [[part, joined ? again() : spend]] : [[part, joined ? again() : spend], [unmasked(part), again()]])),
+      ...each.flatMap(({ text: part, joined }) =>
+        unmasked(part) === part
+          ? [[part, joined ? again() : spend]]
+          : [
+              [part, joined ? again() : spend],
+              [unmasked(part), again()],
+            ],
+      ),
     ]
     for (const [read, allowance] of reads) {
       const found = automod(read, allowance)
