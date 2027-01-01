@@ -83,7 +83,7 @@ const SHOWN_CHARS = 80
 const WEBHOOK_TOKEN = /^[\w-]{8,}$/
 
 const CHECKLIST =
-  'Open the probe post on desktop and on a phone. (a) Message 1 shows in full, the image sits inside the box, the button works. (b) Message 3 shows your name as a mention and you got no ping. (c) The 3-part reply reads in order with working jump links. (d) Search Discord for a word from message 1: is it found? (e) Your moderators\' AutoMod alert channel shows nothing (or, with --automod, what it shows). (f) Your account has no timeout or warning. Reply with the table and a–f.'
+  "Open the probe post on desktop and on a phone. (a) Message 1 shows in full, the image sits inside the box, the button works. (b) Message 3 shows your name as a mention and you got no ping. (c) The 3-part reply reads in order with working jump links. (d) Search Discord for a word from message 1: is it found? (e) Your moderators' AutoMod alert channel shows nothing (or, with --automod, what it shows). (f) Your account has no timeout or warning. Reply with the table and a–f."
 
 const USAGE = 'Unknown argument. usage: bun src/librariusProbeRun.js [--automod] [--dry-run]'
 const DELETE_BY_HAND = 'Edit Channel → Integrations → Webhooks'
@@ -305,7 +305,11 @@ export async function runProbe({
   // What must not reach the screen even when Discord says it: the webhook's token and the AutoMod keyword. The bot token
   // goes the same way, in scrub. All are cut out before the text is cut to length, so none is left half there.
   const hidden = []
-  const clean = (text) => scrub(hidden.reduce((t, [secret, mark]) => t.replaceAll(secret, mark), String(text)), { secret: botToken })
+  const clean = (text) =>
+    scrub(
+      hidden.reduce((t, [secret, mark]) => t.replaceAll(secret, mark), String(text)),
+      { secret: botToken },
+    )
   const hide = (secret, mark) => {
     if (typeof secret === 'string' && secret !== '') hidden.push([secret, mark])
   }
@@ -327,7 +331,11 @@ export async function runProbe({
 
   // One call to Discord → { ok, status, code, message, ms, body, retryMs, global }. A dry run prints it and answers `placeholder`.
   async function call({ method, path, query, json, file, bot = false }, placeholder) {
-    const search = query ? `?${Object.entries(query).map(([k, v]) => `${k}=${v}`).join('&')}` : ''
+    const search = query
+      ? `?${Object.entries(query)
+          .map(([k, v]) => `${k}=${v}`)
+          .join('&')}`
+      : ''
     if (dry) {
       log(`${method} ${path}${search}${bot ? '  (as the bot)' : ''}`)
       if (json) log(`  body: ${JSON.stringify(shown(json))}`)
@@ -445,10 +453,15 @@ export async function runProbe({
   // probe forum (a rule that only alerts, or that skips this forum, would measure nothing), without the wildcards that
   // Discord lets a keyword begin and end with. With it, whether that rule exempts the Librarius forum (null: not known).
   async function firstKeyword() {
-    const r = await call(
-      { method: 'GET', path: `/v10/guilds/${guildId}/auto-moderation/rules`, bot: true },
-      [{ trigger_type: KEYWORD_RULE, enabled: true, actions: [{ type: BLOCK_MESSAGE }], exempt_channels: [], trigger_metadata: { keyword_filter: ['{first keyword}'] } }],
-    )
+    const r = await call({ method: 'GET', path: `/v10/guilds/${guildId}/auto-moderation/rules`, bot: true }, [
+      {
+        trigger_type: KEYWORD_RULE,
+        enabled: true,
+        actions: [{ type: BLOCK_MESSAGE }],
+        exempt_channels: [],
+        trigger_metadata: { keyword_filter: ['{first keyword}'] },
+      },
+    ])
     if (!r.ok) return { reason: `the AutoMod rules could not be read (${describeResult(r)})` }
     for (const rule of Array.isArray(r.body) ? r.body : []) {
       if (!isObject(rule) || rule.trigger_type !== KEYWORD_RULE || rule.enabled !== true) continue
@@ -574,7 +587,10 @@ export async function runProbe({
       { file: { name: 'probe.png', type: 'image/png', bytes: probePng() } },
     )
 
-    await send('2 V2, 4001 chars in two text displays', buildV2([fillText('Probe message two, over the limit: ', 2000), fillText('Probe message two, the rest: ', 2001)]))
+    await send(
+      '2 V2, 4001 chars in two text displays',
+      buildV2([fillText('Probe message two, over the limit: ', 2000), fillText('Probe message two, the rest: ', 2001)]),
+    )
 
     if (owner === null) skip('3 V2, owner mention', ownerSkipped)
     else await send('3 V2, owner mention', buildV2(`Probe message three, a mention that must not ping: <@${owner}>`))

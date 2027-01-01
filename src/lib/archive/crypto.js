@@ -53,9 +53,7 @@ export async function seal(keys, path, data) {
   assertPath(path)
   assertBytes(data)
   const nonce = globalThis.crypto.getRandomValues(new Uint8Array(NONCE_BYTES))
-  const ct = new Uint8Array(
-    await subtle().encrypt({ name: 'AES-GCM', iv: nonce, additionalData: aad(path), tagLength: 128 }, keys.encKey, data),
-  )
+  const ct = new Uint8Array(await subtle().encrypt({ name: 'AES-GCM', iv: nonce, additionalData: aad(path), tagLength: 128 }, keys.encKey, data))
   const out = new Uint8Array(MAGIC.length + NONCE_BYTES + ct.length)
   out.set(MAGIC, 0)
   out.set(nonce, MAGIC.length)

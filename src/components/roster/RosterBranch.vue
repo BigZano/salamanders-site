@@ -1,11 +1,14 @@
 <script setup>
-import { computed, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, shallowRef, useTemplateRef, watch } from 'vue'
 import RosterLadder from './RosterLadder.vue'
 import RosterMember from './RosterMember.vue'
 
 // One branch: a bar (sigil, title, head, count) and a collapsible body holding its
-// ladder. The body is CSS-collapsed, never v-if'd, so its text stays in the page
-// (find-in-page, tests); `inert` keeps keyboard and screen readers out while shut.
+// ladder. The body is CSS-collapsed, never v-if'd, so its text stays in the page.
+// Shut, it is `inert` and `visibility: hidden`, which keep keyboard and screen
+// readers out but also keep find-in-page out. Where the browser has
+// hidden="until-found", a shut body carries that instead, so find-in-page can reach
+// the names in it and a match opens the bar (see "Find-in-page" below).
 // `variant="unassigned"` reuses it for the panel of members with no company role.
 // `variant="embedded"` is the bar under a company's own header on the Companies
 // page: the header already shows the sigil and title, so the bar is "Ranks", the
@@ -17,7 +20,7 @@ const props = defineProps({
   open: { type: Boolean, default: false },
   variant: { type: String, default: 'branch' }, // 'branch' | 'embedded' | 'unassigned'
 })
-defineEmits(['toggle'])
+const emit = defineEmits(['toggle'])
 
 const embedded = computed(() => props.variant === 'embedded')
 // Under a company's own header, which already names it, the bar is just "Ranks".
@@ -39,12 +42,85 @@ watch(
   },
 )
 const bodyId = `rs-body-${props.branch.key}`
+
+// Find-in-page. Where hidden="until-found" is supported, a shut body carries it: the
+// browser skips rendering it (content-visibility: hidden), which keeps it out of the
+// tab order and the accessibility tree as `inert` did, yet still searches its text.
+// Where it isn't, the browser would read it as plain `hidden` (display: none) and
+// break the collapse, so it is only ever set after this check.
+const canFind = typeof HTMLElement !== 'undefined' && 'onbeforematch' in HTMLElement.prototype
+// true while the body is hidden until found: shut and done collapsing
+const findHidden = shallowRef(canFind && !props.open)
+// set for a reveal by find-in-page: the bar opens without the height animation, so
+// the browser scrolls to where the match will be, not where it is mid-animation
+const snap = shallowRef(false)
+const body = useTemplateRef('body')
+// A safety net for a collapse whose transitionend never comes (no transition ran).
+const SAFETY_MS = 600
+let cancelCollapse = null
+
+// The body stays painted (and inert) through the collapse and is hidden until found
+// once it ends, as the visibility flip does on the unsupported path.
+function collapse() {
+  cancelCollapse?.()
+  const el = body.value
+  if (!el) return
+  const done = () => {
+    cancelCollapse?.()
+    if (!props.open) findHidden.value = true
+  }
+  // A snapped close (Collapse all) or reduced motion (0.01ms) has nothing to wait for.
+  const ms = (d) => parseFloat(d) * (d.trim().endsWith('ms') ? 1 : 1000)
+  if (
+    getComputedStyle(el)
+      .transitionDuration.split(',')
+      .every((d) => ms(d) < 1)
+  )
+    return done()
+  const onEnd = (e) => {
+    if (e.target === el && e.propertyName === 'grid-template-rows') done()
+  }
+  el.addEventListener('transitionend', onEnd)
+  const timer = setTimeout(done, SAFETY_MS)
+  cancelCollapse = () => {
+    el.removeEventListener('transitionend', onEnd)
+    clearTimeout(timer)
+    cancelCollapse = null
+  }
+}
+
+watch(
+  () => props.open,
+  (now) => {
+    if (!canFind) return
+    if (now) {
+      cancelCollapse?.()
+      findHidden.value = false
+    } else collapse()
+  },
+  { flush: 'post' },
+)
+onBeforeUnmount(() => cancelCollapse?.())
+
+// The browser found a match in the shut body. It removes the attribute itself after
+// this event, so the state lets go of it here and the two agree; the page opens the bar.
+function onBeforeMatch() {
+  findHidden.value = false
+  snap.value = true
+  requestAnimationFrame(() => requestAnimationFrame(() => (snap.value = false)))
+  emit('toggle')
+  // A page that didn't open the bar gets it hidden until found again, after the
+  // browser's own removal of the attribute (which runs once this event is done).
+  setTimeout(() => {
+    if (!props.open) findHidden.value = true
+  })
+}
 </script>
 
 <template>
   <article
     class="rs-panel surface"
-    :class="[ofBranch ? 'rs-branch' : 'rs-unassigned', { 'rs-embedded': embedded, 'rs-static': !branch.openable }]"
+    :class="[ofBranch ? 'rs-branch' : 'rs-unassigned', { 'rs-embedded': embedded, 'rs-static': !branch.openable, 'rs-snap': snap }]"
     :data-branch="ofBranch ? branch.key : undefined"
     :data-kind="ofBranch ? branch.kind : undefined"
     :data-jump="branch.key"
@@ -84,13 +160,33 @@ const bodyId = `rs-body-${props.branch.key}`
 
       <div class="rs-tail">
         <span :title="`${branch.count} members`">{{ branch.count }}</span>
-        <svg v-if="branch.openable" class="rs-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg
+          v-if="branch.openable"
+          class="rs-chev"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
           <path d="M3 6l5 5 5-5" />
         </svg>
       </div>
     </div>
 
-    <div v-if="branch.openable" :id="bodyId" class="rs-body" :inert="open ? undefined : ''">
+    <!-- .attr: as a property, `hidden` may be read as a boolean and set to hidden="" -->
+    <div
+      v-if="branch.openable"
+      :id="bodyId"
+      ref="body"
+      class="rs-body"
+      :class="{ 'rs-findable': canFind }"
+      :inert="open || findHidden ? undefined : ''"
+      :hidden.attr="findHidden ? 'until-found' : undefined"
+      @beforematch="onBeforeMatch"
+    >
       <div class="rs-body-in">
         <slot name="body">
           <RosterLadder
@@ -129,8 +225,12 @@ const bodyId = `rs-body-${props.branch.key}`
   animation: rs-flash 1.4s var(--ease-forge);
 }
 @keyframes rs-flash {
-  0% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-gold) 70%, transparent); }
-  100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-gold) 0%, transparent); }
+  0% {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-gold) 70%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-gold) 0%, transparent);
+  }
 }
 
 .rs-bar {
@@ -152,21 +252,13 @@ const bodyId = `rs-body-${props.branch.key}`
   font-weight: 700;
   font-size: var(--text-base);
   color: var(--color-gold);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-gold) 16%, transparent),
-    color-mix(in srgb, var(--color-gold) 3%, transparent)
-  );
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-gold) 16%, transparent), color-mix(in srgb, var(--color-gold) 3%, transparent));
   clip-path: polygon(15% 0, 85% 0, 100% 50%, 85% 100%, 15% 100%, 0 50%);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold) 40%, transparent);
 }
 .rs-panel[data-open] .rs-sigil {
   color: var(--color-whitehot);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-ember) 28%, transparent),
-    color-mix(in srgb, var(--color-gold) 5%, transparent)
-  );
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-ember) 28%, transparent), color-mix(in srgb, var(--color-gold) 5%, transparent));
 }
 .rs-title {
   margin: 0;
@@ -315,6 +407,16 @@ const bodyId = `rs-body-${props.branch.key}`
 }
 .rs-panel[data-open] .rs-body-in {
   visibility: visible;
+}
+/* Find-in-page can't search hidden text, so where hidden="until-found" does the
+   hiding (see the script), the body never goes visibility: hidden. */
+.rs-findable .rs-body-in {
+  visibility: visible;
+}
+/* a reveal by find-in-page snaps open */
+.rs-snap .rs-body,
+.rs-snap .rs-body-in {
+  transition: none;
 }
 
 @media (max-width: 760px) {

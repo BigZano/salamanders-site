@@ -84,6 +84,8 @@ export function createLinkRefresh({
 
   /** Do `work`; a failure of any kind is logged, never thrown. */
   async function attempt(what, work) {
+    // Kept on one line, so that the Stryker comment covers all of it.
+    // prettier-ignore
     // Stryker disable next-line BlockStatement: what is logged is for the owner to read, and no test asserts it
     try { await work() } catch (err) { report(what, err) }
   }

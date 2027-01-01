@@ -41,8 +41,7 @@ const EMOJI_NAME = /^\w{1,32}$/
 const HIGH_SURROGATE_END = /[\uD800-\uDBFF]$/
 // Discord's own shape, to the second, with a zone Postgres takes. The day of the month is checked apart, since
 // 31 February is a shape that passes.
-const ISO_TIME =
-  /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,9})?(?:Z|[+-](?:0\d|1[0-5]):[0-5]\d)$/
+const ISO_TIME = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,9})?(?:Z|[+-](?:0\d|1[0-5]):[0-5]\d)$/
 const MEDIA_PROXY = /^https:\/\/(?:media|images-ext-\d+)\.discordapp\.net\//
 
 const CDN_ATTACHMENTS = 'https://cdn.discordapp.com/attachments/'
@@ -245,9 +244,7 @@ function attachmentRow(a) {
 function embedImage(img) {
   if (!isObj(img)) return null
   const url = parseUrl(img.proxy_url)
-  return url !== null && MEDIA_PROXY.test(url.href)
-    ? { url: url.href, width: dimension(img.width), height: dimension(img.height) }
-    : null
+  return url !== null && MEDIA_PROXY.test(url.href) ? { url: url.href, width: dimension(img.width), height: dimension(img.height) } : null
 }
 
 /** → the row for one embed, or null for one that is no object. */
@@ -299,7 +296,10 @@ export function parseMessage(raw) {
     // `|| 0`: MESSAGE_KINDS.has(-0) is true, and minus zero must not reach the row as the kind.
     kind: raw.type || 0,
     content: whole(raw.content),
-    embeds: list(raw.embeds).map(embedRow).filter((e) => e !== null).slice(0, 10),
+    embeds: list(raw.embeds)
+      .map(embedRow)
+      .filter((e) => e !== null)
+      .slice(0, 10),
     stickers: list(raw.sticker_items)
       .filter((s) => isObj(s) && isId(s.id))
       .slice(0, 3)

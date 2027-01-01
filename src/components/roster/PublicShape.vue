@@ -23,14 +23,7 @@ const styleOf = (item) => ({ '--h': item.heat.h, '--hp': item.heat.hp, '--hn': i
     <!-- a public bar is always embedded under a company: "Ranks" is its h3, so these heads sit at h4 -->
     <RosterRank v-if="extraHeads" class="rs-shape-heads" :row="extraHeads" :branch="branch" :image-ready="false" :level="4" />
     <ul v-if="items.length" class="rs-shape-rows">
-      <li
-        v-for="item in items"
-        :key="item.s"
-        class="rs-shape-row"
-        :data-rank="item.key"
-        :data-lateral="item.lateral ? '' : undefined"
-        :style="styleOf(item)"
-      >
+      <li v-for="item in items" :key="item.s" class="rs-shape-row" :data-rank="item.key" :data-lateral="item.lateral ? '' : undefined" :style="styleOf(item)">
         <i class="rs-shape-node" aria-hidden="true" />
         <span class="rs-shape-label">{{ item.label }}</span>
         <span class="rs-count">{{ item.count }}</span>

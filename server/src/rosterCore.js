@@ -110,8 +110,7 @@ function people(rawMembers, guildId) {
   return out
 }
 
-const rowsOf = (byKey, ranks) =>
-  ranks.filter((r) => byKey.get(r.key).length > 0).map((r) => ({ rank: rankView(r), members: byKey.get(r.key).sort(byName) }))
+const rowsOf = (byKey, ranks) => ranks.filter((r) => byKey.get(r.key).length > 0).map((r) => ({ rank: rankView(r), members: byKey.get(r.key).sort(byName) }))
 
 /**
  * The order of battle: { highCommand, branches, unassigned, servitors }.

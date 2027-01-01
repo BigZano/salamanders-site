@@ -1,0 +1,39 @@
+name: Lint
+
+# Runs ESLint and the formatter's check (Prettier) on pull requests into main and the long-lived feature branches (feat/**),
+# including pull requests from forks. Unformatted source? `bun run format` on your machine writes it as the check wants it.
+# It is a workflow of its own, with one job that keeps one name, so that the check can be made a required one later.
+# A push to main has no pull request: deploy.yml lints that, before it builds.
+#
+# Keep it free of secrets and write permissions: this workflow runs code from forks. A fork's pull request gets no secrets
+# anyway, and scripts/lint-workflow.test.mjs pins the rest. The linter's rules are in eslint.config.js: mistakes, not
+# formatting. What the formatter covers is in .prettierignore: the source that ships, and not the tests.
+
+on:
+  pull_request:
+    branches: [main, 'feat/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.22.1
+      - run: bun install --frozen-lockfile
+        env:
+          # `bun install` installs husky, which would put the repo's git hooks in the runner's checkout.
+          HUSKY: '0'
+      - run: bun run lint
+      - run: bun run format:check

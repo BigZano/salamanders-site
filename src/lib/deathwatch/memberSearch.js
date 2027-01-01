@@ -6,7 +6,6 @@
  */
 import { ref, watch } from 'vue'
 
-
 export function useMemberSearch(search, { delayMs = 250 } = {}) {
   const query = ref('')
   const results = ref([])

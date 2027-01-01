@@ -26,8 +26,7 @@ onMounted(() => {
 const more = () => run(() => gallery.more(props.kind, auth.token))
 // The store drops an item from the lists the moment it is hidden and only then fetches the review queue again, so
 // an item that is gone from the list means the hide went through and only that last step failed.
-const hide = (id) =>
-  run(() => gallery.hide(id, '', auth.token), { stillListed: () => list.value.items.some((i) => i.id === id) })
+const hide = (id) => run(() => gallery.hide(id, '', auth.token), { stillListed: () => list.value.items.some((i) => i.id === id) })
 </script>
 
 <template>
@@ -41,9 +40,7 @@ const hide = (id) =>
     <p v-else-if="list.loading" class="rq-muted" role="status">Loading…</p>
     <p v-else-if="!error" class="rq-muted">Nothing here yet.</p>
 
-    <button v-if="list.next !== null" type="button" class="btn-drake btn-sm rq-more" :disabled="list.loading" @click="more">
-      Load more
-    </button>
+    <button v-if="list.next !== null" type="button" class="btn-drake btn-sm rq-more" :disabled="list.loading" @click="more">Load more</button>
 
     <Lightbox v-if="viewing" :item="viewing" @close="viewing = null" />
   </div>

@@ -25,7 +25,11 @@ watch(
 
 onMounted(() => corrections.load())
 // auth.token reads storage and isn't reactive; auth.member is (sign-out clears it).
-watch(() => auth.member, () => corrections.loadPrivileges(auth.token), { immediate: true })
+watch(
+  () => auth.member,
+  () => corrections.loadPrivileges(auth.token),
+  { immediate: true },
+)
 
 // The nav title is the one place on the site people expect a hard reset —
 // "take me back to a blank Perk Builder," not "resume whatever's loaded."
@@ -64,24 +68,15 @@ function freshPlanner() {
         </RouterLink>
       </nav>
 
-      <a class="btn-ember nav-cta" :href="DISCORD" target="_blank" rel="noopener">
-        Join
-      </a>
+      <a class="btn-ember nav-cta" :href="DISCORD" target="_blank" rel="noopener"> Join </a>
 
       <div class="auth" v-if="auth.signedIn">
         <span class="auth-name">{{ auth.member.username }}</span>
         <button class="auth-btn rm-fade" type="button" @click="auth.signOut()">Sign out</button>
       </div>
-      <button v-else class="auth-btn auth-signin rm-fade" type="button" @click="auth.signIn()">
-        Sign in
-      </button>
+      <button v-else class="auth-btn auth-signin rm-fade" type="button" @click="auth.signIn()">Sign in</button>
 
-      <button
-        class="burger"
-        :aria-expanded="open"
-        aria-label="Toggle menu"
-        @click="open = !open"
-      >
+      <button class="burger" :aria-expanded="open" aria-label="Toggle menu" @click="open = !open">
         <span :class="{ x: open }" />
         <span :class="{ x: open }" />
         <span :class="{ x: open }" />
@@ -101,16 +96,12 @@ function freshPlanner() {
         >
           {{ l.label }}
         </RouterLink>
-        <a class="btn-ember nav-mobile-cta" :href="DISCORD" target="_blank" rel="noopener">
-          Join the Chapter
-        </a>
+        <a class="btn-ember nav-mobile-cta" :href="DISCORD" target="_blank" rel="noopener"> Join the Chapter </a>
         <div class="auth auth-mobile" v-if="auth.signedIn">
           <span class="auth-name">Signed in as {{ auth.member.username }}</span>
           <button class="auth-btn rm-fade" type="button" @click="auth.signOut()">Sign out</button>
         </div>
-        <button v-else class="auth-btn auth-signin auth-mobile rm-fade" type="button" @click="auth.signIn()">
-          Sign in with Discord
-        </button>
+        <button v-else class="auth-btn auth-signin auth-mobile rm-fade" type="button" @click="auth.signIn()">Sign in with Discord</button>
       </nav>
     </transition>
   </header>

@@ -78,7 +78,9 @@ const searching = computed(() => gate.commander)
       <p v-else-if="search.state === 'error'" class="dw-msg bad" role="status">{{ search.message }}</p>
       <ul v-if="search.results.length" class="ac-results">
         <li v-for="m in search.results" :key="m.id" class="ac-person">
-          <span class="dw-av" :data-i="initialsOf(m)" aria-hidden="true"><img v-if="avatarOf(m)" :src="avatarOf(m)" width="64" height="64" decoding="async" alt="" /></span>
+          <span class="dw-av" :data-i="initialsOf(m)" aria-hidden="true"
+            ><img v-if="avatarOf(m)" :src="avatarOf(m)" width="64" height="64" decoding="async" alt=""
+          /></span>
           <span class="ac-name">{{ m.name }}</span>
           <span class="ac-id" :title="m.id">…{{ m.id.slice(-4) }}</span>
           <span class="ac-add">
@@ -109,7 +111,9 @@ const searching = computed(() => gate.commander)
           <tr v-for="p in people" :key="`${p.id}:${p.kind}`">
             <td class="l">
               <span class="ac-person">
-                <span class="dw-av" :data-i="initialsOf(p)" aria-hidden="true"><img v-if="avatarOf(p)" :src="avatarOf(p)" width="64" height="64" decoding="async" alt="" /></span>
+                <span class="dw-av" :data-i="initialsOf(p)" aria-hidden="true"
+                  ><img v-if="avatarOf(p)" :src="avatarOf(p)" width="64" height="64" decoding="async" alt=""
+                /></span>
                 <span class="ac-name">{{ nameOf(p) }}</span>
               </span>
             </td>

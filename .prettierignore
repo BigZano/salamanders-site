@@ -1,0 +1,35 @@
+# Prettier formats what ships: the site's source (src/), the API's (server/src/), the scripts and the config files.
+# It leaves the tests as their writers laid them out: a table of cases reads best as rows.
+**/*.test.js
+**/*.test.mjs
+e2e/
+src/test-utils/
+
+# Written by a script or by hand as data, not as code.
+src/data/
+public/
+
+# Drawings: each shape is a list of points set down by hand, a row to a shape. A formatter gives every point a line of its own.
+src/components/archive/drakeSkull.js
+src/components/archive/wrought.js
+
+# Only JavaScript, Vue and CSS are formatted. The documents and the data files are not.
+*.md
+*.json
+*.yml
+*.yaml
+*.html
+*.svg
+*.sql
+bun.lock
+
+# Built or fetched, never written.
+dist/
+coverage/
+reports/
+.stryker-tmp/
+archive-export*/
+
+# Other checkouts of this repository that live inside it.
+.claude/
+.worktrees/

@@ -7,18 +7,14 @@ const route = useRoute()
 
 <template>
   <section class="nf">
-    <!-- on the dense panel: the page is short, and the moon and the lava lie behind it -->
-    <div class="nf-plate surface">
-      <PageHeader class="nf-head" eyebrow="Off the map" title="No such muster">
-        <p class="page-lede nf-body">
-          Nothing is filed under <code class="nf-path">{{ route.fullPath }}</code>. Pick a
-          destination below.
-        </p>
-      </PageHeader>
-      <div class="nf-links">
-        <RouterLink to="/" class="btn-ember btn-md nf-cta">Back to the forge</RouterLink>
-        <RouterLink to="/planner" class="btn-drake btn-md nf-cta">Perk Builder</RouterLink>
-      </div>
+    <PageHeader class="nf-head" eyebrow="Off the map" title="No such muster">
+      <p class="page-lede nf-body">
+        Nothing is filed under <code class="nf-path">{{ route.fullPath }}</code>. Pick a destination below.
+      </p>
+    </PageHeader>
+    <div class="nf-links">
+      <RouterLink to="/" class="btn-ember btn-md nf-cta">Back to the forge</RouterLink>
+      <RouterLink to="/planner" class="btn-drake btn-md nf-cta">Perk Builder</RouterLink>
     </div>
   </section>
 </template>

@@ -23,6 +23,9 @@ describe('chipInfo', () => {
     expect(chipInfo(branch(5, true), true)).toMatchObject({ mine: true, hidden: ', 5 members, head post vacant, your company' })
     expect(chipInfo(branch(5), true).hidden).toBe(', 5 members, your company')
   })
+  it('takes a branch with no head as not vacant', () => {
+    expect(chipInfo({ count: 2 })).toEqual({ count: 2, vacant: false, mine: false, hidden: ', 2 members' })
+  })
   it('can mark mine without a branch', () => {
     expect(chipInfo(null, true).hidden).toBe(', your company')
   })

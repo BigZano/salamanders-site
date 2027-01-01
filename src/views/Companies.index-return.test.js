@@ -4,7 +4,8 @@ import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 vi.mock('../stores/auth', () => ({ useAuth: () => ({ token: null, member: null, signedIn: false, signIn: vi.fn() }) }))
-vi.mock('../lib/rosterApi', () => ({ getRoster: vi.fn(), getInfirmary: vi.fn(), getPublicRoster: vi.fn(() => Promise.reject(new Error('no roster here'))) }))
+vi.mock('../lib/rosterApi', async () => (await import('../test-utils/rosterKit')).rosterApiModule)
+import { api } from '../test-utils/rosterKit'
 import Companies from './Companies.vue'
 
 const Original = globalThis.IntersectionObserver
@@ -12,6 +13,8 @@ const scrollIntoView = Element.prototype.scrollIntoView
 let observers
 beforeEach(() => {
   setActivePinia(createPinia())
+  api.reset()
+  api.on('public').fail('no roster here')
   observers = []
   globalThis.IntersectionObserver = class {
     constructor(cb) {

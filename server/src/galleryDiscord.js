@@ -29,13 +29,7 @@ const LINK_REFUSED = new Set([400, 404, 410, 415])
 const MAX_RETRY_AFTER_S = 30
 const UNKNOWN_MESSAGE = 10008 // Discord's JSON error code for a message that does not exist
 
-export function createGalleryDiscord({
-  fetchImpl = fetch,
-  apiBase,
-  botToken,
-  timeoutMs = 10_000,
-  sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
-}) {
+export function createGalleryDiscord({ fetchImpl = fetch, apiBase, botToken, timeoutMs = 10_000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
   const configured = [apiBase, botToken].every((v) => typeof v === 'string' && v !== '')
 
   async function request(url, init) {

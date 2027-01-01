@@ -36,7 +36,10 @@ const marked = (k, t) => {
   const segs = inline(t)
   return segs.some((x) => x.k) ? { k, t: plain(t), segs } : { k, t: plain(t) }
 }
-const plain = (s) => inline(s).map((x) => x.t).join('')
+const plain = (s) =>
+  inline(s)
+    .map((x) => x.t)
+    .join('')
 
 /** Whether a text is one mark from end to end: **…** for 'b', *…* for 'i'. "**A** and **B**" is not: it is two. */
 export const whole = (s, k) => {
@@ -62,7 +65,9 @@ export function notables(tx) {
   const commander = name ? { kicker: plain(text(t.nm_ck).trim()) || 'Watch Commander', name, lines: paras(rest.join('\n')).map(inline) } : null
 
   const groups = []
-  for (const line of text(t.nm_h).split('\n').map((l) => l.trim())) {
+  for (const line of text(t.nm_h)
+    .split('\n')
+    .map((l) => l.trim())) {
     if (!line) continue
     if (line.startsWith('#')) groups.push({ h: plain(line.replace(/^#+\s*/, '')), items: [] })
     else (groups.at(-1) ?? groups[groups.push({ h: '', items: [] }) - 1]).items.push(inline(line.replace(/^-\s*/, '')))

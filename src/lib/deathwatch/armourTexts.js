@@ -24,7 +24,11 @@ function lead(u) {
 
 // Company Heraldry's sections, as [slug, title, the note it had]; the page lays them out (HeraldryView.vue).
 const HERALDRY = [
-  ['companies', 'Battle Companies', "These colors follow the standards of each Battle-Brother's own Company and also appear in the regular uniform guidelines."],
+  [
+    'companies',
+    'Battle Companies',
+    "These colors follow the standards of each Battle-Brother's own Company and also appear in the regular uniform guidelines.",
+  ],
   ['markings', 'Watch Company Markings', 'Painted Abaddon Black with a Mephiston Red stripe. Fully black markings denote Watch Company Primus.'],
   ['alternative', 'Alternative Colors', ''],
 ]
@@ -52,7 +56,8 @@ export const ARMOUR_TEXTS = Object.fromEntries([
 export const RW_TEXTS = {
   rw_h: 'Restricted / Locked Wargear\nWargear that is Restricted or completely Locked from being worn.\nNon-Active Deployment',
   rw_i: 'The following Deathwatch wargear may **not** be worn by combatants who are not currently deployed with the Watch, unless explicit authorization has been granted:',
-  rw_c1: 'Mark VIII Errant Deathwatch\nL. Pauldron\nPermanently unlocked by completing **one (1) Tour of Duty**.\nProof: you retain the Discord role awarded for a completed Tour.',
+  rw_c1:
+    'Mark VIII Errant Deathwatch\nL. Pauldron\nPermanently unlocked by completing **one (1) Tour of Duty**.\nProof: you retain the Discord role awarded for a completed Tour.',
   rw_c2: 'Deathwatch\nL. Gauntlet (Heroic)\nPermanently unlocked by completing **two (2) Tours of Duty**.\nProof: two (2) mentions.',
   rw_f: 'A Tour of Duty is a four-week Deathwatch Tour. **Previous Tours of Duty also count** toward the required number.',
 }
@@ -103,7 +108,10 @@ export const leadOf = (tx, u) => (u.who ? inline(read(tx, leadKey(u), ARMOUR_TEX
 export const notesOf = (tx, u, title) => lines(read(tx, noteKey(u, title), ARMOUR_TEXTS)).filter(Boolean)
 
 /** A Company Heraldry section's note: its paragraphs, one a line, as inline segments. */
-export const heraldryNotes = (tx, slug) => lines(read(tx, heraldryKey(slug), ARMOUR_TEXTS)).filter(Boolean).map(inline)
+export const heraldryNotes = (tx, slug) =>
+  lines(read(tx, heraldryKey(slug), ARMOUR_TEXTS))
+    .filter(Boolean)
+    .map(inline)
 
 /** The Restricted Wargear: { title, sub, heading, intro, cards: [{ set, part, unlock, proof }], footnote }. */
 export function restrictedWargear(tx) {

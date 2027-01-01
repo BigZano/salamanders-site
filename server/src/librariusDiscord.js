@@ -356,7 +356,8 @@ export function createLibrariusDiscord({
 
       async createMessageCommand(applicationId, name) {
         needId(applicationId, 'applicationId')
-        if (typeof name !== 'string' || name.length < 1 || name.length > MAX_COMMAND_NAME) throw new TypeError(`name must be a text of 1 to ${MAX_COMMAND_NAME} characters.`)
+        if (typeof name !== 'string' || name.length < 1 || name.length > MAX_COMMAND_NAME)
+          throw new TypeError(`name must be a text of 1 to ${MAX_COMMAND_NAME} characters.`)
         const { status } = await send('POST', `/v10/applications/${applicationId}/guilds/${guildId}/commands`, {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name, type: MESSAGE_COMMAND }),
@@ -417,7 +418,8 @@ export function createLibrariusDiscord({
         })
         if (status !== 200) throw refused(status, 'an attachment refresh')
         const list = json?.refreshed_urls
-        if (!Array.isArray(list) || !list.every((e) => isObject(e) && typeof e.original === 'string' && typeof e.refreshed === 'string')) throw unusable('an attachment refresh')
+        if (!Array.isArray(list) || !list.every((e) => isObject(e) && typeof e.original === 'string' && typeof e.refreshed === 'string'))
+          throw unusable('an attachment refresh')
         // A link that is not on the CDN attachments path is left out, as the parser leaves out an attachment with one.
         const kept = list.map((e) => [e.original, attachmentUrl(e.refreshed)]).filter(([, link]) => link !== null)
         return new Map(kept)

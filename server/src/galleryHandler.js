@@ -106,7 +106,13 @@ export function createGalleryHandler({ access, store, r2, poll, displayNames, co
       await r2.put(r2Key, bytes, { contentType: type.contentType, contentLength: bytes.length, signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS) })
     } catch {
       // An approver may have approved it while the file was uploading: it goes either way.
-      const cleanup = await store.transition(id, { from: ['pending', 'approved'], to: 'removed', action: 'removed', actor: verdict.user, note: 'upload failed' })
+      const cleanup = await store.transition(id, {
+        from: ['pending', 'approved'],
+        to: 'removed',
+        action: 'removed',
+        actor: verdict.user,
+        note: 'upload failed',
+      })
       if (!cleanup.item) console.error(`Reliquarium: art item ${id} could not be removed after its upload failed.`)
       return reply(502, { error: 'The file could not be stored. Try again.' })
     }

@@ -18,16 +18,13 @@ import '../components/roster/RosterInfirmary.vue'
 
 let auth
 vi.mock('../stores/auth', () => ({ useAuth: () => auth }))
-vi.mock('../lib/rosterApi', () => ({ getRoster: vi.fn(), getInfirmary: vi.fn(), getPublicRoster: vi.fn() }))
-import * as api from '../lib/rosterApi'
+vi.mock('../lib/rosterApi', async () => (await import('../test-utils/rosterKit')).rosterApiModule)
+import { api, before, legion, signedOut } from '../test-utils/rosterKit'
 import { useRoster } from '../stores/roster'
 import Companies from './Companies.vue'
 
 const PUBLIC = { fetchedAt: fixture.roster.fetchedAt, stale: false, ...publicRoster(fixture.roster) }
 const view = buildRosterView(fixture.roster)
-const apiError = (status, message) => Object.assign(new Error(message), { status })
-const legion = (id = '200000000000000001') => reactive({ token: 'tok', member: { id, isMember: true }, signedIn: true, signIn: vi.fn() })
-const signedOut = () => reactive({ token: null, member: null, signedIn: false, signIn: vi.fn() })
 
 const mounted = []
 // the page and its async pieces have arrived: the bars (placeholders gone) and, for a member, the toolbar
@@ -61,10 +58,11 @@ let behaviours
 beforeEach(() => {
   setActivePinia(createPinia())
   vi.resetAllMocks()
+  api.reset()
   auth = legion()
-  api.getRoster.mockResolvedValue(fixture.roster)
-  api.getInfirmary.mockResolvedValue(fixture.infirmary)
-  api.getPublicRoster.mockResolvedValue(PUBLIC)
+  api.on('roster').answer(fixture.roster)
+  api.on('infirmary').answer(fixture.infirmary)
+  api.on('public').answer(PUBLIC)
   scrolled = []
   behaviours = []
   Element.prototype.scrollIntoView = function (options) {
@@ -111,7 +109,7 @@ describe('Companies: the order of battle for a Legion member', () => {
     const w = await render()
     expect(w.find('.rs-status').text()).toContain(`${view.summary.total} on the roll`)
     expect(w.find('.rs-status').text()).not.toContain('out of date')
-    api.getRoster.mockResolvedValue({ ...fixture.roster, stale: true })
+    api.on('roster').answer({ ...fixture.roster, stale: true })
     await useRoster().load('tok')
     await flushPromises()
     expect(w.find('.rs-status').text()).toContain('out of date')
@@ -119,7 +117,7 @@ describe('Companies: the order of battle for a Legion member', () => {
 
   it('shows an error notice but keeps the last roster when a refresh fails', async () => {
     const w = await render()
-    api.getRoster.mockRejectedValue(apiError(503, 'down'))
+    api.on('roster').fail('down')
     await useRoster().load('tok')
     await flushPromises()
     expect(w.text()).toContain('could not be refreshed')
@@ -128,7 +126,6 @@ describe('Companies: the order of battle for a Legion member', () => {
 
   it('puts the toolbar under the header, above High Command and the chips', async () => {
     const w = await render()
-    const before = (a, b) => Boolean(a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING)
     expect(before(w.find('header.page-head'), w.find('.rs-status'))).toBe(true)
     expect(before(w.find('.rs-status'), w.find('.rs-high-command'))).toBe(true)
     expect(before(w.find('.rs-high-command'), w.find('nav.c-index'))).toBe(true)
@@ -149,7 +146,6 @@ describe('Companies: holding places while the roster arrives', () => {
     mounted.push(w)
     expect(w.findAll('.rs-tools-loading')).toHaveLength(1)
     expect(w.find('.rs-status').exists()).toBe(false)
-    const before = (a, b) => Boolean(a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING)
     expect(before(w.find('.rs-tools-loading'), w.find('.rs-hc-loading'))).toBe(true)
     await settle(w)
     expect(w.findAll('.rs-tools-loading')).toHaveLength(0)
@@ -157,7 +153,7 @@ describe('Companies: holding places while the roster arrives', () => {
   })
 
   it('leaves nothing behind when the account turns out not to be in the Legion', async () => {
-    api.getRoster.mockRejectedValue(apiError(403, 'The roster is open to the XVIIIth Legion.'))
+    api.on('roster').refuse(403, 'The roster is open to the XVIIIth Legion.')
     const w = await render({ member: false })
     expect(w.find('.rs-tools-loading').exists()).toBe(false)
     expect(w.find('.rs-hc-loading').exists()).toBe(false)
@@ -166,7 +162,7 @@ describe('Companies: holding places while the roster arrives', () => {
 
   it('holds no toolbar place for a signed-in account the Legion list does not know', async () => {
     auth = reactive({ token: 'tok', member: { id: '200000000000000009', isMember: false }, signedIn: true, signIn: vi.fn() })
-    api.getRoster.mockRejectedValue(apiError(403, 'The roster is open to the XVIIIth Legion.'))
+    api.on('roster').refuse(403, 'The roster is open to the XVIIIth Legion.')
     const w = mount(Companies, { attachTo: document.body })
     mounted.push(w)
     expect(w.find('.rs-tools-loading').exists()).toBe(false)
@@ -187,7 +183,7 @@ describe('Companies: the Infirmary', () => {
     expect((await render()).find('button.rs-infirmary-toggle').exists()).toBe(true)
     mounted.splice(0).forEach((w) => w.unmount())
     setActivePinia(createPinia())
-    api.getRoster.mockResolvedValue({ ...fixture.roster, viewer: { infirmary: false } })
+    api.on('roster').answer({ ...fixture.roster, viewer: { infirmary: false } })
     expect((await render()).find('button.rs-infirmary-toggle').exists()).toBe(false)
   })
 
@@ -236,7 +232,7 @@ describe('Companies: the Infirmary', () => {
 
 describe('Companies: who does not get the member tools', () => {
   it('a signed-in account without the Legion role sees the public view: no toolbar, no Muster, counts instead of ladders', async () => {
-    api.getRoster.mockRejectedValue(apiError(403, 'The roster is open to the XVIIIth Legion.'))
+    api.on('roster').refuse(403, 'The roster is open to the XVIIIth Legion.')
     const w = await render({ member: false })
     expect(w.find('.rs-status').exists()).toBe(false)
     expect(w.find('#muster').exists()).toBe(false)
@@ -250,7 +246,7 @@ describe('Companies: who does not get the member tools', () => {
   it('a signed-out visitor likewise, and the member roster is never asked for', async () => {
     auth = signedOut()
     const w = await render({ member: false })
-    expect(api.getRoster).not.toHaveBeenCalled()
+    expect(api.asked('roster')).toEqual([])
     expect(w.find('.rs-status').exists()).toBe(false)
     expect(w.find('#muster').exists()).toBe(false)
   })
@@ -268,7 +264,7 @@ describe('Companies: who does not get the member tools', () => {
     expect(w.find('.rs-ladder').exists()).toBe(false)
     expect(w.find('#muster').exists()).toBe(false)
     expect(w.findAll('.rs-branch')).toHaveLength(12)
-    expect(api.getRoster).toHaveBeenCalledTimes(1)
+    expect(api.asked('roster')).toHaveLength(1) // signing out asks the member roster for nothing more
   })
 })
 
@@ -460,7 +456,7 @@ describe('Companies: Find me, Expand all, status links and deep links', () => {
     const w = await render()
     await w.find('[data-branch="company-3"] button').trigger('click')
     expect(isOpen(w, 'company-3')).toBe(true)
-    api.getRoster.mockResolvedValue({ ...fixture.roster, fetchedAt: '2026-01-01T12:05:00.000Z' })
+    api.on('roster').answer({ ...fixture.roster, fetchedAt: '2026-01-01T12:05:00.000Z' })
     await useRoster().load('tok')
     await flushPromises()
     expect(isOpen(w, 'company-3')).toBe(true)
@@ -470,7 +466,7 @@ describe('Companies: Find me, Expand all, status links and deep links', () => {
     const w = await render()
     await w.find('[data-branch="company-1"] button').trigger('click')
     const trimmed = { ...fixture.roster, fetchedAt: '2026-01-01T12:06:00.000Z', branches: fixture.roster.branches.map((b) => (b.key === 'company-1' ? { ...b, aside: [], rows: [] } : b)) }
-    api.getRoster.mockResolvedValue(trimmed)
+    api.on('roster').answer(trimmed)
     await useRoster().load('tok')
     await flushPromises()
     expect(w.find('[data-branch="company-1"] button').exists()).toBe(false)
@@ -481,7 +477,7 @@ describe('Companies: Find me, Expand all, status links and deep links', () => {
   })
 
   it('renders an empty roster: no High Command, nobody on the roll, nothing to open', async () => {
-    api.getRoster.mockResolvedValue(sceneOf(fixture, 'empty').roster)
+    api.on('roster').answer(sceneOf(fixture, 'empty').roster)
     const w = await render()
     expect(w.find('.rs-high-command').exists()).toBe(false)
     expect(w.find('.rs-status').text()).toContain('0 on the roll')
@@ -491,23 +487,35 @@ describe('Companies: Find me, Expand all, status links and deep links', () => {
     expect(w.find('#muster').exists()).toBe(false)
   })
 
-  it('stops listening for the tab coming back when it unmounts', async () => {
-    const remove = vi.spyOn(document, 'removeEventListener')
-    const w = await render()
-    w.unmount()
-    mounted.splice(mounted.indexOf(w), 1)
-    expect(remove).toHaveBeenCalledWith('visibilitychange', expect.any(Function))
-    remove.mockRestore()
+  // That the listener itself is taken off is the poller's own test (useRosterPolling.test.js); here, what a reader could notice.
+  it('asks for nothing when the tab comes back after the page has gone', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] }) // the poller reads the clock: a minute away from a refresh, the tab coming back asks for one
+    try {
+      const w = await render()
+      vi.setSystemTime(Date.now() + 2 * 60_000)
+      const seen = api.asked('roster').length
+      document.dispatchEvent(new Event('visibilitychange'))
+      await flushPromises()
+      expect(api.asked('roster')).toHaveLength(seen + 1) // while mounted, it refreshes
+      vi.setSystemTime(Date.now() + 2 * 60_000)
+      w.unmount()
+      mounted.splice(mounted.indexOf(w), 1)
+      document.dispatchEvent(new Event('visibilitychange'))
+      await flushPromises()
+      expect(api.asked('roster')).toHaveLength(seen + 1) // after teardown, it does not
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('does not start another request while one is still pending', async () => {
     vi.useFakeTimers()
     try {
-      api.getRoster.mockReturnValue(new Promise(() => {}))
+      api.on('roster').hold()
       const w = mount(Companies)
       mounted.push(w)
       await vi.advanceTimersByTimeAsync(180_000)
-      expect(api.getRoster).toHaveBeenCalledTimes(1)
+      expect(api.asked('roster')).toHaveLength(1)
     } finally {
       vi.useRealTimers()
     }

@@ -36,7 +36,11 @@ const { positionals, values } = parseArgs({
 })
 const cmd = positionals[0]
 const envFile = values['env-file'] ?? join(values.export, '.env')
-const exists = (p) => access(p).then(() => true, () => false)
+const exists = (p) =>
+  access(p).then(
+    () => true,
+    () => false,
+  )
 const key = async () => readEnvKey(await readFile(envFile, 'utf8'))
 const sh = (bin, args, opts = {}) => execFileSync(bin, args, { stdio: 'inherit', ...opts })
 
@@ -59,7 +63,7 @@ async function main() {
     const prev = (await exists(values.lock)) ? JSON.parse(await readFile(values.lock, 'utf8')) : null
     const lock = await sealExport({ exportDir: values.export, rawKey: await key(), outDir: values.out, prevLock: prev, dropLegacy: values['drop-legacy'] })
     const n = prev?.release ? Number(prev.release.replace('archive-v', '')) + 1 : 1
-    lock.release = values.publish ? `archive-v${n}` : prev?.release ?? null
+    lock.release = values.publish ? `archive-v${n}` : (prev?.release ?? null)
     if (values.publish) {
       const tmp = await mkdtemp(join(tmpdir(), 'archive-pub-'))
       const name = `archive-${lock.kid}.tar`
@@ -69,7 +73,9 @@ async function main() {
       await rm(tmp, { recursive: true, force: true })
     }
     await writeFile(values.lock, JSON.stringify(lock, null, 2) + '\n')
-    console.log(`sealed ${Object.keys(lock.files).length} files, kid ${lock.kid}${lock.legacy ? ', with legacy accolades' : ''}${values.publish ? `, published ${lock.release}` : ''}`)
+    console.log(
+      `sealed ${Object.keys(lock.files).length} files, kid ${lock.kid}${lock.legacy ? ', with legacy accolades' : ''}${values.publish ? `, published ${lock.release}` : ''}`,
+    )
     return
   }
   if (cmd === 'fetch') {

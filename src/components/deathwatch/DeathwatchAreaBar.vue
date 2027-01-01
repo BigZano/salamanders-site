@@ -33,8 +33,7 @@ defineEmits(['open'])
   border: 0;
   border-radius: 0;
   background:
-    linear-gradient(180deg, color-mix(in oklab, var(--dw-accent) 16%, transparent), color-mix(in oklab, var(--dw-accent) 6%, transparent)),
-    var(--dw-surface);
+    linear-gradient(180deg, color-mix(in oklab, var(--dw-accent) 16%, transparent), color-mix(in oklab, var(--dw-accent) 6%, transparent)), var(--dw-surface);
   box-shadow: inset 0 0 14px color-mix(in oklab, var(--dw-accent) 18%, transparent);
   clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
   color: var(--dw-ink);

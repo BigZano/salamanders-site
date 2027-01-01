@@ -137,7 +137,7 @@ function parseBlocks(lines, inQuote, env) {
         items.push({ indent: m[1].replace(/\t/g, '  ').length, marker: m[2], text: m[3] })
         i++
       }
-      for (let k = 0; k < items.length; ) {
+      for (let k = 0; k < items.length;) {
         const [list, next] = buildList(items, k, items[k].indent, 0, env)
         out.push(list)
         k = next
@@ -204,7 +204,7 @@ function joinRuns(blocks, env) {
 function joinRun(run, env) {
   const lines = run.map((block) => block.src)
   const out = []
-  for (let k = 0; k < lines.length; ) {
+  for (let k = 0; k < lines.length;) {
     const flow = { lines, at: k }
     out.push({ type: 'line', children: inline(lines[k], env, flow) })
     k = flow.at + 1

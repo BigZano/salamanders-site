@@ -128,16 +128,18 @@ const failed = reactive(new Set())
 const shown = reactive(new Set())
 
 const attachments = computed(() =>
-  props.message.attachments.filter((a) => !inText(a)).map((a) => ({
-    id: a.id,
-    image: isImage(a),
-    spoiler: isSpoilerFile(a.filename) || isSpoilerFile(a.url),
-    href: attachmentUrl(a.url),
-    name: a.filename || 'Attachment',
-    size: sizeText(a.size),
-    width: a.width,
-    height: a.height,
-  })),
+  props.message.attachments
+    .filter((a) => !inText(a))
+    .map((a) => ({
+      id: a.id,
+      image: isImage(a),
+      spoiler: isSpoilerFile(a.filename) || isSpoilerFile(a.url),
+      href: attachmentUrl(a.url),
+      name: a.filename || 'Attachment',
+      size: sizeText(a.size),
+      width: a.width,
+      height: a.height,
+    })),
 )
 
 const embeds = computed(() =>
@@ -158,12 +160,27 @@ const embeds = computed(() =>
   <article :id="`m-${message.id}`" class="lb-msg" :class="{ 'lb-article': article, 'lb-grouped': grouped, 'lb-pending': pending }">
     <div class="lb-gutter">
       <template v-if="!grouped">
-        <img v-if="author.avatar && !failed.has(author.avatar)" class="lb-avatar" :src="author.avatar" alt="" width="40" height="40" loading="lazy" @error="failed.add(author.avatar)" />
+        <img
+          v-if="author.avatar && !failed.has(author.avatar)"
+          class="lb-avatar"
+          :src="author.avatar"
+          alt=""
+          width="40"
+          height="40"
+          loading="lazy"
+          @error="failed.add(author.avatar)"
+        />
         <span v-else class="lb-avatar lb-initials" aria-hidden="true">{{ initials(author.name) }}</span>
       </template>
     </div>
     <div class="lb-main">
-      <a v-if="reply" class="lb-reply" :href="`#m-${reply.id}`"><span class="lb-reply-text">↪ replying to <b class="lb-reply-name">{{ reply.name }}</b><template v-if="reply.quote">: <span class="lb-reply-quote">{{ reply.quote }}</span></template></span></a>
+      <a v-if="reply" class="lb-reply" :href="`#m-${reply.id}`"
+        ><span class="lb-reply-text"
+          >↪ replying to <b class="lb-reply-name">{{ reply.name }}</b><template v-if="reply.quote"
+            >: <span class="lb-reply-quote">{{ reply.quote }}</span></template
+          ></span
+        ></a
+      >
       <header v-if="!grouped" class="lb-head">
         <span class="lb-name">{{ author.name }}</span>
         <span v-if="fromSite" class="lb-site-tag">site</span>
@@ -192,8 +209,12 @@ const embeds = computed(() =>
           </template>
           <span v-else class="lb-missing">Image unavailable</span>
         </template>
-        <a v-else-if="a.href" class="lb-file" :href="a.href" target="_blank" rel="noopener noreferrer">{{ a.name }}<template v-if="a.size"> ({{ a.size }})</template></a>
-        <span v-else class="lb-file">{{ a.name }}<template v-if="a.size"> ({{ a.size }})</template></span>
+        <a v-else-if="a.href" class="lb-file" :href="a.href" target="_blank" rel="noopener noreferrer"
+          >{{ a.name }}<template v-if="a.size"> ({{ a.size }})</template></a
+        >
+        <span v-else class="lb-file"
+          >{{ a.name }}<template v-if="a.size"> ({{ a.size }})</template></span
+        >
       </div>
 
       <div v-for="(e, i) in embeds" :key="i" class="lb-embed">
@@ -205,7 +226,16 @@ const embeds = computed(() =>
         <div v-if="e.nodes.length" class="lb-embed-description"><ArchiveMarkdown :nodes="e.nodes" :ctx="ctx" /></div>
         <template v-for="(pic, kind) in { thumb: e.thumb, image: e.image }" :key="kind">
           <template v-if="pic && pic.src">
-            <img v-if="!failed.has(pic.src)" :class="`lb-embed-${kind}`" :src="pic.src" :alt="e.alt" :width="pic.width" :height="pic.height" loading="lazy" @error="failed.add(pic.src)" />
+            <img
+              v-if="!failed.has(pic.src)"
+              :class="`lb-embed-${kind}`"
+              :src="pic.src"
+              :alt="e.alt"
+              :width="pic.width"
+              :height="pic.height"
+              loading="lazy"
+              @error="failed.add(pic.src)"
+            />
             <span v-else class="lb-missing">Image unavailable</span>
           </template>
         </template>
@@ -214,9 +244,19 @@ const embeds = computed(() =>
       <p v-for="s in message.stickers" :key="s.id" class="lb-sticker">[sticker: {{ s.name }}]</p>
 
       <ul v-if="message.reactions.length" class="lb-reactions" aria-label="Reactions">
-        <li v-for="r in message.reactions" :key="r.key" class="lb-reaction"><Show v-if="r.id" :vnode="ctx.emoji(r)" /><span v-else>{{ r.name }}</span> <span class="lb-count">{{ r.count }}</span></li>
+        <li v-for="r in message.reactions" :key="r.key" class="lb-reaction">
+          <Show v-if="r.id" :vnode="ctx.emoji(r)" /><span v-else>{{ r.name }}</span> <span class="lb-count">{{ r.count }}</span>
+        </li>
       </ul>
-      <LibActions v-if="actions.length > 0 || entry !== null || actionError !== ''" :actions="actions" :name="author.name" :entry="entry" :revisable="revisable" :error="actionError" @act="(name) => emit('act', name)" />
+      <LibActions
+        v-if="actions.length > 0 || entry !== null || actionError !== ''"
+        :actions="actions"
+        :name="author.name"
+        :entry="entry"
+        :revisable="revisable"
+        :error="actionError"
+        @act="(name) => emit('act', name)"
+      />
     </div>
   </article>
 </template>

@@ -8,14 +8,28 @@ import ArchivePlaque from './ArchivePlaque.vue'
 const auth = useAuth()
 const archive = useArchive()
 
-watch(() => auth.signedIn, (signedIn) => { if (!signedIn) archive.reset() })
-watch(() => [auth.signedIn, archive.status], () => {
-  if (auth.signedIn && archive.status === 'idle') archive.load(auth.token)
-}, { immediate: true })
+watch(
+  () => auth.signedIn,
+  (signedIn) => {
+    if (!signedIn) archive.reset()
+  },
+)
+watch(
+  () => [auth.signedIn, archive.status],
+  () => {
+    if (auth.signedIn && archive.status === 'idle') archive.load(auth.token)
+  },
+  { immediate: true },
+)
 
 // A sign-in that ends refused/failed must not leave an anchor that some
 // later thread visit would pick up.
-watch(() => archive.status, (st) => { if (st === 'error') clearAnchor() })
+watch(
+  () => archive.status,
+  (st) => {
+    if (st === 'error') clearAnchor()
+  },
+)
 const reload = () => window.location.reload()
 const COPY = {
   'signed-out': 'The Legion Archive is restricted to the XVIIIth Legion. Sign in with Discord to continue.',
@@ -53,11 +67,37 @@ const COPY = {
 </template>
 
 <style scoped>
-.gate { text-align: center; color: #c9cfc9; line-height: 1.6; }
-.gate-eyebrow { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--color-averland); margin: 0 0 1rem; }
-.gate-btn { margin-top: 1.4rem; padding: 0.7rem 1.3rem; border-radius: 2px; }
+.gate {
+  text-align: center;
+  color: #c9cfc9;
+  line-height: 1.6;
+}
+.gate-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--color-averland);
+  margin: 0 0 1rem;
+}
+.gate-btn {
+  margin-top: 1.4rem;
+  padding: 0.7rem 1.3rem;
+  border-radius: 2px;
+}
 /* The seal loosening: a slow ember pulse while the key and index load. */
-.gate-unsealing { animation: gate-glow 1.6s ease-in-out infinite; }
-@keyframes gate-glow { 50% { color: #ffb066; text-shadow: 0 0 12px rgba(255, 106, 43, 0.6); } }
-@media (prefers-reduced-motion: reduce) { .gate-unsealing { animation: none; } }
+.gate-unsealing {
+  animation: gate-glow 1.6s ease-in-out infinite;
+}
+@keyframes gate-glow {
+  50% {
+    color: #ffb066;
+    text-shadow: 0 0 12px rgba(255, 106, 43, 0.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gate-unsealing {
+    animation: none;
+  }
+}
 </style>

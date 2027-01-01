@@ -86,7 +86,9 @@ const IDAT = tag('IDAT')
 const IEND = tag('IEND')
 // The chunks a PNG keeps: the picture, how it is coloured, how large it is, how it moves, and when it was made.
 const PNG_KEEP = new Set(
-  ['IHDR', 'PLTE', 'IDAT', 'IEND', 'tRNS', 'cHRM', 'gAMA', 'iCCP', 'sBIT', 'sRGB', 'cICP', 'mDCv', 'cLLi', 'bKGD', 'pHYs', 'acTL', 'fcTL', 'fdAT', 'tIME'].map(tag),
+  ['IHDR', 'PLTE', 'IDAT', 'IEND', 'tRNS', 'cHRM', 'gAMA', 'iCCP', 'sBIT', 'sRGB', 'cICP', 'mDCv', 'cLLi', 'bKGD', 'pHYs', 'acTL', 'fcTL', 'fdAT', 'tIME'].map(
+    tag,
+  ),
 )
 
 const VP8 = tag('VP8 ')
@@ -105,8 +107,7 @@ const APPLICATION = 0xff
 const GIF_KEEP = ['NETSCAPE2.0', 'ANIMEXTS1.0', 'ICCRGBG1012'].map(bytesOf)
 
 /** Whether `signature` sits at `at` in `bytes`, all of it: a file that ends inside the signature does not match. */
-const hasAt = (bytes, signature, at = 0) =>
-  at + signature.length <= bytes.length && signature.every((v, i) => bytes[at + i] === v)
+const hasAt = (bytes, signature, at = 0) => at + signature.length <= bytes.length && signature.every((v, i) => bytes[at + i] === v)
 
 /** What goes in the place of a dropped range: `bytes`, where the dropped range starts at `at`. Never for more than one. */
 const NO_PATCH = { at: NaN, bytes: new Uint8Array(0) }
@@ -359,8 +360,7 @@ function endOfSubBlocks(b, from) {
  * exactly the 11 bytes of the identifier of one on the list.
  */
 const keepsExtension = (b, pos) =>
-  b[pos + 1] === GRAPHIC_CONTROL ||
-  (b[pos + 1] === APPLICATION && b[pos + 2] === GIF_KEEP[0].length && GIF_KEEP.some((id) => hasAt(b, id, pos + 3)))
+  b[pos + 1] === GRAPHIC_CONTROL || (b[pos + 1] === APPLICATION && b[pos + 2] === GIF_KEEP[0].length && GIF_KEEP.some((id) => hasAt(b, id, pos + 3)))
 
 function stripGif(b) {
   const n = b.length

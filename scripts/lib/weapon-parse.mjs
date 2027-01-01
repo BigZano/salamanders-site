@@ -30,9 +30,7 @@ export function parsePerks(doc) {
 export function parseBudget(doc) {
   const table = tableAfter(doc, 'In-game shown stats') || tableAfter(doc, 'Versions')
   if (!table) return 10
-  const rows = table
-    .querySelectorAll('tr')
-    .filter((tr) => tr.querySelectorAll('td').length >= 2).length
+  const rows = table.querySelectorAll('tr').filter((tr) => tr.querySelectorAll('td').length >= 2).length
   return Math.max(1, Math.min(30, rows || 10))
 }
 
@@ -109,9 +107,7 @@ export function parseMeta(doc) {
     // The infobox concatenates damage types with no separator, e.g.
     // "Bullet(Bolter)Explosive(Grenade)" — split them back apart.
     else if (/damage type/i.test(label)) {
-      out.damageType = value
-        .replace(/\)(?=[A-Z])/g, ') · ')
-        .replace(/([a-z])(?=[A-Z])/g, '$1 · ')
+      out.damageType = value.replace(/\)(?=[A-Z])/g, ') · ').replace(/([a-z])(?=[A-Z])/g, '$1 · ')
     }
   }
   return out

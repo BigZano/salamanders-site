@@ -311,13 +311,22 @@ function fence(text, s, e) {
   let edits
   let close = 0
   if (FENCE.test(above) && below === '```') {
-    edits = [{ at: aboveFrom, remove: from - aboveFrom, insert: '' }, { at: to, remove: belowEnd - to, insert: '' }]
+    edits = [
+      { at: aboveFrom, remove: from - aboveFrom, insert: '' },
+      { at: to, remove: belowEnd - to, insert: '' },
+    ]
   } else if (FENCE.test(text.slice(from, firstEnd)) && text.slice(lastFrom, to) === '```') {
     // The closing fence goes with the line break before it, unless the opening one took that already (an empty block).
     const closeAt = Math.max(lastFrom - 1, firstEnd + 1)
-    edits = [{ at: from, remove: firstEnd + 1 - from, insert: '' }, { at: closeAt, remove: to - closeAt, insert: '' }]
+    edits = [
+      { at: from, remove: firstEnd + 1 - from, insert: '' },
+      { at: closeAt, remove: to - closeAt, insert: '' },
+    ]
   } else {
-    edits = [{ at: from, remove: 0, insert: OPEN }, { at: to, remove: 0, insert: CLOSE }]
+    edits = [
+      { at: from, remove: 0, insert: OPEN },
+      { at: to, remove: 0, insert: CLOSE },
+    ]
     close = CLOSE.length
   }
   return { text: edit(text, edits), selection: { start: moved(edits, from), end: moved(edits, to) - close } }
@@ -369,8 +378,8 @@ function rule(text, start, end) {
 }
 
 function mention(text, start, end, { id }) {
-  if (typeof id !== 'string') throw new TypeError('a mention needs the member\'s id, as a string')
-  if (!ID.test(id)) throw new RangeError('a member\'s id is 17 to 20 digits')
+  if (typeof id !== 'string') throw new TypeError("a mention needs the member's id, as a string")
+  if (!ID.test(id)) throw new RangeError("a member's id is 17 to 20 digits")
   const md = `<@${id}>`
   return replaced(text, start, end, md, start + md.length, start + md.length)
 }
@@ -388,7 +397,10 @@ const isBlank = (text) => !/\S/.test(text)
 export function asQuote(words) {
   if (typeof words !== 'string') throw new TypeError('the words to quote must be a string')
   if (isBlank(words)) throw new RangeError('there is nothing to quote')
-  const lines = words.replace(/\r\n?/g, '\n').split('\n').map((line) => line.trimEnd())
+  const lines = words
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .map((line) => line.trimEnd())
   const first = lines.findIndex((line) => line !== '')
   const last = lines.findLastIndex((line) => line !== '')
   return lines
@@ -420,6 +432,8 @@ export function namedMentions(words, name) {
   // Every mention the parser reads looks like one, so when as many look like one, they all are. Else one that only looks like a mention
   // (in code, or escaped) is told by the parser reading the same number without it.
   const looks = [...words.matchAll(MENTION)]
+  // The test is kept on a line of its own, so that the Stryker comment covers the test and not the filter.
+  // prettier-ignore
   const mentions =
     // Stryker disable next-line ConditionalExpression: when they all are, the filter keeps every one, since the parser reads one fewer without it; the check only saves a parse for each
     looks.length === all

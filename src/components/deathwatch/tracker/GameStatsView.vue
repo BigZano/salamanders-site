@@ -24,11 +24,16 @@ const entries = computed(() => classRows.value.reduce((a, r) => a + r.x.n, 0))
   <div class="dw-scroll">
     <table class="dw-table">
       <thead>
-        <tr><th class="l">Kill Team</th><th v-for="k in GAME_STATS" :key="k">{{ k }}</th></tr>
+        <tr>
+          <th class="l">Kill Team</th>
+          <th v-for="k in GAME_STATS" :key="k">{{ k }}</th>
+        </tr>
       </thead>
       <tbody>
         <tr v-for="{ t, a } in rows" :key="t.id">
-          <td class="l"><b>{{ t.n }}</b></td>
+          <td class="l">
+            <b>{{ t.n }}</b>
+          </td>
           <td v-for="(v, i) in a" :key="i">{{ num(v) }}</td>
         </tr>
       </tbody>
@@ -46,11 +51,19 @@ const entries = computed(() => classRows.value.reduce((a, r) => a + r.x.n, 0))
     <div class="dw-scroll">
       <table class="dw-table">
         <thead>
-          <tr><th class="l">Class</th><th>Played</th><th>Share</th><th>Ø kills</th><th title="Kills per incap">K/D</th></tr>
+          <tr>
+            <th class="l">Class</th>
+            <th>Played</th>
+            <th>Share</th>
+            <th>Ø kills</th>
+            <th title="Kills per incap">K/D</th>
+          </tr>
         </thead>
         <tbody>
           <tr v-for="{ c, x } in classRows" :key="c">
-            <td class="l"><b>{{ c }}</b></td>
+            <td class="l">
+              <b>{{ c }}</b>
+            </td>
             <td>{{ x.n }}</td>
             <td>{{ entries ? `${Math.round((x.n / entries) * 100)}%` : '–' }}</td>
             <td>{{ x.kn ? num(x.k / x.kn) : '–' }}</td>
@@ -63,11 +76,16 @@ const entries = computed(() => classRows.value.reduce((a, r) => a + r.x.n, 0))
     <div class="dw-scroll">
       <table class="dw-table">
         <thead>
-          <tr><th class="l">Kill Team</th><th v-for="c in CLASSES" :key="c">{{ c }}</th></tr>
+          <tr>
+            <th class="l">Kill Team</th>
+            <th v-for="c in CLASSES" :key="c">{{ c }}</th>
+          </tr>
         </thead>
         <tbody>
           <tr v-for="t in R.ts" :key="t.id">
-            <td class="l"><b>{{ t.n }}</b></td>
+            <td class="l">
+              <b>{{ t.n }}</b>
+            </td>
             <td v-for="c in CLASSES" :key="c">{{ t.cc[c] || 0 }}</td>
           </tr>
         </tbody>

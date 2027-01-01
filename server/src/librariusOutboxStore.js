@@ -234,7 +234,10 @@ function logEvent(q, actorId, event) {
 
 /** Delete messages, noting each stored one in the tombstones first, with the rev given. */
 async function deleteRows(q, ids, rev) {
-  await q.query('insert into librarius_tombstones (message_id, post_id, rev) select id, post_id, $2::bigint from librarius_messages where id = any($1::bigint[])', [ids, rev])
+  await q.query(
+    'insert into librarius_tombstones (message_id, post_id, rev) select id, post_id, $2::bigint from librarius_messages where id = any($1::bigint[])',
+    [ids, rev],
+  )
   await q.query('delete from librarius_messages where id = any($1::bigint[])', [ids])
 }
 
@@ -319,7 +322,10 @@ function noteGone(q, entries) {
  * the entry is not 'sending' (it is done already). Locks the entry.
  */
 async function goneOf(q, id, partIds) {
-  const { rows } = await q.query("select coalesce(payload->'gone', '[]'::jsonb) as gone, author_id from librarius_outbox where id = $1 and state = 'sending' for update", [id])
+  const { rows } = await q.query(
+    "select coalesce(payload->'gone', '[]'::jsonb) as gone, author_id from librarius_outbox where id = $1 and state = 'sending' for update",
+    [id],
+  )
   return rows.length === 0 ? null : { gone: rows[0].gone.filter((part) => partIds.includes(part)), authorId: rows[0].author_id }
 }
 
@@ -358,7 +364,8 @@ export function createOutboxStore(pool) {
   return {
     async enqueueOutbox({ kind, messageKey, authorId, payload }) {
       if (!KINDS.includes(kind)) throw new TypeError(`kind must be one of ${KINDS.join(', ')}`)
-      if (typeof messageKey !== 'string' || messageKey === '' || messageKey.length > MAX_KEY) throw new TypeError(`messageKey must be a text of 1 to ${MAX_KEY} characters`)
+      if (typeof messageKey !== 'string' || messageKey === '' || messageKey.length > MAX_KEY)
+        throw new TypeError(`messageKey must be a text of 1 to ${MAX_KEY} characters`)
       if (kind !== 'send') needId(messageKey, 'messageKey')
       needId(authorId, 'authorId')
       needObject(payload, 'payload')
@@ -390,7 +397,10 @@ export function createOutboxStore(pool) {
     async outboxProgress(id, progress) {
       needSerial(id, 'id')
       needObject(progress, 'progress')
-      await pool.query("update librarius_outbox set payload = jsonb_set(payload, '{progress}', $2::jsonb, true) where id = $1 and state = 'sending'", [id, JSON.stringify(progress)])
+      await pool.query("update librarius_outbox set payload = jsonb_set(payload, '{progress}', $2::jsonb, true) where id = $1 and state = 'sending'", [
+        id,
+        JSON.stringify(progress),
+      ])
     },
 
     async outboxSet(id, { state, attempts, nextAt, error = null, messageState, event, queue = [], hold } = {}) {
@@ -500,9 +510,13 @@ export function createOutboxStore(pool) {
 
     async pruneOutbox(options) {
       needObject(options, 'options')
-      for (const key of Object.keys(options)) if (key !== 'sentBefore') throw new TypeError(`options takes sentBefore only (the events are never pruned), not ${key}`)
+      for (const key of Object.keys(options))
+        if (key !== 'sentBefore') throw new TypeError(`options takes sentBefore only (the events are never pruned), not ${key}`)
       const sentBefore = needTime(options.sentBefore, 'sentBefore')
-      const { rows } = await pool.query("with gone as (delete from librarius_outbox where state = 'sent' and created_at < $1::timestamptz returning 1) select count(*)::int as n from gone", [sentBefore])
+      const { rows } = await pool.query(
+        "with gone as (delete from librarius_outbox where state = 'sent' and created_at < $1::timestamptz returning 1) select count(*)::int as n from gone",
+        [sentBefore],
+      )
       return { entries: rows[0].n }
     },
 
@@ -603,7 +617,10 @@ export function createOutboxStore(pool) {
       for (const part of partIds) needId(part, 'a part id')
       const noted = needEvent(event)
       await inTx(async (q) => {
-        const { rows: entry } = await q.query("update librarius_outbox set state = 'sent', last_error = null where id = $1 and state = 'sending' returning author_id", [id])
+        const { rows: entry } = await q.query(
+          "update librarius_outbox set state = 'sent', last_error = null where id = $1 and state = 'sending' returning author_id",
+          [id],
+        )
         // Done already, by a write that committed.
         if (entry.length === 0) return
         const rev = await nextRev(q)
@@ -642,7 +659,10 @@ export function createOutboxStore(pool) {
       needList(ids, 'ids')
       for (const id of ids) needSerial(id, 'an upload id')
       if (ids.length === 0) return []
-      const { rows } = await pool.query('select id, name, content_type, bytes from librarius_uploads where author_id = $1 and id = any($2::bigint[])', [authorId, ids])
+      const { rows } = await pool.query('select id, name, content_type, bytes from librarius_uploads where author_id = $1 and id = any($2::bigint[])', [
+        authorId,
+        ids,
+      ])
       const held = new Map(rows.map((r) => [r.id, { id: r.id, name: r.name, contentType: r.content_type, bytes: r.bytes }]))
       return ids.filter((id) => held.has(id)).map((id) => held.get(id))
     },
@@ -700,7 +720,14 @@ export function createOutboxStore(pool) {
         [authorId, postId, from],
       )
       return rows
-        .map((r) => ({ key: r.message_key, kind: r.kind, state: r.state, error: r.last_error, source: r.source, createdAt: new Date(r.created_at).toISOString() }))
+        .map((r) => ({
+          key: r.message_key,
+          kind: r.kind,
+          state: r.state,
+          error: r.last_error,
+          source: r.source,
+          createdAt: new Date(r.created_at).toISOString(),
+        }))
         .reverse()
     },
 
@@ -738,7 +765,9 @@ export function createOutboxStore(pool) {
       needId(postId, 'postId')
       if (ids.length === 0) return { plain: [] }
       return inTx(async (q) => {
-        const { rows: hit } = await q.query('select discord_id, message_id from librarius_parts where discord_id = any($1::bigint[]) order by message_id', [ids])
+        const { rows: hit } = await q.query('select discord_id, message_id from librarius_parts where discord_id = any($1::bigint[]) order by message_id', [
+          ids,
+        ])
         const parts = new Set(hit.map((r) => r.discord_id))
         const plain = ids.filter((id) => !parts.has(id))
         const replies = [...new Set(hit.map((r) => r.message_id))]
@@ -806,8 +835,12 @@ export function createOutboxStore(pool) {
     async repairSiteMessages() {
       return inTx(async (q) => {
         // Parts written before a part knew its webhook have their message's.
-        await q.query('update librarius_parts p set webhook_id = m.webhook_id from librarius_messages m where m.id = p.message_id and p.webhook_id is null and m.webhook_id is not null')
-        const { rows: phantoms } = await q.query('select m.id from librarius_messages m join librarius_parts p on p.discord_id = m.id where p.part_index > 0 order by m.id')
+        await q.query(
+          'update librarius_parts p set webhook_id = m.webhook_id from librarius_messages m where m.id = p.message_id and p.webhook_id is null and m.webhook_id is not null',
+        )
+        const { rows: phantoms } = await q.query(
+          'select m.id from librarius_messages m join librarius_parts p on p.discord_id = m.id where p.part_index > 0 order by m.id',
+        )
         const { rows: damaged } = await q.query(
           `${INTENDED} select i.id from intended i join librarius_messages m on m.id = i.id
             where (m.author_id, m.author_name, m.author_avatar, m.content, m.reply_to) is distinct from (i.author_id, i.author_name, i.author_avatar, i.content, i.reply_to)
@@ -815,7 +848,12 @@ export function createOutboxStore(pool) {
         )
         if (phantoms.length === 0 && damaged.length === 0) return { removed: 0, restored: 0 }
         const rev = await nextRev(q)
-        if (phantoms.length > 0) await deleteRows(q, phantoms.map((r) => r.id), rev)
+        if (phantoms.length > 0)
+          await deleteRows(
+            q,
+            phantoms.map((r) => r.id),
+            rev,
+          )
         if (damaged.length > 0) {
           await q.query(
             `${INTENDED} update librarius_messages m set author_id = i.author_id, author_name = i.author_name, author_avatar = i.author_avatar,

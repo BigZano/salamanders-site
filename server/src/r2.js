@@ -143,7 +143,8 @@ export function createR2({ accountId, bucket, accessKeyId, secretAccessKey, endp
   }
 
   function presignGet(key, { expiresSec = 900 } = {}) {
-    if (!Number.isInteger(expiresSec) || expiresSec < 1 || expiresSec > MAX_EXPIRES) throw new TypeError(`expiresSec must be a whole number from 1 to ${MAX_EXPIRES}.`)
+    if (!Number.isInteger(expiresSec) || expiresSec < 1 || expiresSec > MAX_EXPIRES)
+      throw new TypeError(`expiresSec must be a whole number from 1 to ${MAX_EXPIRES}.`)
     const ctx = context()
     const path = pathOf(key)
     const query = presignQuery({ ...ctx, accessKeyId, expiresSec })

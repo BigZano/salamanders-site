@@ -16,6 +16,7 @@ export const LIMITS = { target: 80, perkName: 80, description: 500, note: 200 }
 /** Letters, numbers, spaces and basic punctuation only — no markup, no symbols. */
 export const PERK_NAME = /^[\p{L}\p{N} '’\-().,&:+%/]+$/u
 
+// eslint-disable-next-line no-control-regex -- control characters are what this takes out
 const CONTROLS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g
 // Every Unicode "format" character (\p{Cf}: zero-width joiners/spaces, LRM/RLM/ALM,
 // bidi embeds/overrides/isolates, invisible math operators, soft hyphen, the BOM,
@@ -44,7 +45,10 @@ export function sanitizeText(value, { multiline = false } = {}) {
   let v = value.replace(/\r\n/g, '\n').replace(/\r/g, '\n').normalize('NFC')
   v = v.replace(CONTROLS, '').replace(INVISIBLE, '').normalize('NFC')
   if (multiline) {
-    v = v.replace(HORIZONTAL_WS, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n')
+    v = v
+      .replace(HORIZONTAL_WS, ' ')
+      .replace(/ *\n */g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
   } else {
     v = v.replace(/\n/g, ' ').replace(HORIZONTAL_WS, ' ')
   }
@@ -133,7 +137,10 @@ export function withBefore(list, bake) {
 /** Document → plain corrections, in document order (for seeding). */
 export function flattenDocument(doc) {
   const out = []
-  for (const [kind, bucket] of [['weapon', doc.weapons], ['class', doc.classes]]) {
+  for (const [kind, bucket] of [
+    ['weapon', doc.weapons],
+    ['class', doc.classes],
+  ]) {
     for (const [target, list] of Object.entries(bucket || {})) {
       for (const c of list) {
         out.push({ kind, target, quality: c.quality ?? null, op: c.op, perkName: c.perkName, description: c.description ?? null })
