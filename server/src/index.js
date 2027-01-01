@@ -258,10 +258,7 @@ if (librariusConfigured) {
         // with this. With no address nobody is told, and the API's log has the line all the same. A post that fails is logged with no link
         // in it: the address is a secret.
         const reportsUrl = process.env.REPORTS_WEBHOOK_URL || null
-        const moderators =
-          reportsUrl === null
-            ? undefined
-            : createNotifier({ url: reportsUrl, what: 'Librarius outbox: the moderators could not be told' })
+        const moderators = reportsUrl === null ? undefined : createNotifier({ url: reportsUrl, what: 'Librarius outbox: the moderators could not be told' })
         outbox = createOutbox({ store, webhook, discord, form: replies.form, guildId: GUILD_ID, notify: moderators })
         sweeper = createUploadSweeper({ store })
       } catch (err) {
