@@ -39,5 +39,7 @@ function reply(status, body) {
 async function kidOf(b64) {
   const raw = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', raw))
-  return Array.from(digest, (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 16)
+  return Array.from(digest, (b) => b.toString(16).padStart(2, '0'))
+    .join('')
+    .slice(0, 16)
 }

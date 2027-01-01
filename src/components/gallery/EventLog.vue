@@ -68,9 +68,7 @@ const more = () => fill(() => gallery.moreEvents(auth.token))
       </ul>
       <p v-else-if="loading" class="rq-muted" role="status">Loading…</p>
       <p v-else-if="!error" class="rq-muted">Nothing recorded yet.</p>
-      <button v-if="events.next !== null" type="button" class="btn-drake btn-sm rq-more" :disabled="loading" @click="more">
-        Load more
-      </button>
+      <button v-if="events.next !== null" type="button" class="btn-drake btn-sm rq-more" :disabled="loading" @click="more">Load more</button>
     </div>
   </section>
 </template>

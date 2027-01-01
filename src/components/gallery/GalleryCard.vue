@@ -96,15 +96,7 @@ const onLoaded = () => loaded(props.item.id)
           <button type="button" class="btn-ember btn-sm" @click="hide">Yes</button>
           <button type="button" class="btn-ghost btn-sm" @click="confirming = false">No</button>
         </div>
-        <button
-          v-else
-          type="button"
-          class="btn-ghost btn-sm rq-hide"
-          :aria-label="`Hide ${item.title || 'this item'}`"
-          @click="confirming = true"
-        >
-          Hide
-        </button>
+        <button v-else type="button" class="btn-ghost btn-sm rq-hide" :aria-label="`Hide ${item.title || 'this item'}`" @click="confirming = true">Hide</button>
       </template>
     </div>
   </article>

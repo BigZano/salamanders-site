@@ -1,6 +1,5 @@
 /**
- * Perk corrections, the version history, and privilege revocation. See
- * docs/superpowers/specs/2026-09-27-perk-corrections-design.md.
+ * Perk corrections, the version history, and privilege revocation.
  *
  * GET /perk-corrections is public (the site renders from it). Everything else
  * identifies the caller with Discord and checks privileges live
@@ -58,8 +57,7 @@ export function createPerksHandler({ roles, privileges, store, loadBake, notify 
     const user = await roles.identify(request)
     if (!user) return reply(401, { error: 'Sign in with Discord.' })
     const me = await privileges.forUser(user)
-    const refuse = () =>
-      reply(403, { error: me.revoked ? 'Your site privileges have been revoked.' : 'Restricted to the forge and Legion leadership.' })
+    const refuse = () => reply(403, { error: me.revoked ? 'Your site privileges have been revoked.' : 'Restricted to the forge and Legion leadership.' })
 
     if (pathname === '/privileges/me' && method === 'GET') {
       const { editor, historyViewer, moderator, revoked, revoker } = me

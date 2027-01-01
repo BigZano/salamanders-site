@@ -43,8 +43,7 @@ const MEDAL_PATH = /^\/(?:games\/[^/]+\/)?clips?\/([^/]+)/
 
 const valid = (re, s) => typeof s === 'string' && re.test(s)
 
-const youtube = (id) =>
-  valid(YOUTUBE_ID, id) ? { host: 'youtube', id, canonical: `https://www.youtube.com/watch?v=${id}` } : null
+const youtube = (id) => (valid(YOUTUBE_ID, id) ? { host: 'youtube', id, canonical: `https://www.youtube.com/watch?v=${id}` } : null)
 const twitch = (id) => (valid(SLUG, id) ? { host: 'twitch', id, canonical: `https://clips.twitch.tv/${id}` } : null)
 const medal = (id) => (valid(SLUG, id) ? { host: 'medal', id, canonical: `https://medal.tv/clips/${id}` } : null)
 

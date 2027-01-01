@@ -68,3 +68,10 @@ describe('PublicShape', () => {
     expect(w.find('.rs-shape-signin').exists()).toBe(true)
   })
 })
+
+describe('PublicShape: heads past the second', () => {
+  it('names their rank at h4: the bar\'s "Ranks" is the h3 above it', () => {
+    const w = render({ extraHeads: { rank: { key: 'captain', label: 'Captain', tier: 1 }, members: [person(3)] } })
+    expect(w.find('.rs-rank-label').element.tagName).toBe('H4')
+  })
+})

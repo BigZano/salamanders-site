@@ -401,8 +401,7 @@ export function createLibrariusStore(pool) {
                 content: r.latest_content,
                 origin: r.latest_origin,
                 source: r.latest_source,
-                image:
-                  r.image_id === null ? null : { id: r.image_id, url: r.image_url, expiresAt: iso(r.image_expires_at) },
+                image: r.image_id === null ? null : { id: r.image_id, url: r.image_url, expiresAt: iso(r.image_expires_at) },
               },
         posterIds: r.poster_ids,
       }))
@@ -502,17 +501,19 @@ export function createLibrariusStore(pool) {
       needCount(limit, 'limit')
       needCount(slack, 'slack')
       const { rows: fresh } = await pool.query(`${POST_MESSAGES} and rev > $2 order by rev limit $3`, [postId, sinceRev, limit])
-      const { rows: back } = await pool.query(
-        `${POST_MESSAGES} and rev <= $2::bigint and rev > $2::bigint - $3::bigint order by rev desc limit $3`,
-        [postId, sinceRev, slack],
-      )
+      const { rows: back } = await pool.query(`${POST_MESSAGES} and rev <= $2::bigint and rev > $2::bigint - $3::bigint order by rev desc limit $3`, [
+        postId,
+        sinceRev,
+        slack,
+      ])
       // The look back is read newest first, to take the newest, and is answered oldest first.
       const rows = [...back.reverse(), ...fresh]
       const shown = await withAttachments(rows)
-      const { rows: freshGone } = await pool.query(
-        'select message_id, rev from librarius_tombstones where post_id = $1 and rev > $2 order by rev limit $3',
-        [postId, sinceRev, limit],
-      )
+      const { rows: freshGone } = await pool.query('select message_id, rev from librarius_tombstones where post_id = $1 and rev > $2 order by rev limit $3', [
+        postId,
+        sinceRev,
+        limit,
+      ])
       const { rows: backGone } = await pool.query(
         'select message_id, rev from librarius_tombstones where post_id = $1 and rev <= $2::bigint and rev > $2::bigint - $3::bigint order by rev desc limit $3',
         [postId, sinceRev, slack],

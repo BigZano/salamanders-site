@@ -164,5 +164,4 @@ const isMember = computed(() => auth.member?.isMember === true)
     gap: 0.6rem;
   }
 }
-
 </style>

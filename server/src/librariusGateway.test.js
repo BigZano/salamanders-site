@@ -1495,7 +1495,7 @@ describe('dispatches', () => {
     }],
     ['rejects', () => Promise.reject(new Error('handler broke'))],
     ['throws something that is not an Error', () => {
-      throw null // eslint-disable-line no-throw-literal
+      throw null
     }],
     ['rejects with a string', () => Promise.reject('handler broke')],
   ])('stays ready, and keeps handing over events, when onDispatch %s', async (_name, boom) => {

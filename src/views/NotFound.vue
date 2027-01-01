@@ -9,8 +9,7 @@ const route = useRoute()
   <section class="nf">
     <PageHeader class="nf-head" eyebrow="Off the map" title="No such muster">
       <p class="page-lede nf-body">
-        Nothing is filed under <code class="nf-path">{{ route.fullPath }}</code>. Pick a
-        destination below.
+        Nothing is filed under <code class="nf-path">{{ route.fullPath }}</code>. Pick a destination below.
       </p>
     </PageHeader>
     <div class="nf-links">

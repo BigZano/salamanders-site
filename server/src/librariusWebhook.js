@@ -105,7 +105,20 @@ const okAvatar = (v) => typeof v === 'string' && v.length <= MAX_AVATAR && AVATA
 export class WebhookError extends Error {
   name = 'WebhookError'
 
-  constructor(message, { status = null, code = null, fatal = false, blocked = false, unknown = false, threadGone = false, messageGone = false, retryAfterMs = null, global = false } = {}) {
+  constructor(
+    message,
+    {
+      status = null,
+      code = null,
+      fatal = false,
+      blocked = false,
+      unknown = false,
+      threadGone = false,
+      messageGone = false,
+      retryAfterMs = null,
+      global = false,
+    } = {},
+  ) {
     super(message)
     this.status = status
     this.code = code
@@ -195,9 +208,13 @@ function needId(value, name) {
 function needBody(body) {
   if (!isObject(body)) throw new TypeError('The body must be one that sendBody built.')
   if (!Object.keys(body).every((key) => BODY_KEYS.has(key))) throw new RangeError('The body holds a field that sendBody never sets.')
-  const shown = body.flags === V2_FLAG ? Array.isArray(body.components) && body.components.length > 0 && !Object.hasOwn(body, 'content') : body.flags === SUPPRESS_EMBEDS && typeof body.content === 'string' && body.content !== '' && !Object.hasOwn(body, 'components')
+  const shown =
+    body.flags === V2_FLAG
+      ? Array.isArray(body.components) && body.components.length > 0 && !Object.hasOwn(body, 'content')
+      : body.flags === SUPPRESS_EMBEDS && typeof body.content === 'string' && body.content !== '' && !Object.hasOwn(body, 'components')
   if (!shown) throw new RangeError('The body must be a v2 message (flags 32768, components) or a plain one (flags 4, content), as sendBody builds them.')
-  if (!okName(body.username) || (Object.hasOwn(body, 'avatar_url') && !okAvatar(body.avatar_url))) throw new RangeError('The body must carry the username and avatar_url that sendBody builds.')
+  if (!okName(body.username) || (Object.hasOwn(body, 'avatar_url') && !okAvatar(body.avatar_url)))
+    throw new RangeError('The body must carry the username and avatar_url that sendBody builds.')
   const mentions = body.allowed_mentions
   const users = isObject(mentions) ? mentions.users : undefined
   if (
@@ -219,7 +236,8 @@ function needFiles(files) {
   if (files.length > MAX_FILES) throw new RangeError(`At most ${MAX_FILES} files can be sent.`)
   for (const file of files) {
     if (!isObject(file)) throw new TypeError('A file must be { name, type, bytes }.')
-    if (typeof file.name !== 'string' || typeof file.type !== 'string' || !(file.bytes instanceof Uint8Array)) throw new TypeError('A file must be { name, type, bytes }.')
+    if (typeof file.name !== 'string' || typeof file.type !== 'string' || !(file.bytes instanceof Uint8Array))
+      throw new TypeError('A file must be { name, type, bytes }.')
     if (!FILE_NAME.test(file.name)) throw new RangeError('A file name must be a plain file name.')
     if (!FILE_TYPES.has(file.type)) throw new RangeError('A file must be a PNG, JPEG, WebP or GIF picture.')
     if (file.bytes.length === 0) throw new RangeError('A file must have some bytes.')

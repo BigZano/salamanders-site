@@ -1,7 +1,7 @@
 /**
  * Member reports: XVIIIth Legion members file, Reclusiarchs review and either
  * resolve or escalate to High Command's official form, Admins watch and hold
- * a reopen failsafe. See docs/superpowers/specs/2026-09-26-member-reports-design.md.
+ * a reopen failsafe.
  *
  * Every role is checked live against Discord (discordRoles.js) on every
  * request; every uncertain path fails closed. Storage sits behind `store`
@@ -67,7 +67,10 @@ export function createReportsHandler({ roles, store, reporterRoleId, reviewerRol
     if (pathname === '/reports/mine' && method === 'GET') {
       if (!can.reporter) return reply(403, { error: 'Reports are open to XVIIIth Legion members.' })
       const rows = await store.listByReporter(user.id)
-      return reply(200, rows.map(({ id, reportedMember, status, createdAt, updatedAt }) => ({ id, reportedMember, status, createdAt, updatedAt })))
+      return reply(
+        200,
+        rows.map(({ id, reportedMember, status, createdAt, updatedAt }) => ({ id, reportedMember, status, createdAt, updatedAt })),
+      )
     }
 
     const reviewerOrAdmin = can.reviewer || can.admin

@@ -69,7 +69,10 @@ test('a Techmarine corrects a perk, members see it, the Forge revokes the Techma
   const forge = await (await browser.newContext()).newPage()
   await signIn(forge, 'test-forge-token')
   await forge.goto('/history')
-  const entry = forge.locator('.hist-item', { hasText: `techmarine-tester edited ${PERK} — ${WEAPON} / Standard` }).first()
+  // The ledger writes an entry as columns (what was changed, where, by whom), not one sentence, so the row is found by the
+  // three things the test knows. At the runner's desktop width an open entry opens inside its row, so the buttons below are
+  // found under it; on a phone the same buttons sit in a sheet beside the page.
+  const entry = forge.locator('.hist-item').filter({ hasText: PERK }).filter({ hasText: WEAPON }).filter({ hasText: 'techmarine-tester' }).first()
   await entry.locator('.hist-line').click()
   await entry.getByRole('button', { name: 'Revoke techmarine-tester' }).click()
   await entry.getByLabel('Reason (required)').fill('e2e revoke')

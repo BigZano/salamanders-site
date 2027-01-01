@@ -24,8 +24,7 @@ onMounted(async () => {
 })
 
 const nameOf = (item) => item.title || (item.kind === 'clip' ? 'Clip' : 'Artwork')
-const chipOf = (item) =>
-  item.status === 'rejected' ? (item.reviewNote ? `Rejected: ${item.reviewNote}` : 'Rejected') : (CHIPS[item.status] ?? item.status)
+const chipOf = (item) => (item.status === 'rejected' ? (item.reviewNote ? `Rejected: ${item.reviewNote}` : 'Rejected') : (CHIPS[item.status] ?? item.status))
 const date = (item) => new Date(item.postedAt).toLocaleDateString()
 
 async function remove(id) {

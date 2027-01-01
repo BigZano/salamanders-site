@@ -32,7 +32,14 @@ const GATED = [
   'src/lib/deathwatch/icons.js',
   'src/stores/deathwatch.js',
   'src/lib/deathwatch/memberSearch.js',
+  'src/lib/deathwatch/people.js',
   'src/lib/useCompanyNotables.js',
+  'src/lib/companyKeys.js',
+  'src/lib/companyChips.js',
+  'src/lib/rosterPublicView.js',
+  'src/stores/rosterPublic.js',
+  'src/lib/useCompanyRoster.js',
+  'src/lib/rosterActions.js',
   'server/src/displayNames.js',
   'server/src/rosterMember.js',
   'server/src/rosterCore.js',
@@ -47,6 +54,7 @@ const GATED = [
   'server/src/deathwatchHandler.js',
   'server/src/deathwatchPeople.js',
   'server/src/deathwatchAdmins.js',
+  'server/src/discordRoles.js',
   'server/src/membership.js',
   'server/src/membershipHandler.js',
   'server/src/buildsView.js',
@@ -93,6 +101,8 @@ const GATED = [
   'scripts/csp.mjs',
   'scripts/check-csp.mjs',
   'scripts/lib/changed-lines.mjs',
+  'src/lib/history/wordDiff.js',
+  'src/lib/history/ledger.js',
 ]
 
 export default defineConfig({

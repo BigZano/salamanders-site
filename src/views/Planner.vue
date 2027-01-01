@@ -59,12 +59,8 @@ function onPerkDown(perk, evt) {
 function dismissHeldPopout(evt) {
   if (evt.pointerType === 'touch') hidePopout()
 }
-const hoveredText = computed(() =>
-  hovered.value ? corrections.describe(planner.activeClass, hovered.value.name) : '',
-)
-const hoveredCorrected = computed(() =>
-  hovered.value ? !!corrections.classPerks(planner.activeClass)[hovered.value.name]?.corrected : false,
-)
+const hoveredText = computed(() => (hovered.value ? corrections.describe(planner.activeClass, hovered.value.name) : ''))
+const hoveredCorrected = computed(() => (hovered.value ? !!corrections.classPerks(planner.activeClass)[hovered.value.name]?.corrected : false))
 const hoveredWhy = computed(() => {
   const p = hovered.value
   if (!p || planner.selected[p.col] !== p.name) return ''
@@ -263,13 +259,7 @@ onBeforeUnmount(() => {
       <div class="tree-wrap">
         <div class="tree-scroll">
           <div class="perk-grid">
-            <section
-              v-for="c in planner.columns"
-              :key="c.col"
-              class="perk-col"
-              :class="{ picked: !!planner.selected[c.col] }"
-              :data-cat="c.cat"
-            >
+            <section v-for="c in planner.columns" :key="c.col" class="perk-col" :class="{ picked: !!planner.selected[c.col] }" :data-cat="c.cat">
               <div class="perk-col-head">{{ c.head }}</div>
               <div class="perk-list">
                 <button
@@ -326,21 +316,13 @@ onBeforeUnmount(() => {
             />
           </div>
         </div>
-        <p v-else class="perk-author-empty">
-          Pick a perk above to write down why it's in the build — readers see it on hover.
-        </p>
+        <p v-else class="perk-author-empty">Pick a perk above to write down why it's in the build — readers see it on hover.</p>
       </div>
 
       <!-- Floating preview: wiki text plus the creator's reasoning, anchored
            to whatever perk is currently hovered or focused. -->
       <Teleport to="body">
-        <div
-          v-if="hovered"
-          class="perk-popout"
-          :class="{ below: popoutBelow }"
-          :style="popoutStyle"
-          :data-cat="hovered.cat"
-        >
+        <div v-if="hovered" class="perk-popout" :class="{ below: popoutBelow }" :style="popoutStyle" :data-cat="hovered.cat">
           <p class="pp-name">{{ hovered.name }}</p>
           <p class="pp-meta">
             {{ CAT_LABEL[hovered.col] }} · Column {{ hovered.col + 1 }} · Unlocks at level
@@ -348,9 +330,7 @@ onBeforeUnmount(() => {
           </p>
           <p v-if="hoveredCorrected" class="pp-fixed">Corrected in game</p>
           <p v-if="hoveredText" class="pp-desc">{{ hoveredText }}</p>
-          <p v-else class="pp-desc pp-empty">
-            No description on the wiki yet. Re-run the perk bake after the next patch.
-          </p>
+          <p v-else class="pp-desc pp-empty">No description on the wiki yet. Re-run the perk bake after the next patch.</p>
           <div v-if="hoveredWhy" class="pp-why">
             <span class="pp-why-label">Why the creator picked it</span>
             <p>{{ hoveredWhy }}</p>
@@ -377,11 +357,12 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="build-summary">
-          <p class="bs-line"><strong>{{ planner.build.ability }}</strong></p>
+          <p class="bs-line">
+            <strong>{{ planner.build.ability }}</strong>
+          </p>
           <p class="bs-line">Starting: {{ planner.build.starting }}</p>
           <p v-if="planner.activePrestige" class="bs-line">
-            Prestige {{ planner.activePrestige }} ·
-            {{ planner.activePrestigePicks.length }}/{{ planner.activePrestige }} perks
+            Prestige {{ planner.activePrestige }} · {{ planner.activePrestigePicks.length }}/{{ planner.activePrestige }} perks
           </p>
           <p v-if="planner.activePrestigePicks.length" class="bs-line bs-picks">
             {{ planner.activePrestigePicks.join(', ') }}
@@ -394,9 +375,7 @@ onBeforeUnmount(() => {
             <span class="bg-name" :class="{ empty: !planner.build.weapons[s.key] }">
               {{ planner.build.weapons[s.key] || 'None selected' }}
             </span>
-            <span v-if="weaponPerkCount(s.key)" class="bg-pts">
-              +{{ weaponPerkCount(s.key) }}
-            </span>
+            <span v-if="weaponPerkCount(s.key)" class="bg-pts"> +{{ weaponPerkCount(s.key) }} </span>
           </div>
         </div>
 
@@ -404,51 +383,17 @@ onBeforeUnmount(() => {
              build gets a name, rather than hiding behind the button. -->
         <form class="save" @submit.prevent="submitSave">
           <label class="save-label" for="build-name">Build name</label>
-          <input
-            id="build-name"
-            v-model="saveForm.title"
-            class="fld"
-            maxlength="200"
-            type="text"
-            :placeholder="`${planner.activeClass} build`"
-          />
+          <input id="build-name" v-model="saveForm.title" class="fld" maxlength="200" type="text" :placeholder="`${planner.activeClass} build`" />
 
-          <button
-            v-if="!saveDetails"
-            type="button"
-            class="save-more"
-            @click="saveDetails = true"
-          >
-            + Add role and notes
-          </button>
+          <button v-if="!saveDetails" type="button" class="save-more" @click="saveDetails = true">+ Add role and notes</button>
           <template v-else>
-            <input
-              v-model="saveForm.role"
-              class="fld"
-              maxlength="200"
-              type="text"
-              placeholder="Role (e.g. Frontline)"
-              aria-label="Role"
-            />
-            <textarea
-              v-model="saveForm.notes"
-              class="fld"
-              maxlength="2000"
-              rows="2"
-              placeholder="Notes — how it plays, when to use it"
-              aria-label="Notes"
-            />
+            <input v-model="saveForm.role" class="fld" maxlength="200" type="text" placeholder="Role (e.g. Frontline)" aria-label="Role" />
+            <textarea v-model="saveForm.notes" class="fld" maxlength="2000" rows="2" placeholder="Notes — how it plays, when to use it" aria-label="Notes" />
           </template>
 
           <div v-if="unexplained.length" class="save-needs" role="status">
             <p>Explain every pick before saving — readers see your reasons on hover:</p>
-            <button
-              v-for="u in unexplained"
-              :key="u.col"
-              type="button"
-              class="save-needs-pick"
-              @click="explain(u.col)"
-            >
+            <button v-for="u in unexplained" :key="u.col" type="button" class="save-needs-pick" @click="explain(u.col)">
               {{ u.name }}
             </button>
           </div>
@@ -472,10 +417,7 @@ onBeforeUnmount(() => {
           <p class="eyebrow">Wargear</p>
           <h2 class="lo-title">Loadout</h2>
         </div>
-        <p class="lo-note">
-          Pick a weapon per slot, then open its tree to spend perk points. Trees come from
-          the wiki and are cached for a day.
-        </p>
+        <p class="lo-note">Pick a weapon per slot, then open its tree to spend perk points. Trees come from the wiki and are cached for a day.</p>
       </div>
       <WeaponSlot v-for="s in slots" :key="s.key" :slot="s.key" :label="s.label" />
     </section>
@@ -497,12 +439,7 @@ onBeforeUnmount(() => {
 
       <!-- One slot per rank: this is the real shape of the mechanic. -->
       <ol class="pr-ranks">
-        <li
-          v-for="s in planner.prestigeSlots"
-          :key="s.rank"
-          class="pr-rank"
-          :class="{ locked: !s.unlocked, filled: !!s.perk }"
-        >
+        <li v-for="s in planner.prestigeSlots" :key="s.rank" class="pr-rank" :class="{ locked: !s.unlocked, filled: !!s.perk }">
           <span class="pr-rank-mark">{{ ROMAN[s.rank] }}</span>
           <div class="pr-rank-body">
             <p class="pr-rank-label">Prestige {{ s.rank }}</p>
@@ -511,20 +448,11 @@ onBeforeUnmount(() => {
               {{ s.unlocked ? 'Choose a perk below' : 'Not reached' }}
             </p>
           </div>
-          <button
-            v-if="s.perk"
-            class="pr-rank-clear"
-            :aria-label="`Clear the Prestige ${s.rank} perk`"
-            @click="planner.clearPrestigeSlot(s.rank)"
-          >
-            ×
-          </button>
+          <button v-if="s.perk" class="pr-rank-clear" :aria-label="`Clear the Prestige ${s.rank} perk`" @click="planner.clearPrestigeSlot(s.rank)">×</button>
         </li>
       </ol>
 
-      <p class="pr-pool-label">
-        Seven perks per class · pick one each time you prestige
-      </p>
+      <p class="pr-pool-label">Seven perks per class · pick one each time you prestige</p>
       <div class="pr-grid">
         <button
           v-for="p in planner.prestigePool"

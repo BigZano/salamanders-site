@@ -1,8 +1,7 @@
 /**
  * The roster's role table: which Discord roles place a member, and in what
- * order. Rules: docs/superpowers/specs/2026-10-13-roster-design.md. Role ids
- * are the live guild's as of 2026-10-13 (ids are not secret; privileges.js and
- * index.js already carry them). Order within every list is the hierarchy,
+ * order. Role ids are the live guild's as of 2026-10-13 (ids are not secret;
+ * privileges.js and index.js already carry them). Order within every list is the hierarchy,
  * highest first. `tier` numbers a rank within its own list; ranks sharing a
  * tier are peers. A `variant` is a role that is the same rank as its owner,
  * within a company (Firedrake is 1st Company, Scout is 7th).
@@ -35,7 +34,6 @@ export const SPECIALTIES = [
   {
     key: 'forge',
     label: 'Forge',
-    headFirst: true,
     head: rank('1322056087867883565', 'master-of-the-forge', 'Master of the Forge', 1),
     ranks: [
       rank('1362522277677240521', 'mechadendrite-expert', 'Mechadendrite Expert', 1),
@@ -46,7 +44,6 @@ export const SPECIALTIES = [
   {
     key: 'librarius',
     label: 'Librarius',
-    headFirst: true,
     head: rank('1322056087867883568', 'chief-librarian', 'Chief Librarian', 1),
     ranks: [
       rank('1362511749382668581', 'epistolary', 'Epistolary', 1),
@@ -57,7 +54,6 @@ export const SPECIALTIES = [
   {
     key: 'apothecarion',
     label: 'Apothecarion',
-    headFirst: true,
     head: rank('1322056087867883564', 'chief-apothecary', 'Chief Apothecary', 1),
     ranks: [
       rank('1362509331483857157', 'apothecary-biologis', 'Apothecary Biologis', 1),
@@ -68,13 +64,14 @@ export const SPECIALTIES = [
   {
     key: 'reclusiam',
     label: 'Reclusiam',
-    headFirst: false, // Reclusiarch is placed after Captain and the Dreadnoughts
-    head: rank('1323334632904855592', 'reclusiarch-chaplain', 'Reclusiarch Chaplain', 1),
+    // The Master of Sanctity seat: its holder is placed in High Command and copied in as this branch's head (rosterCore).
+    head: rank('1322056087867883567', 'lord-chaplain', 'Lord Chaplain', 1),
     ranks: [
-      rank('1322056087859499048', 'company-chaplain', 'Company Chaplain', 1, {
+      rank('1323334632904855592', 'reclusiarch-chaplain', 'Reclusiarch Chaplain', 1),
+      rank('1322056087859499048', 'company-chaplain', 'Company Chaplain', 2, {
         variants: [{ id: '1391154164595294349', company: 1 }], // Firedrake Chaplain
       }),
-      rank('1341223740897366091', 'igniax-chaplain', 'Igniax Chaplain', 2),
+      rank('1322056087838523411', 'judiciar', 'Judiciar', 3), // the Igniax Chaplain role is deliberately not a rank here: it places no one
     ],
   },
 ]
@@ -128,11 +125,11 @@ export const BRANCHES = [
 /** Every rank, highest first, in the order the placement rules try them. */
 export const ALL_RANKS = [
   ...HIGH_COMMAND,
-  ...SPECIALTIES.filter((s) => s.headFirst).map((s) => s.head),
+  // A head that is a High Command seat (the Reclusiam's Lord Chaplain) is already listed above.
+  ...SPECIALTIES.map((s) => s.head).filter((r) => !HIGH_COMMAND.some((h) => h.id === r.id)),
   CAPTAIN,
   VENERABLE_DREADNOUGHT,
   ...DREADNOUGHTS,
-  ...SPECIALTIES.filter((s) => !s.headFirst).map((s) => s.head),
   ...SPECIALTIES.flatMap((s) => s.ranks),
   ...COMPANY_RANKS,
 ]
@@ -146,6 +143,7 @@ export const COMMAND_TIER_ROLES = new Set([
   ...HIGH_COMMAND.map((r) => r.id),
   CAPTAIN.id,
   ...SPECIALTIES.map((s) => s.head.id),
+  SPECIALTIES[3].ranks[0].id, // Reclusiarchs keep Infirmary access though no longer the Reclusiam's head
   LEGION_HIERARCHY_ROLE,
   ...COMPANIES.flatMap((c) => c.commandRoleIds),
 ])

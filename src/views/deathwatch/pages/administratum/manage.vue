@@ -35,7 +35,11 @@ async function saveWeights() {
 
 // The tour: its name is the line under the Event Tracker's head (cfg.tx.cur_n, beside the page texts).
 const tour = reactive({ name: '', msg: '' })
-watch(() => data.cfg.tx?.cur_n, (n) => (tour.name = n ?? ''), { immediate: true })
+watch(
+  () => data.cfg.tx?.cur_n,
+  (n) => (tour.name = n ?? ''),
+  { immediate: true },
+)
 async function saveTour() {
   const name = tour.name.trim()
   if (!name) return (tour.msg = 'Enter a tour name.')
@@ -48,7 +52,14 @@ async function saveTour() {
 }
 
 // Kill Teams. A form per team, refilled whenever the saved team changes.
-const STATUS = [['', 'Active'], ['0', 'KIA (week ?)'], ['1', 'KIA · W1'], ['2', 'KIA · W2'], ['3', 'KIA · W3'], ['4', 'KIA · W4']]
+const STATUS = [
+  ['', 'Active'],
+  ['0', 'KIA (week ?)'],
+  ['1', 'KIA · W1'],
+  ['2', 'KIA · W2'],
+  ['3', 'KIA · W3'],
+  ['4', 'KIA · W4'],
+]
 const teams = computed(() => Object.values(data.teams).sort((a, b) => a.id - b.id))
 const forms = reactive({})
 // Only a team whose document changed is refilled, so what is typed into another team's form survives a save.
@@ -119,7 +130,11 @@ async function addTeam() {
 
 // Backup and restore.
 const backup = () =>
-  download(`deathwatch-backup-${new Date().toISOString().slice(0, 10)}.json`, { exported: new Date().toISOString(), scoring: S.value, teams: Object.values(data.teams) })
+  download(`deathwatch-backup-${new Date().toISOString().slice(0, 10)}.json`, {
+    exported: new Date().toISOString(),
+    scoring: S.value,
+    teams: Object.values(data.teams),
+  })
 const playedIn = (ts) => ts.reduce((a, t) => a + (t.m ?? []).filter((m) => m[2] && m[0] <= 4).length, 0)
 const rs = reactive({ plan: null, file: '', typed: '', msg: '' })
 async function rsPick(e) {
@@ -270,23 +285,41 @@ async function resetTeams() {
           </div>
           <p v-if="m2" class="dw-msg bad" role="status">{{ m2 }}</p>
           <dl class="mg-stats">
-            <div class="mg-stat"><dd>{{ teams.length }}</dd><dt>Kill Teams</dt></div>
-            <div class="mg-stat"><dd>{{ playedIn(teams) }}</dd><dt>Missions played</dt></div>
-            <div class="mg-stat"><dd>{{ R.names.length }}</dd><dt>Operatives</dt></div>
+            <div class="mg-stat">
+              <dd>{{ teams.length }}</dd>
+              <dt>Kill Teams</dt>
+            </div>
+            <div class="mg-stat">
+              <dd>{{ playedIn(teams) }}</dd>
+              <dt>Missions played</dt>
+            </div>
+            <div class="mg-stat">
+              <dd>{{ R.names.length }}</dd>
+              <dt>Operatives</dt>
+            </div>
           </dl>
           <div class="mg-work" :class="{ open: edited }">
             <p v-if="!teams.length" class="dw-empty">No Kill Teams yet. Add the first one above.</p>
             <div v-else class="dw-scroll">
               <table class="dw-table mg-list">
                 <thead>
-                  <tr><th class="l">Kill Team</th><th class="l">Company</th><th>Operatives</th><th class="l">Status</th></tr>
+                  <tr>
+                    <th class="l">Kill Team</th>
+                    <th class="l">Company</th>
+                    <th>Operatives</th>
+                    <th class="l">Status</th>
+                  </tr>
                 </thead>
                 <tbody>
                   <tr v-for="t in teams" :key="t.id" :class="{ sel: t.id === editing }">
-                    <td class="l"><button type="button" class="mg-row" :aria-pressed="t.id === editing" @click="editing = t.id">{{ t.n }}</button></td>
+                    <td class="l">
+                      <button type="button" class="mg-row" :aria-pressed="t.id === editing" @click="editing = t.id">{{ t.n }}</button>
+                    </td>
                     <td class="l">{{ t.co }}</td>
                     <td>{{ (t.ro ?? []).length }}</td>
-                    <td class="l"><span class="mg-pill" :class="{ kia: kia(t) }">{{ kia(t) ? `${kia(t)} KIA` : 'Active' }}</span></td>
+                    <td class="l">
+                      <span class="mg-pill" :class="{ kia: kia(t) }">{{ kia(t) ? `${kia(t)} KIA` : 'Active' }}</span>
+                    </td>
                   </tr>
                 </tbody>
               </table>
@@ -304,31 +337,38 @@ async function resetTeams() {
                 <button type="button" class="mg-x" aria-label="Close editor" @click="editing = null">×</button>
               </div>
               <fieldset class="dw-ro" :disabled="!gate.canEdit">
-              <label class="dw-field">Team name<input v-model="forms[edited.id].n" /></label>
-              <label class="dw-field">Watch Company<select v-model="forms[edited.id].co"><option v-for="c in COMPANIES" :key="c">{{ c }}</option></select></label>
-              <h4 class="mg-sub">Operatives</h4>
-              <div class="mg-roster">
-                <template v-for="(s, i) in forms[edited.id].slots" :key="i">
-                  <input v-model="s.n" class="mg-in" list="dw-deployment" autocomplete="off" :aria-label="`Operative ${i + 1}`" placeholder="Empty slot" />
-                  <select v-model="s.k" class="mg-in" :class="{ kia: s.k !== '' }" :aria-label="`Status of operative ${i + 1}`">
-                    <option v-for="[v, l] in STATUS" :key="v" :value="v">{{ l }}</option>
-                  </select>
-                </template>
-              </div>
-              <div class="dw-actions">
-                <button type="button" class="dw-btn primary rm-fade" @click="saveTeam(edited)">Save changes</button>
-                <button type="button" class="dw-btn rm-fade" @click="revert(edited)">Cancel</button>
-              </div>
-              <p v-if="forms[edited.id].msg" class="dw-msg" :class="forms[edited.id].msg.startsWith('Saved') ? 'ok' : 'bad'" role="status">{{ forms[edited.id].msg }}</p>
-              <template v-if="forms[edited.id].del">
-                <p class="dw-msg">
-                  <b>Delete “{{ edited.n }}” with {{ edited.m.length }} mission{{ edited.m.length === 1 ? '' : 's' }}?</b> This cannot be undone. Export a backup first if you still need the results.
-                </p>
-                <div class="dw-actions">
-                  <button type="button" class="dw-btn rm-fade" @click="forms[edited.id].del = false">Cancel</button>
-                  <button type="button" class="dw-btn rm-fade danger" @click="deleteTeam(edited)">Delete permanently</button>
+                <label class="dw-field">Team name<input v-model="forms[edited.id].n" /></label>
+                <label class="dw-field"
+                  >Watch Company<select v-model="forms[edited.id].co">
+                    <option v-for="c in COMPANIES" :key="c">{{ c }}</option>
+                  </select></label
+                >
+                <h4 class="mg-sub">Operatives</h4>
+                <div class="mg-roster">
+                  <template v-for="(s, i) in forms[edited.id].slots" :key="i">
+                    <input v-model="s.n" class="mg-in" list="dw-deployment" autocomplete="off" :aria-label="`Operative ${i + 1}`" placeholder="Empty slot" />
+                    <select v-model="s.k" class="mg-in" :class="{ kia: s.k !== '' }" :aria-label="`Status of operative ${i + 1}`">
+                      <option v-for="[v, l] in STATUS" :key="v" :value="v">{{ l }}</option>
+                    </select>
+                  </template>
                 </div>
-              </template>
+                <div class="dw-actions">
+                  <button type="button" class="dw-btn primary rm-fade" @click="saveTeam(edited)">Save changes</button>
+                  <button type="button" class="dw-btn rm-fade" @click="revert(edited)">Cancel</button>
+                </div>
+                <p v-if="forms[edited.id].msg" class="dw-msg" :class="forms[edited.id].msg.startsWith('Saved') ? 'ok' : 'bad'" role="status">
+                  {{ forms[edited.id].msg }}
+                </p>
+                <template v-if="forms[edited.id].del">
+                  <p class="dw-msg">
+                    <b>Delete “{{ edited.n }}” with {{ edited.m.length }} mission{{ edited.m.length === 1 ? '' : 's' }}?</b> This cannot be undone. Export a
+                    backup first if you still need the results.
+                  </p>
+                  <div class="dw-actions">
+                    <button type="button" class="dw-btn rm-fade" @click="forms[edited.id].del = false">Cancel</button>
+                    <button type="button" class="dw-btn rm-fade danger" @click="deleteTeam(edited)">Delete permanently</button>
+                  </div>
+                </template>
               </fieldset>
             </section>
           </div>
@@ -337,75 +377,84 @@ async function resetTeams() {
         <template v-else-if="section === 'scoring'">
           <h2 class="dw-plaque">Scoring</h2>
           <fieldset class="dw-ro" :disabled="!gate.canEdit">
-          <fieldset v-for="[g, ws] in WEIGHT_GROUPS" :key="g" class="dw-fieldset">
-            <legend>{{ g }}</legend>
-            <div class="dw-form">
-              <label v-for="[k, l] in ws" :key="k" class="dw-field">{{ l }}<input v-model="weights[k]" type="number" /></label>
+            <fieldset v-for="[g, ws] in WEIGHT_GROUPS" :key="g" class="dw-fieldset">
+              <legend>{{ g }}</legend>
+              <div class="dw-form">
+                <label v-for="[k, l] in ws" :key="k" class="dw-field">{{ l }}<input v-model="weights[k]" type="number" /></label>
+              </div>
+            </fieldset>
+            <div class="dw-actions">
+              <button type="button" class="dw-btn primary rm-fade" @click="saveWeights">Save scoring</button>
+              <span class="dw-msg" role="status">{{ m1 }}</span>
             </div>
-          </fieldset>
-          <div class="dw-actions">
-            <button type="button" class="dw-btn primary rm-fade" @click="saveWeights">Save scoring</button>
-            <span class="dw-msg" role="status">{{ m1 }}</span>
-          </div>
           </fieldset>
         </template>
 
         <template v-else>
           <h2 class="dw-plaque">Data &amp; Archive</h2>
           <fieldset class="dw-ro" :disabled="!gate.canEdit">
-          <div class="mg-split">
-            <section class="mg-card" aria-labelledby="mg-backup">
-              <h3 id="mg-backup" class="mg-sub">Restore from backup</h3>
-              <p class="dw-sub">Loads a file made with “Export backup”. All current Kill Teams, missions and scoring rules are replaced by the backup. This cannot be undone.</p>
-              <label class="dw-field">Backup file<input type="file" accept=".json,application/json,text/plain" @change="rsPick" /></label>
-              <template v-if="rs.plan">
-                <p class="dw-msg">
-                  <b>{{ rs.file }}</b><template v-if="rs.plan.exported"> · exported {{ rs.plan.exported.slice(0, 10) }}</template><br />
-                  Backup: {{ rs.plan.teams.length }} Kill Teams, {{ playedIn(rs.plan.teams) }} missions played{{ rs.plan.scoring ? ', scoring rules' : '' }}.<br />
-                  Now: {{ teams.length }} Kill Teams, {{ playedIn(teams) }} missions played. <b>All current data is replaced.</b>
+            <div class="mg-split">
+              <section class="mg-card" aria-labelledby="mg-backup">
+                <h3 id="mg-backup" class="mg-sub">Restore from backup</h3>
+                <p class="dw-sub">
+                  Loads a file made with “Export backup”. All current Kill Teams, missions and scoring rules are replaced by the backup. This cannot be undone.
                 </p>
-                <label class="dw-field confirm">Type RESTORE to confirm<input v-model="rs.typed" autocomplete="off" autocapitalize="characters" /></label>
-                <div class="dw-actions">
-                  <button type="button" class="dw-btn rm-fade danger" :disabled="rs.typed.trim().toUpperCase() !== 'RESTORE'" @click="rsDo">Restore backup</button>
-                </div>
-              </template>
-              <p v-if="rs.msg" class="dw-msg" :class="{ ok: rs.msg.startsWith('Restored'), bad: !rs.msg.startsWith('Restor') }" role="status">{{ rs.msg }}</p>
-            </section>
+                <label class="dw-field">Backup file<input type="file" accept=".json,application/json,text/plain" @change="rsPick" /></label>
+                <template v-if="rs.plan">
+                  <p class="dw-msg">
+                    <b>{{ rs.file }}</b><template v-if="rs.plan.exported"> · exported {{ rs.plan.exported.slice(0, 10) }}</template
+                    ><br />
+                    Backup: {{ rs.plan.teams.length }} Kill Teams, {{ playedIn(rs.plan.teams) }} missions played{{
+                      rs.plan.scoring ? ', scoring rules' : ''
+                    }}.<br />
+                    Now: {{ teams.length }} Kill Teams, {{ playedIn(teams) }} missions played. <b>All current data is replaced.</b>
+                  </p>
+                  <label class="dw-field confirm">Type RESTORE to confirm<input v-model="rs.typed" autocomplete="off" autocapitalize="characters" /></label>
+                  <div class="dw-actions">
+                    <button type="button" class="dw-btn rm-fade danger" :disabled="rs.typed.trim().toUpperCase() !== 'RESTORE'" @click="rsDo">
+                      Restore backup
+                    </button>
+                  </div>
+                </template>
+                <p v-if="rs.msg" class="dw-msg" :class="{ ok: rs.msg.startsWith('Restored'), bad: !rs.msg.startsWith('Restor') }" role="status">{{ rs.msg }}</p>
+              </section>
 
-            <section v-if="teams.length" class="mg-card" aria-labelledby="mg-archive">
-              <h3 id="mg-archive" class="mg-sub">Event archive</h3>
-              <p class="dw-sub">
-                Saves a full copy of the current event (all Kill Teams, missions and scoring rules). Archived events stay viewable under “Archive”. “Archive &amp;
-                reset” saves the copy first and then clears the live event for the next one.
-              </p>
-              <label class="dw-field">Event name<input v-model="ar.name" autocomplete="off" /></label>
-              <div class="dw-actions">
-                <button type="button" class="dw-btn rm-fade" @click="archive(false)">Save snapshot</button>
-                <button type="button" class="dw-btn rm-fade danger" @click="ar.asking = !ar.asking">Archive &amp; reset</button>
-              </div>
-              <template v-if="ar.asking">
-                <p class="dw-msg">
-                  <b>Archive “{{ ar.name.trim() || eventName }}” and clear the live event?</b> A full copy is saved first. Then {{ teams.length }} Kill Teams and
-                  {{ R.ts.reduce((a, t) => a + t.pl, 0) }} missions are removed from the live event. Scoring rules stay.
+              <section v-if="teams.length" class="mg-card" aria-labelledby="mg-archive">
+                <h3 id="mg-archive" class="mg-sub">Event archive</h3>
+                <p class="dw-sub">
+                  Saves a full copy of the current event (all Kill Teams, missions and scoring rules). Archived events stay viewable under “Archive”. “Archive
+                  &amp; reset” saves the copy first and then clears the live event for the next one.
                 </p>
-                <label class="dw-field confirm">Type RESET to confirm<input v-model="ar.typed" autocomplete="off" autocapitalize="characters" /></label>
+                <label class="dw-field">Event name<input v-model="ar.name" autocomplete="off" /></label>
                 <div class="dw-actions">
-                  <button type="button" class="dw-btn rm-fade" @click="ar.asking = false">Cancel</button>
-                  <button type="button" class="dw-btn rm-fade danger" :disabled="ar.typed.trim().toUpperCase() !== 'RESET'" @click="archive(true)">Archive &amp; reset</button>
+                  <button type="button" class="dw-btn rm-fade" @click="archive(false)">Save snapshot</button>
+                  <button type="button" class="dw-btn rm-fade danger" @click="ar.asking = !ar.asking">Archive &amp; reset</button>
                 </div>
-              </template>
-            </section>
-            <!-- Outside the section: once "Archive & reset" has cleared the Kill Teams the section is gone, but not what it did. -->
-            <p v-if="ar.msg" class="dw-msg" role="status">{{ ar.msg }}</p>
-          </div>
-          <ResetZone
-            v-if="teams.length"
-            title="Reset Kill Teams"
-            text="Deletes all Kill Teams with their rosters and missions without keeping a copy. Scoring rules stay. To keep the event, use “Archive & reset” above instead."
-            :ask="`This deletes ${teams.length} Kill Teams and ${missionCount} missions.`"
-            :run="resetTeams"
-            @backup="backup"
-          />
+                <template v-if="ar.asking">
+                  <p class="dw-msg">
+                    <b>Archive “{{ ar.name.trim() || eventName }}” and clear the live event?</b> A full copy is saved first. Then {{ teams.length }} Kill Teams
+                    and {{ R.ts.reduce((a, t) => a + t.pl, 0) }} missions are removed from the live event. Scoring rules stay.
+                  </p>
+                  <label class="dw-field confirm">Type RESET to confirm<input v-model="ar.typed" autocomplete="off" autocapitalize="characters" /></label>
+                  <div class="dw-actions">
+                    <button type="button" class="dw-btn rm-fade" @click="ar.asking = false">Cancel</button>
+                    <button type="button" class="dw-btn rm-fade danger" :disabled="ar.typed.trim().toUpperCase() !== 'RESET'" @click="archive(true)">
+                      Archive &amp; reset
+                    </button>
+                  </div>
+                </template>
+              </section>
+              <!-- Outside the section: once "Archive & reset" has cleared the Kill Teams the section is gone, but not what it did. -->
+              <p v-if="ar.msg" class="dw-msg" role="status">{{ ar.msg }}</p>
+            </div>
+            <ResetZone
+              v-if="teams.length"
+              title="Reset Kill Teams"
+              text="Deletes all Kill Teams with their rosters and missions without keeping a copy. Scoring rules stay. To keep the event, use “Archive & reset” above instead."
+              :ask="`This deletes ${teams.length} Kill Teams and ${missionCount} missions.`"
+              :run="resetTeams"
+              @backup="backup"
+            />
           </fieldset>
         </template>
 

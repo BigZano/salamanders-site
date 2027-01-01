@@ -4,11 +4,13 @@ import companies from '../data/companies.json'
 import PageHeader from '../components/PageHeader.vue'
 import DeathwatchBanner from '../components/company/DeathwatchBanner.vue'
 import CompanyArticle from '../components/company/CompanyArticle.vue'
+import IndexReturn from '../components/company/IndexReturn.vue'
 import HighCommandPlaceholder from '../components/company/HighCommandPlaceholder.vue'
 import RanksPlaceholder from '../components/company/RanksPlaceholder.vue'
 import ToolsPlaceholder from '../components/company/ToolsPlaceholder.vue'
 import { useAuth } from '../stores/auth'
 import { HIGH_COMMAND_ENTRY, MUSTER_ENTRY } from '../lib/companyKeys'
+import { chipInfo, myCompanyBranch } from '../lib/companyChips'
 import { scrollBehavior } from '../lib/motion'
 import { ROSTER_VIEWER } from '../lib/rosterContext'
 import { SCENES } from '../lib/rosterScenes'
@@ -57,6 +59,7 @@ const { findMessage, openableKeys, allOpen, toggleAll, toggleInfirmary, jumpToBr
   infirmaryOpen,
   viewerId,
   loadInfirmary,
+  clearSearch: () => (query.value = ''),
 })
 // Dev only, with the fixture on: links that flip the page between its scenes.
 const devScenes = import.meta.env.DEV && import.meta.env.VITE_ROSTER_FIXTURE ? SCENES : null
@@ -85,6 +88,15 @@ const showHighCommand = computed(() => Boolean(view.value?.banner.hero) && (!q.v
 const showMuster = computed(() => mode.value === 'full' && !q.value && Boolean(view.value?.unassigned || view.value?.servitors.length))
 const chips = computed(() => [...(showHighCommand.value ? [HIGH_COMMAND_ENTRY] : []), ...filtered.value, ...(showMuster.value ? [MUSTER_ENTRY] : [])])
 const branchByKey = computed(() => new Map((view.value?.branches ?? []).map((b) => [b.key, b])))
+// Only a full roster says which company the viewer serves in; the chip then wears a gold ring.
+const myBranch = computed(() => myCompanyBranch(mode.value, view.value?.index, viewerId.value))
+// Each chip with what it shows besides its name, worked out once a render.
+const chipRows = computed(() =>
+  chips.value.map((c) => ({
+    c,
+    info: chipInfo(c.branch ? (branchByKey.value.get(c.branch) ?? null) : null, Boolean(c.branch) && c.branch === myBranch.value),
+  })),
+)
 
 // "↑ Index" on a company: back to the chip row, with focus there so the next Tab is a chip.
 function backToIndex() {
@@ -102,13 +114,7 @@ function backToIndex() {
       title="Companies & Sections"
       lede="The XVIII Legion is forged from many hearths. These are our companies and institutions — and the brothers who hold the line."
     >
-      <input
-        v-model="query"
-        class="c-search field-forge"
-        type="search"
-        placeholder="Search companies, sections, brothers…"
-        aria-label="Search companies"
-      />
+      <input v-model="query" class="c-search field-forge" type="search" placeholder="Search companies, sections, brothers…" aria-label="Search companies" />
     </PageHeader>
 
     <DeathwatchBanner />
@@ -146,14 +152,23 @@ function backToIndex() {
     <!-- Company index -->
     <nav id="company-index" class="c-index" aria-label="Jump to company" tabindex="-1">
       <button
-        v-for="c in chips"
+        v-for="{ c, info } in chipRows"
         :key="c.id"
         type="button"
         class="c-chip rm-fade"
+        :class="{ 'c-chip-mine': info.mine }"
         @click="scrollToArticle(c.id)"
       >
         <span class="c-chip-sigil">{{ c.sigil }}</span>
-        <span>{{ c.title.replace(/ — .*/, '') }}</span>
+        <!-- the words a screen reader hears sit against the name, so it reads "6th Company, 28 members"; the figures after are for the eye -->
+        <span
+          >{{ c.title.replace(/ — .*/, '') }}<span v-if="info.hidden" class="c-sr-only">{{ info.hidden }}</span></span
+        >
+        <template v-if="c.branch">
+          <span v-if="info.count !== null" class="c-chip-meta" aria-hidden="true">· {{ info.count }}<template v-if="info.vacant"> · vacant</template></span>
+          <!-- holds the count's place while the roster is on its way, so the row does not jump -->
+          <span v-else-if="loading" class="c-chip-meta c-chip-meta-wait" aria-hidden="true">· 00</span>
+        </template>
       </button>
     </nav>
 
@@ -163,14 +178,7 @@ function backToIndex() {
     <RosterInfirmary v-if="infirmaryOpen && mode === 'full'" :status="store.infirmaryStatus" :infirmary="store.infirmary" />
     <template v-else>
       <!-- Companies -->
-      <CompanyArticle
-        v-for="c in filtered"
-        :key="c.id"
-        :company="c"
-        :notables="entriesFor(c.id)"
-        :notables-state="notablesState"
-        @index="backToIndex"
-      >
+      <CompanyArticle v-for="c in filtered" :key="c.id" :company="c" :notables="entriesFor(c.id)" :notables-state="notablesState" @index="backToIndex">
         <template #ranks>
           <CompanyRanks
             :branch="branchByKey.get(c.branch) ?? null"
@@ -191,6 +199,7 @@ function backToIndex() {
         @toggle="open.toggle('unassigned')"
       />
     </template>
+    <IndexReturn @index="backToIndex" />
   </section>
 </template>
 
@@ -286,6 +295,29 @@ function backToIndex() {
   color: var(--color-gold);
   background: color-mix(in srgb, var(--color-gold) 10%, transparent);
   border-radius: var(--radius-pill);
+}
+.c-chip-meta {
+  font-variant-numeric: tabular-nums; /* digits of one width, so the chips do not shift as counts change */
+}
+.c-chip-meta-wait {
+  visibility: hidden;
+}
+/* the viewer's own company: a ring in the gold, drawn as a shadow so the chip's size never changes */
+.c-chip-mine {
+  border-color: var(--color-gold);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-gold) 55%, transparent);
+}
+/* read by screen readers, not seen */
+.c-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 .c-empty {
   color: var(--color-smoke);

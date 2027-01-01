@@ -82,7 +82,8 @@ const isPolicyMeta = (element) => element.localName === 'meta' && element.getAtt
 
 // A <meta> that loads nothing and changes nothing: a charset declaration, or a name or a property. A refresh, or any other
 // http-equiv, is not (and a policy before another is fine).
-const isHarmlessMeta = (element) => isPolicyMeta(element) || (!element.hasAttribute('http-equiv') && ['charset', 'name', 'property'].some((attribute) => element.hasAttribute(attribute)))
+const isHarmlessMeta = (element) =>
+  isPolicyMeta(element) || (!element.hasAttribute('http-equiv') && ['charset', 'name', 'property'].some((attribute) => element.hasAttribute(attribute)))
 
 /** → what is wrong with the elements that come before a policy meta, in document order (its own ancestors do not count). */
 function placementFaults(document, meta) {
@@ -90,7 +91,9 @@ function placementFaults(document, meta) {
   for (const element of document.querySelectorAll('*')) {
     if (element === meta) break
     if (element.contains(meta) || element.localName === 'title' || (element.localName === 'meta' && isHarmlessMeta(element))) continue
-    faults.push(`<${element.localName}> comes before the policy meta: only a charset declaration, a title and a meta with a name or property may, because the policy applies only to what follows it`)
+    faults.push(
+      `<${element.localName}> comes before the policy meta: only a charset declaration, a title and a meta with a name or property may, because the policy applies only to what follows it`,
+    )
   }
   return faults
 }
@@ -119,7 +122,9 @@ function pageFaults(html) {
   const hashes = [...document.querySelectorAll('script')].filter((script) => !script.hasAttribute('src')).map((script) => hashOf(script.textContent))
   const scanned = inlineScriptHashes(html)
   if (list(scanned) !== list(hashes)) {
-    faults.push(`csp.mjs reads the inline scripts of the page as ${list(scanned)}, but an HTML parser reads ${list(hashes)}: a browser runs what the parser reads, so the policy must hold those`)
+    faults.push(
+      `csp.mjs reads the inline scripts of the page as ${list(scanned)}, but an HTML parser reads ${list(hashes)}: a browser runs what the parser reads, so the policy must hold those`,
+    )
   }
   for (const meta of policies) {
     // Stryker disable next-line StringLiteral: a meta with no content is read as a policy with no directives, and any text with none reads the same

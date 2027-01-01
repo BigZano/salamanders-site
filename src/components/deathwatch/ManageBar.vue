@@ -141,10 +141,15 @@ watch(
   letter-spacing: 0.06em;
   text-transform: uppercase;
   border: 1px solid rgb(255 176 102 / 0.6);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.3), 0 8px 30px -8px rgb(224 67 29 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.35);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.3),
+    0 8px 30px -8px rgb(224 67 29 / 0.7),
+    inset 0 1px 0 rgb(255 255 255 / 0.35);
 }
 .mb-enter[aria-current='page'] {
-  box-shadow: 0 0 0 2px var(--dw-bg), 0 0 0 3px #ff6a2b;
+  box-shadow:
+    0 0 0 2px var(--dw-bg),
+    0 0 0 3px #ff6a2b;
 }
 svg {
   flex: none;

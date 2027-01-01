@@ -37,7 +37,9 @@ async function go() {
       <span class="dw-msg" role="status">{{ msg }}</span>
     </div>
     <template v-if="open">
-      <p class="dw-msg"><b>{{ ask }}</b> Download a backup first if you still need the results.</p>
+      <p class="dw-msg">
+        <b>{{ ask }}</b> Download a backup first if you still need the results.
+      </p>
       <label class="dw-field confirm">Type RESET to confirm<input v-model="typed" autocomplete="off" autocapitalize="characters" /></label>
       <div class="dw-actions">
         <button type="button" class="dw-btn rm-fade" @click="open = false">Cancel</button>

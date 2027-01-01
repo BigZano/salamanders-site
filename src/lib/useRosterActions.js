@@ -1,6 +1,6 @@
 import { computed, nextTick, shallowRef } from 'vue'
-import { HIGH_COMMAND_ID, branchKeyOfArticle, fragmentId } from './companyKeys'
 import { scrollBehavior } from './motion'
+import { findMeTarget, hashTarget, openableKeysOf } from './rosterActions'
 import { openNow, withReaderPinned } from './pinReader'
 
 /**
@@ -15,10 +15,11 @@ import { openNow, withReaderPinned } from './pinReader'
  *   infirmaryOpen the page's ref: true while the Infirmary list replaces the order
  *   viewerId      the signed-in member's Discord id, or null
  *   loadInfirmary called when the Infirmary opens
+ *   clearSearch   empties the page's company search
  */
-export function useRosterActions({ root, view, open, infirmaryOpen, viewerId, loadInfirmary }) {
+export function useRosterActions({ root, view, open, infirmaryOpen, viewerId, loadInfirmary, clearSearch }) {
   const findMessage = shallowRef('')
-  const openableKeys = computed(() => view.value?.openableKeys ?? [])
+  const openableKeys = computed(() => openableKeysOf(view.value))
   const allOpen = computed(() => open.allOpen(openableKeys.value))
 
   const branchEls = () => (root.value ? [...root.value.querySelectorAll('.rs-branch, .rs-unassigned')] : [])
@@ -48,9 +49,18 @@ export function useRosterActions({ root, view, open, infirmaryOpen, viewerId, lo
     await nextTick()
   }
 
+  // A search can hide the target (its company, High Command, the Muster). Clear it, or the link would
+  // open a bar nobody can see and scroll nowhere. A search that already shows the target is kept.
+  async function reveal(key) {
+    await showOrder()
+    if (targetOf(key)) return
+    clearSearch()
+    await nextTick()
+  }
+
   // Open a bar with no height animation, so the scroll that follows is exact.
   async function jumpToBranch(key) {
-    await showOrder()
+    await reveal(key)
     if (openableKeys.value.includes(key)) await openNow(() => open.openKey(key))
     const el = targetOf(key)
     if (!el) return
@@ -61,13 +71,14 @@ export function useRosterActions({ root, view, open, infirmaryOpen, viewerId, lo
   async function findMe() {
     findMessage.value = ''
     const id = viewerId.value
-    const key = id ? view.value?.index?.get(id) : undefined
-    if (!key) {
-      findMessage.value = 'You are not on the roll. Check your Legion and rank roles in Discord.'
+    const target = findMeTarget(view.value, id)
+    if (target.message) {
+      findMessage.value = target.message
       return
     }
-    await showOrder()
-    if (key === HIGH_COMMAND_ID) {
+    const { key } = target
+    await reveal(key)
+    if (!target.bar) {
       targetOf(key)?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' })
       return
     }
@@ -111,9 +122,9 @@ export function useRosterActions({ root, view, open, infirmaryOpen, viewerId, lo
   let scrolled = false
   let opened = false
   async function applyHash() {
-    const id = fragmentId(location.hash)
-    const key = id ? branchKeyOfArticle(id) : null
-    if (!key) return
+    const target = hashTarget(location.hash)
+    if (!target) return
+    const { id, key } = target
     if (!scrolled) {
       scrolled = true
       scrollNow(id, { behavior: 'instant' })

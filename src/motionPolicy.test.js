@@ -19,16 +19,17 @@ const SKIPPED = [
   'components/FireText.vue',
 ]
 // Files whose authored loops may use ease-in-out (the deathwatch drift and flicker, the gate pulses, the
-// archive gate's unsealing glow).
+// archive gate's unsealing glow, the history ledger's placeholder pulse).
 const EASE_IN_OUT_FILES = [
   'components/deathwatch/deathwatch.css',
   'components/deathwatch/DeathwatchGate.vue',
   'components/archive/ArchiveGate.vue',
+  'components/history/HistoryRegister.vue',
 ]
 // Files that keep their own cubic-bezier curve (the archive thread cooling).
 const CUBIC_BEZIER_FILES = ['components/archive/ArchiveThread.vue']
-// Files whose animations keep their own authored durations (the loops above, plus the roster flash and ping and
-// the armour card's arrival flash).
+// Files whose animations keep their own authored durations (the loops above, plus the roster flash and ping, the
+// armour card's arrival flash, and the history ledger's ring and placeholder pulse).
 const AUTHORED_DURATION_FILES = [
   'components/archive/ArchiveThread.vue',
   'components/archive/ArchiveGate.vue',
@@ -39,6 +40,8 @@ const AUTHORED_DURATION_FILES = [
   'components/deathwatch/armour/ArmourView.vue',
   // the slow fade from the Deathwatch boot screen onto the page
   'components/deathwatch/DeathwatchBoot.vue',
+  // hist-flash (the ring that finds an entry) and hist-pulse (the placeholder, three times)
+  'components/history/HistoryRegister.vue',
 ]
 // The only animations allowed to loop forever: the Deathwatch drift and flicker, the Archive gate's unsealing
 // glow, and a spinner. A line that says `infinite` must name one of them (so dw-pulse and dw-gate-pulse, which

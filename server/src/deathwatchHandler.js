@@ -31,8 +31,7 @@ const isCommander = (verdict) => verdict.watchCommander
  * → { body } parsed from a JSON request, or { status, error } for the reply to give instead.
  * Text that is not JSON leaves `body` undefined, which parseDocWrite and parseAccessBody refuse as malformed.
  */
-const readJson = (request) =>
-  readJsonWithin(request, { maxBytes: MAX_BODY_BYTES, tooLarge: 'The request is too large (2 MB at most).' })
+const readJson = (request) => readJsonWithin(request, { maxBytes: MAX_BODY_BYTES, tooLarge: 'The request is too large (2 MB at most).' })
 
 /**
  * Who the Event Tracker's documents name, in the live event and every archived one: the Discord ids its Kill Teams
@@ -109,15 +108,19 @@ export function createDeathwatchHandler({ access, store, roster = null, memberOf
 
   // Everyone given access by hand, named from the roster. Anyone who has left the guild since, or come back only
   // since, loses it here for good (removed as 'left-guild'); with no roster loaded nothing is proved, so nothing goes.
+  // The roster lags Discord by minutes, so someone missing from it is asked of Discord live (as addAccess does):
+  // only Discord's "not in the server" or a join date after the grant removes them; a failed lookup proves nothing.
   async function listAccess() {
     const rows = await store.listAccess()
     const people = await membersNow()
     const byId = new Map(people?.map((p) => [p.id, p]))
+    // A failed lookup is a member with no known join date ({}), which departed() never counts as proof.
+    const known = async (id) => byId.get(id) ?? memberOf(id).catch(() => ({}))
     let kept = rows
     if (people) {
       kept = []
       for (const row of rows) {
-        if (departed(row, byId)) await store.removeAccess(row.discordId, row.kind, 'left-guild')
+        if (departed(row, await known(row.discordId))) await store.removeAccess(row.discordId, row.kind, 'left-guild')
         else kept.push(row)
       }
       if (kept.length < rows.length) access.forget()

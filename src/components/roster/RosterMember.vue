@@ -22,15 +22,7 @@ const ORDINALS = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th']
   <li class="rs-member" :class="{ 'rs-me': viewer != null && viewer === member.id, 'rs-hero': hero }" :data-id="member.id">
     <span class="rs-avatar" :class="{ 'rs-initials': !(imageReady && safeAvatar(member.avatar)) }" aria-hidden="true">
       {{ initials(member.name) }}
-      <img
-        v-if="imageReady && safeAvatar(member.avatar)"
-        class="rs-avatar-img"
-        :src="member.avatar"
-        width="64"
-        height="64"
-        decoding="async"
-        alt=""
-      />
+      <img v-if="imageReady && safeAvatar(member.avatar)" class="rs-avatar-img" :src="member.avatar" width="64" height="64" decoding="async" alt="" />
     </span>
     <span class="rs-name">{{ member.name }}</span>
     <span v-if="showCompanyTag(member, branch)" class="rs-tag">{{ ORDINALS[member.company] }}</span>
@@ -133,7 +125,9 @@ const ORDINALS = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th']
 }
 .rs-me {
   border-color: var(--color-drake);
-  box-shadow: 0 0 0 1px rgba(89, 214, 108, 0.3), 0 0 18px -4px rgba(89, 214, 108, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(89, 214, 108, 0.3),
+    0 0 18px -4px rgba(89, 214, 108, 0.55);
 }
 .rs-you {
   color: #06150a;
@@ -145,8 +139,12 @@ const ORDINALS = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th']
   animation: rs-ping 1.4s var(--ease-forge) 2;
 }
 @keyframes rs-ping {
-  0% { box-shadow: 0 0 0 0 rgba(89, 214, 108, 0.7); }
-  100% { box-shadow: 0 0 0 14px rgba(89, 214, 108, 0); }
+  0% {
+    box-shadow: 0 0 0 0 rgba(89, 214, 108, 0.7);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgba(89, 214, 108, 0);
+  }
 }
 
 /* High Command's first rank: a large avatar and name, no pill */

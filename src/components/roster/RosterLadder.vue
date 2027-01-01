@@ -12,6 +12,8 @@ defineProps({
   imageReady: { type: Boolean, default: true },
   spine: { type: Boolean, default: true },
   withTier: { type: Boolean, default: true },
+  // the heading level of each rank's label, handed on to RosterRank
+  level: { type: Number, default: 3 },
 })
 
 const styleOf = (item) => ({ '--s': item.s, '--h': item.heat.h, '--hp': item.heat.hp, '--hn': item.heat.hn })
@@ -19,13 +21,7 @@ const styleOf = (item) => ({ '--s': item.s, '--h': item.heat.h, '--hp': item.hea
 
 <template>
   <div class="rs-ladder" :class="{ 'rs-no-spine': !spine }">
-    <div
-      v-for="item in items"
-      :key="item.s"
-      class="rs-step"
-      :class="{ 'rs-lateral': item.type === 'lateral', 'rs-last': item.last }"
-      :style="styleOf(item)"
-    >
+    <div v-for="item in items" :key="item.s" class="rs-step" :class="{ 'rs-lateral': item.type === 'lateral', 'rs-last': item.last }" :style="styleOf(item)">
       <i v-if="spine" class="rs-node" />
       <div v-if="item.type === 'aside'" class="rs-aside">
         <span class="rs-aside-label">Honoured Dreadnoughts</span>
@@ -33,11 +29,11 @@ const styleOf = (item) => ({ '--s': item.s, '--h': item.heat.h, '--hp': item.hea
           <RosterMember v-for="m in item.members" :key="m.id" :member="m" :branch="branch" :image-ready="imageReady" />
         </ul>
       </div>
-      <RosterRank v-else-if="item.type === 'lateral'" :row="item.row" :branch="branch" :with-tier="withTier" :image-ready="imageReady" />
+      <RosterRank v-else-if="item.type === 'lateral'" :row="item.row" :branch="branch" :with-tier="withTier" :image-ready="imageReady" :level="level" />
       <div v-else-if="item.rows.length > 1" class="rs-peers">
-        <RosterRank v-for="r in item.rows" :key="r.rank.key" :row="r" :branch="branch" :with-tier="withTier" :image-ready="imageReady" />
+        <RosterRank v-for="r in item.rows" :key="r.rank.key" :row="r" :branch="branch" :with-tier="withTier" :image-ready="imageReady" :level="level" />
       </div>
-      <RosterRank v-else :row="item.rows[0]" :branch="branch" :with-tier="withTier" :image-ready="imageReady" />
+      <RosterRank v-else :row="item.rows[0]" :branch="branch" :with-tier="withTier" :image-ready="imageReady" :level="level" />
     </div>
   </div>
 </template>
@@ -210,7 +206,9 @@ const styleOf = (item) => ({ '--s': item.s, '--h': item.heat.h, '--hp': item.hea
 .rs-panel[data-open] .rs-node {
   transform: translate(-50%, -50%) rotate(45deg) scale(1);
   box-shadow: 0 0 12px 1px var(--h);
-  transition: transform var(--dur-sheet) var(--ease-forge), box-shadow var(--dur-sheet) var(--ease-forge);
+  transition:
+    transform var(--dur-sheet) var(--ease-forge),
+    box-shadow var(--dur-sheet) var(--ease-forge);
   transition-delay: calc(var(--s) * var(--pour) + 90ms);
 }
 .rs-panel[data-open] .rs-lateral .rs-node {

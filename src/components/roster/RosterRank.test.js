@@ -37,3 +37,10 @@ describe('RosterRank', () => {
     expect(elsewhere.find('.rs-tag').text()).toBe('1st')
   })
 })
+
+describe('RosterRank: the label\'s heading level', () => {
+  it('is an h3 unless told otherwise, and the level it is given when the rows sit under a lower title', () => {
+    expect(render({ row: row('sergeant', 4) }).find('.rs-rank-label').element.tagName).toBe('H3')
+    expect(render({ row: row('sergeant', 4), level: 4 }).find('.rs-rank-label').element.tagName).toBe('H4')
+  })
+})

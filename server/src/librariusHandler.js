@@ -100,7 +100,15 @@ const textOf = (m) => (fromSite(m) && typeof m.source === 'string' ? m.source : 
 const madeBy = (m) => (fromSite(m) ? { origin: 'site', source: typeof m.source === 'string' ? m.source : null } : { origin: 'discord' })
 
 /** → the latest message of a row of the topic list as the site is told it: what the list shows of it, and who made it. */
-const latestOut = (m) => ({ id: m.id, authorId: m.authorId, authorName: m.authorName, authorAvatar: m.authorAvatar, content: m.content, image: m.image, ...madeBy(m) })
+const latestOut = (m) => ({
+  id: m.id,
+  authorId: m.authorId,
+  authorName: m.authorName,
+  authorAvatar: m.authorAvatar,
+  content: m.content,
+  image: m.image,
+  ...madeBy(m),
+})
 
 /** → the 1 KB JSON request of a PUT: { body, blank } or { status, error }. It is counted as it arrives, and a body past 1 KB is
  * given up there (librariusBody.js readJsonWithin), so a member who sends a megabyte is not held for it. */
@@ -280,7 +288,9 @@ export function createLibrariusHandler({
         manageThreads: writable && verdict.manageThreads,
       },
       limits: limits.snapshot(verdict.user.id),
-      ...(verdict.manageMessages ? { sendingPausedUntil: pausedUntil === null ? null : new Date(pausedUntil).toISOString(), sendingFatal: refused, automodUnchecked: unchecked } : {}),
+      ...(verdict.manageMessages
+        ? { sendingPausedUntil: pausedUntil === null ? null : new Date(pausedUntil).toISOString(), sendingFatal: refused, automodUnchecked: unchecked }
+        : {}),
     })
   }
 

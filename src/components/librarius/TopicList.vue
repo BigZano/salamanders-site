@@ -97,7 +97,9 @@ function row(post, now) {
     pinned: post.pinned === true,
     archived: post.archived === true,
     unread: Number.isSafeInteger(post.unread) && post.unread > 0 ? post.unread : 0,
-    tags: list(post.tagIds).map((id) => tagNames.value.get(id)).filter(Boolean),
+    tags: list(post.tagIds)
+      .map((id) => tagNames.value.get(id))
+      .filter(Boolean),
     latest: latest && {
       name: known(latest.authorId)?.name || latest.authorName,
       // A reply of the site in its own dialect, from its source, as the post page reads it.
@@ -161,20 +163,36 @@ const shown = computed(() => (showArchived.value ? [...open.value, ...archived.v
                 <span v-for="name in r.tags" :key="name" class="lb-tag">{{ name }}</span>
                 <span v-if="r.unread > 0" class="lb-new">{{ number(r.unread) }} new</span>
               </span>
-              <span v-if="r.latest" class="lb-topic-latest"><b class="lb-topic-author">{{ r.latest.name }}</b>: <span class="lb-topic-text">{{ r.latest.text }}</span></span>
+              <span v-if="r.latest" class="lb-topic-latest"
+                ><b class="lb-topic-author">{{ r.latest.name }}</b
+                >: <span class="lb-topic-text">{{ r.latest.text }}</span></span
+              >
               <span class="lb-topic-meta">
                 <template v-if="r.replies">{{ r.replies }}</template>
                 <template v-if="r.replies && r.activity"> · </template>
                 <time v-if="r.activity" :datetime="r.activityAt">{{ r.activity }}</time>
                 <span v-if="r.posters.length" class="lb-posters" role="img" :aria-label="`Recent posters: ${r.posters.map((p) => p.name).join(', ')}`">
                   <template v-for="(p, i) in r.posters" :key="i">
-                    <img v-if="p.avatar && !failedAvatars.has(p.avatar)" class="lb-poster" :src="p.avatar" alt="" width="24" height="24" loading="lazy" @error="failedAvatars.add(p.avatar)" />
+                    <img
+                      v-if="p.avatar && !failedAvatars.has(p.avatar)"
+                      class="lb-poster"
+                      :src="p.avatar"
+                      alt=""
+                      width="24"
+                      height="24"
+                      loading="lazy"
+                      @error="failedAvatars.add(p.avatar)"
+                    />
                     <span v-else class="lb-poster lb-initials" aria-hidden="true">{{ initials(p.name) }}</span>
                   </template>
                 </span>
               </span>
             </span>
-            <span v-if="r.latest && r.latest.thumb && !failedThumbs.has(r.latest.thumb)" class="lb-thumb-wrap" :class="{ 'lb-spoiler-thumb': r.latest.spoiler }">
+            <span
+              v-if="r.latest && r.latest.thumb && !failedThumbs.has(r.latest.thumb)"
+              class="lb-thumb-wrap"
+              :class="{ 'lb-spoiler-thumb': r.latest.spoiler }"
+            >
               <img
                 class="lb-thumb"
                 :class="{ 'lb-blurred': r.latest.spoiler }"

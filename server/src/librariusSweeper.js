@@ -30,10 +30,18 @@ const DAY_MS = 86_400_000
 const SENT_KEEP_MS = DAY_MS
 const PRUNE_EVERY_MS = 3_600_000
 
-export function createUploadSweeper({ store, now = Date.now, timers = { setTimeout, clearTimeout }, intervalMs = 60_000, maxAgeMs = 3_600_000, log = console.error }) {
+export function createUploadSweeper({
+  store,
+  now = Date.now,
+  timers = { setTimeout, clearTimeout },
+  intervalMs = 60_000,
+  maxAgeMs = 3_600_000,
+  log = console.error,
+}) {
   if (typeof store?.sweepUploads !== 'function') throw new TypeError('store.sweepUploads must be a function.')
   if (typeof store.pruneOutbox !== 'function') throw new TypeError('store.pruneOutbox must be a function.')
-  if (!Number.isSafeInteger(intervalMs) || intervalMs < 1 || intervalMs > MAX_TIMER_MS) throw new RangeError(`intervalMs must be a whole number of milliseconds from 1 to ${MAX_TIMER_MS}.`)
+  if (!Number.isSafeInteger(intervalMs) || intervalMs < 1 || intervalMs > MAX_TIMER_MS)
+    throw new RangeError(`intervalMs must be a whole number of milliseconds from 1 to ${MAX_TIMER_MS}.`)
   if (!Number.isSafeInteger(maxAgeMs) || maxAgeMs < 1) throw new RangeError('maxAgeMs must be a whole number of milliseconds of at least 1.')
 
   let started = false

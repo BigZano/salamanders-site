@@ -43,7 +43,7 @@ Deathwatch area is a dark-only sub-theme, Watch Fortress Ebonhold.
 
 ## Evidence on Hand
 
-The live site, the Legion Archive, `docs/handoff` and `docs/superpowers`. No analytics or user research exist;
+The live site, the Legion Archive, and the maintainers' design notes. No analytics or user research exist;
 none may be invented.
 
 ## Product Principles

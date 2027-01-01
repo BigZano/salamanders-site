@@ -91,7 +91,7 @@ function scan(html) {
   let headEnd
   let charsetEnd
   let headOver = false
-  for (let found; (found = markup.exec(html)); ) {
+  for (let found; (found = markup.exec(html));) {
     const [, closing, name, attributes] = found
     if (name === undefined) continue
     const tag = name.toLowerCase()

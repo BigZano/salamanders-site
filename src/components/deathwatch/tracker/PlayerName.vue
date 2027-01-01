@@ -27,7 +27,9 @@ const avatar = computed(() => {
     <span class="dw-av" :data-i="initials(name)" aria-hidden="true"><img v-if="avatar" :src="avatar" width="64" height="64" decoding="async" alt="" /></span>
     <RouterLink v-if="to" class="dw-member-link" :to="to">{{ name }}</RouterLink><span v-else>{{ name }}</span>
     <span v-if="guest" class="dw-tag guest" title="Not on this Kill Team's roster. Counts for Kill Team points, not for MVP.">Guest</span>
-    <span v-if="R.kia.has(name)" class="dw-tag kia" :title="`Killed in action${R.kia.get(name) ? ` in week ${R.kia.get(name)}` : ''}`">{{ kiaLabel(R, name) }}</span>
+    <span v-if="R.kia.has(name)" class="dw-tag kia" :title="`Killed in action${R.kia.get(name) ? ` in week ${R.kia.get(name)}` : ''}`">{{
+      kiaLabel(R, name)
+    }}</span>
   </span>
 </template>
 

@@ -1250,12 +1250,17 @@ describe('the catch-up and the later parts of a reply of the site', () => {
       fc.asyncProperty(
         fc.uniqueArray(fc.integer({ min: 1, max: 20 }), { maxLength: 9 }),
         fc.uniqueArray(fc.integer({ min: 1, max: 20 }), { maxLength: 8 }),
+        fc.uniqueArray(fc.integer({ min: 0, max: 3 }), { maxLength: 3 }),
         fc.integer({ min: 1, max: 21 }),
         fc.integer({ min: 1, max: 8 }),
-        async (inReplies, missing, readBefore, windowSize) => {
+        async (inReplies, drawnMissing, lostLater, readBefore, windowSize) => {
           // The parts of the replies are taken three at a time, in order, from the numbers drawn: a reply's parts come one after another.
           const sorted = [...inReplies].sort((a, b) => a - b)
           const replies = Array.from({ length: Math.ceil(sorted.length / 3) }, (_, i) => sorted.slice(3 * i, 3 * i + 3))
+          // Besides the messages drawn missing, some later parts are lost, counted from the newest: the draw alone seldom loses a
+          // later part of a reply in view, so it would seldom have a reply taken by a later part.
+          const laterParts = replies.flatMap((parts) => parts.slice(1)).sort((a, b) => b - a)
+          const missing = [...new Set([...drawnMissing, ...lostLater.map((i) => laterParts[i]).filter((n) => n !== undefined)])]
           const w = world([{ top: 20, missing, replies }], { windowSize, readBefore })
           await w.imp.run()
 
@@ -2404,7 +2409,9 @@ function gateActive(w) {
   }
   return gates
 }
-const settle = () => new Promise((r) => setTimeout(r, 0))
+// One turn of the event loop. setImmediate, not a zero timer: Windows rounds a timer up to its clock tick, and the thousands of
+// turns the property tests below take then run past the test's time limit.
+const settle = () => new Promise((r) => setImmediate(r))
 const passes = (w) => w.discord.calls.filter((c) => c[0] === 'activeThreads').length
 
 describe('overlap', () => {

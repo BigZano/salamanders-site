@@ -26,7 +26,13 @@ export const useArchive = defineStore('archive', {
       const gen = generation
       const run = (async () => {
         try {
-          const res = await (deps.loadArchive ?? loadArchive)({ apiBase: API_BASE, token, expectedKid: ARCHIVE_KID, assetBase: ARCHIVE_BASE, version: ARCHIVE_RELEASE })
+          const res = await (deps.loadArchive ?? loadArchive)({
+            apiBase: API_BASE,
+            token,
+            expectedKid: ARCHIVE_KID,
+            assetBase: ARCHIVE_BASE,
+            version: ARCHIVE_RELEASE,
+          })
           if (gen !== generation) return
           const archive = createArchive(res.index)
           keys = res.keys

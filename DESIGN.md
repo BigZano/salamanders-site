@@ -425,6 +425,7 @@ These keep their own numbers and curves. Everything not listed here is functiona
 | `src/components/deathwatch/deathwatch.css` | `dw-pulse` 1.8s (the skeleton shimmer), `ease-in-out`, 3 iterations then rest | as is |
 | `src/components/deathwatch/DeathwatchBoot.vue` | the gate's screen: its way in (`dwb-in` 500ms) and out (`dwb-out`, `dwb-near` 400ms), and the waking cursor (`dwb-blink` 450ms, 4 times); the easing is `var(--ease-forge)` | the durations and the cursor's count |
 | `src/components/roster/RosterBranch.vue`, `src/components/roster/RosterMember.vue`, `src/components/deathwatch/armour/ArmourView.vue` | the attention flashes: the one that finds a member (`rs-flash` 1.4s and `rs-ping` 1.4s, twice) and the armour card's arrival from a deep link (`ah-flash` 1.3s) | duration and iteration count; the easing is `var(--ease-forge)` |
+| `src/components/history/HistoryRegister.vue` | `hist-flash` 1.4s once (the ring that finds an entry a link pointed at), and `hist-pulse` 1.8s `ease-in-out`, 3 iterations then rest (the ledger's placeholder) | `hist-flash` keeps its duration, its easing is `var(--ease-forge)`; `hist-pulse` as is |
 
 The volcano's drawing is not in the component, which only hosts it. It lives in `src/lib/deathfire/`: `scene.js`
 builds the mountain, its river and its lake for a window and draws a frame; the numbers of the approved look are
@@ -440,7 +441,7 @@ Deathwatch shows no mountain; the one switch for that is `src/lib/deathwatch/mou
 A loop is bounded by the life of what it shows, or by visibility. The lifetime-bounded loops are the spinner and the
 Archive gate's unsealing glow (`gate-glow`), which runs only while the "Unsealing the archive…" line shows.
 `infinite` is allowed only for the Deathwatch drift and flicker (`dw-drift`, `dw-flicker`), the spinner, and that
-glow. The skeleton shimmer (`dw-pulse`) runs three iterations, then rests; the gate screen's cursor blinks four times. The volcano
+glow. The skeleton shimmers (`dw-pulse`, `hist-pulse`) run three iterations, then rest; the gate screen's cursor blinks four times. The volcano
 stops drawing when the tab is hidden (it is a fixed backdrop, so it is never offscreen); the FireText title stops
 drawing when it is scrolled out of view.
 

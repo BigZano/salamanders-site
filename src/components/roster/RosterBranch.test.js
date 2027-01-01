@@ -17,6 +17,7 @@ describe('RosterBranch: the bar', () => {
     const w = render({ branch: branch('company-3'), open: false })
     expect(w.find('.rs-sigil').text()).toBe('III')
     expect(w.find('h2').text()).toBe('3rd Battle Company')
+    expect(w.find('.rs-head h3').text()).toBe(branch('company-3').head.rank.label)
     expect(w.find('.rs-tail').text()).toContain(String(branch('company-3').count))
   })
 
@@ -68,10 +69,13 @@ describe('RosterBranch: opening', () => {
   it('keeps the body in the DOM but inert while closed; open has no inert attribute at all', async () => {
     const w = render({ branch: branch('company-3'), open: false })
     expect(w.find('.rs-body').exists()).toBe(true)
-    expect(w.find('.rs-body').attributes('inert')).toBeDefined()
+    // shut: inert, or hidden until found where find-in-page can reach it (jsdom reports that support)
+    const shut = w.find('.rs-body').attributes()
+    expect(shut.inert === '' || shut.hidden === 'until-found').toBe(true) // never plain `hidden`, which is display: none
     expect(w.findAll('.rs-row').length).toBeGreaterThan(0)
     await w.setProps({ open: true })
     expect(w.find('.rs-body').attributes('inert')).toBeUndefined()
+    expect(w.find('.rs-body').attributes('hidden')).toBeUndefined()
   })
 
   it('does not request body avatars until first open, and keeps them after', async () => {
@@ -118,7 +122,8 @@ describe('RosterBranch: the Unassigned variant', () => {
   it('has the ? sigil, a title, no head, no spine and no tiers', () => {
     const el = w()
     expect(el.find('.rs-sigil').text()).toBe('?')
-    expect(el.find('h2').text()).toBe('Unassigned')
+    expect(el.find('h3').text()).toBe('Unassigned') // under the Muster's own h2
+    expect(el.find('h2').exists()).toBe(false)
     expect(el.find('.rs-head').exists()).toBe(false)
     expect(el.find('.rs-node').exists()).toBe(false)
     expect(el.findAll('.rs-row').length).toBeGreaterThan(0)

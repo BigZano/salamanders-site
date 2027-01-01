@@ -1,8 +1,7 @@
 /**
  * The roster as data. Pure: raw Discord guild-member objects in, the order of
  * battle out; no I/O, no clock. Placement is by role; the one place a name
- * decides is servitor detection (routeOf). Rules and ladder:
- * docs/superpowers/specs/2026-10-13-roster-design.md and rosterLadder.js.
+ * decides is servitor detection (routeOf). The ladder is in rosterLadder.js.
  */
 import {
   ALL_RANKS,
@@ -77,20 +76,19 @@ function member(f, { acting = false } = {}) {
   }
 }
 
-/** Rules 2-10 of the spec, first match wins. */
+/** The spec's placement rules, first match wins (the late specialty-head rule merged into the early one when the Reclusiam's head became the Lord Chaplain's seat). */
 function place(f, company) {
   const { roles } = f
   const hc = heldRank(roles, HIGH_COMMAND)
   if (hc) return { to: 'highCommand', rank: hc }
-  const early = SPECIALTIES.find((s) => s.headFirst && roles.has(s.head.id))
-  if (early) return { to: early.key, head: true }
+  // The Reclusiam's head role is a High Command seat, so the rule above already took its holder.
+  const head = SPECIALTIES.find((s) => roles.has(s.head.id))
+  if (head) return { to: head.key, head: true }
   const home = company === null ? null : `company-${company}`
   // A Captain who is also a Venerable Dreadnought is shown with their company.
   if (home && roles.has(CAPTAIN.id)) return { to: home, head: true }
   if (roles.has(VENERABLE_DREADNOUGHT.id)) return { to: 'venerable-dreadnoughts', head: true }
   if (home && heldRank(roles, DREADNOUGHTS)) return { to: home, aside: true }
-  const late = SPECIALTIES.find((s) => !s.headFirst && roles.has(s.head.id))
-  if (late) return { to: late.key, head: true }
   for (const s of SPECIALTIES) {
     const rank = heldRank(roles, s.ranks)
     if (rank) return { to: s.key, rank }
@@ -112,8 +110,7 @@ function people(rawMembers, guildId) {
   return out
 }
 
-const rowsOf = (byKey, ranks) =>
-  ranks.filter((r) => byKey.get(r.key).length > 0).map((r) => ({ rank: rankView(r), members: byKey.get(r.key).sort(byName) }))
+const rowsOf = (byKey, ranks) => ranks.filter((r) => byKey.get(r.key).length > 0).map((r) => ({ rank: rankView(r), members: byKey.get(r.key).sort(byName) }))
 
 /**
  * The order of battle: { highCommand, branches, unassigned, servitors }.
@@ -140,6 +137,8 @@ export function buildRoster(rawMembers, { guildId } = {}) {
       highCommand.get(placed.rank.key).push(m)
       // A High Command Captain with a company also heads it, as a plain member copy.
       if (f.roles.has(CAPTAIN.id) && company !== null) slots.get(`company-${company}`).head.push(member(f))
+      // A High Command member holding a specialty's head role (the Lord Chaplain is the Reclusiam's) also heads it.
+      for (const s of SPECIALTIES) if (f.roles.has(s.head.id)) slots.get(s.key).head.push(member(f))
     } else if (placed.to === 'unassigned') unassigned.get((placed.rank ?? NO_RANK).key).push(m)
     else {
       const slot = slots.get(placed.to)

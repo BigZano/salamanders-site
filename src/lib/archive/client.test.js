@@ -12,7 +12,7 @@ async function server(opts = {}) {
   const body = 'keyBody' in opts ? opts.keyBody : { key: keyToBase64(RAW), kid: keys.kid }
   return {
     keys,
-    fetchImpl: async (url, init) => {
+    fetchImpl: async (url) => {
       if (throwOn && url.includes(throwOn)) throw new TypeError('network')
       if (url.endsWith('/archive/key')) return new Response(JSON.stringify(body), { status: keyStatus })
       const name = url.split('/').pop()

@@ -107,7 +107,7 @@ describe('App.vue route fade', () => {
   })
 })
 
-// The platform layer that makes the site feel installed on a phone (see docs/handoff/2026-10-20-mobile-baseline.md).
+// The platform layer that makes the site feel installed on a phone.
 describe('mobile baseline', () => {
   it('lets the page paint under the notch', () => {
     // Fails if viewport-fit=cover is dropped from the viewport meta.
@@ -316,7 +316,7 @@ describe('small text', () => {
   })
 })
 
-// The page layer (docs/superpowers/specs/2026-11-05-page-layer-design.md): a type ramp, radii and three colours that
+// The page layer: a type ramp, radii and three colours that
 // every page names instead of a literal, plus the one segmented tab, search field, stud and lede.
 describe('page layer tokens', () => {
   // The text between the braces that open at `at` (brace-matched), braces excluded.

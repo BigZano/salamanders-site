@@ -41,7 +41,8 @@ const kind = ref(KINDS[0].id)
 const query = ref('')
 const box = ref(null)
 
-const isCustom = (e) => typeof e === 'object' && e !== null && typeof e.id === 'string' && SNOWFLAKE.test(e.id) && typeof e.name === 'string' && NAME.test(e.name)
+const isCustom = (e) =>
+  typeof e === 'object' && e !== null && typeof e.id === 'string' && SNOWFLAKE.test(e.id) && typeof e.name === 'string' && NAME.test(e.name)
 const customEmoji = computed(() =>
   props.custom.filter(isCustom).map((e) => {
     const moves = e.animated === true
@@ -63,7 +64,9 @@ const shown = computed(() => {
       : props.standard.filter((e) => e.group === kind.value).map((e) => ({ key: e.emoji, label: e.name, name: e.name, text: e.emoji, src: null }))
   return list.filter((e) => e.name.toLowerCase().includes(q)).slice(0, SHOWN)
 })
-const empty = computed(() => (kind.value === 'custom' && customEmoji.value.length === 0 && query.value.trim() === '' ? 'This server has no emoji of its own.' : 'No emoji match that.'))
+const empty = computed(() =>
+  kind.value === 'custom' && customEmoji.value.length === 0 && query.value.trim() === '' ? 'This server has no emoji of its own.' : 'No emoji match that.',
+)
 
 function onSearchKey(event) {
   if (event.key !== 'Enter' || shown.value.length === 0) return

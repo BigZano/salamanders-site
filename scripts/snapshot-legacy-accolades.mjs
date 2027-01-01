@@ -1,7 +1,6 @@
 /**
  * Snapshot the retired accolade roles and their holders into archive-export/legacy-accolades.json,
- * the gitignored input of the Legacy Accolades page (see
- * docs/superpowers/specs/2026-10-16-legacy-accolades-design.md). Read-only against Discord.
+ * the gitignored input of the Legacy Accolades page. Read-only against Discord.
  *
  *   DISCORD_BOT_TOKEN=... node scripts/snapshot-legacy-accolades.mjs --roles <id>,<id>,... [--prune] [--fresh] [--out <file>]
  *
@@ -53,7 +52,12 @@ async function run() {
   const roles = await discord.fetchRoles(GUILD_ID)
   const members = await discord.fetchAllMembers(GUILD_ID)
   const { legacy, report } = buildSnapshot({
-    existing, roles, members, roleIds: values.roles.split(',').map((s) => s.trim()), now: new Date(), prune: values.prune,
+    existing,
+    roles,
+    members,
+    roleIds: values.roles.split(',').map((s) => s.trim()),
+    now: new Date(),
+    prune: values.prune,
   })
 
   // 0o600: the file holds member names. The mode only applies when the file is created.

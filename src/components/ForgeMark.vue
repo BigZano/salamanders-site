@@ -15,12 +15,7 @@ const glowId = `${useId()}-glow`
 </script>
 
 <template>
-  <svg
-    class="forge-mark"
-    :class="{ 'is-muted': muted, 'is-sm': size === 'sm' }"
-    aria-hidden="true"
-    focusable="false"
-  >
+  <svg class="forge-mark" :class="{ 'is-muted': muted, 'is-sm': size === 'sm' }" aria-hidden="true" focusable="false">
     <template v-if="!muted">
       <defs>
         <filter :id="glowId" x="-0.5" y="-5" width="2" height="11">

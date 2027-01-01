@@ -20,6 +20,41 @@ describe('pre-push hook', () => {
     }
   })
 
+  // Bun is not a dependency of this repository: `bun install` puts none in node_modules, so a path into it is one a fresh
+  // clone and a CI runner do not have. The hook's PATH line still lets a Bun that someone did put there win.
+  it('runs the smoke check on the Bun the PATH has, first, and names no Bun inside node_modules', () => {
+    expect(lines[at('librariusRegexSmoke.js')]).toBe('bun server/src/librariusRegexSmoke.js || exit 1')
+    expect(at('librariusRegexSmoke.js')).toBeLessThan(at('bun run build'))
+    expect(at('export PATH="$PWD/node_modules/.bin:$PATH"')).toBeLessThan(at('librariusRegexSmoke.js'))
+    expect(lines.filter((line) => /node_modules\/\.bin\/bun/.test(line))).toEqual([])
+  })
+
+  it('says so and stops when no Bun is on the PATH, before it runs anything', () => {
+    const guard = at('command -v bun')
+    expect(guard).toBeGreaterThan(at('export PATH="$PWD/node_modules/.bin:$PATH"'))
+    expect(guard).toBeLessThan(at('librariusRegexSmoke.js'))
+    expect(hook).toMatch(/if ! command -v bun >\/dev\/null 2>&1; then\n(?: {2}echo "[^"\n]+" >&2\n)+ {2}exit 1\nfi\n/)
+  })
+
+  // The linter takes seconds and reads the source, not the build: it runs before the build, so a mistake it can see is not
+  // found only after the minutes the suite and the coverage take.
+  it('lints after the smoke check and before the build, the suite and the coverage', () => {
+    const lint = at('bun run lint')
+    expect(lines[lint]).toBe('bun run lint || exit 1')
+    expect(lint).toBeGreaterThan(at('librariusRegexSmoke.js'))
+    expect(lint).toBeLessThan(at('bun run build'))
+    expect(hook.match(/bun run lint/g)).toHaveLength(1)
+  })
+
+  it('checks the formatting right after the lint, and before the build', () => {
+    const format = at('bun run format:check')
+    expect(lines[format]).toBe('bun run format:check || exit 1')
+    expect(format).toBe(at('bun run lint') + 1)
+    expect(format).toBeLessThan(at('bun run build'))
+    // It checks; it does not write: a push must not change the files it is pushing.
+    expect(lines.filter((line) => /bun run format(?!:check)|prettier.*--write/.test(line))).toEqual([])
+  })
+
   it('runs no mutation testing', () => {
     expect(lines.filter((line) => /mutation|stryker/i.test(line))).toEqual([])
   })

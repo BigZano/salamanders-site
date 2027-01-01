@@ -6,7 +6,7 @@ async function signIn(page, token) {
   await expect(page.locator('.auth-name')).toBeVisible()
 }
 
-// The roster lives on /companies now (docs/superpowers/specs/2026-10-14-companies-roster-merge-design.md).
+// The roster lives on /companies now.
 // The member's toolbar (.rs-status) is the sign that the full roster has loaded.
 async function openCompanies(page) {
   await page.goto('/companies')
@@ -73,7 +73,7 @@ test('a member who leaves the guild drops off the roster at the next refresh', a
     .toBe(0)
 })
 
-// The design pass (docs/superpowers/specs/2026-10-13-roster-design-pass-design.md).
+// The roster design pass.
 // test-captain-token is member 100000000000000020, Captain of the 3rd Company in the Discord mock.
 test("Find me opens the viewer's own branch", async ({ page }) => {
   await signIn(page, 'test-captain-token')

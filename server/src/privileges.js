@@ -1,7 +1,6 @@
 /**
  * Who may do what above a normal member: edit perks, read the version
- * history, delete other people's builds, revoke those powers. See the roles
- * table in docs/superpowers/specs/2026-09-27-perk-corrections-design.md.
+ * history, delete other people's builds, revoke those powers.
  *
  * Master of the Forge and Legion Hierarchy stand on even footing: neither can
  * revoke the other; only an Administrator can. A revocation turns someone back

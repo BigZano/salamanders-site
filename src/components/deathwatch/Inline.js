@@ -20,11 +20,10 @@ const Spoiler = {
       toggle()
     }
     return () =>
-      h(
-        'span',
-        { class: ['nm-spl', { open: open.value }], role: 'button', tabindex: 0, 'aria-expanded': String(open.value), onClick: toggle, onKeydown },
-        [h('span', { class: 'dw-sr-only' }, 'Spoiler: '), props.t],
-      )
+      h('span', { class: ['nm-spl', { open: open.value }], role: 'button', tabindex: 0, 'aria-expanded': String(open.value), onClick: toggle, onKeydown }, [
+        h('span', { class: 'dw-sr-only' }, 'Spoiler: '),
+        props.t,
+      ])
   },
 }
 
@@ -33,9 +32,7 @@ const link = (s) =>
     ? h(RouterLink, { to: s.href }, () => render(s.segs))
     : h('a', { href: s.href, target: '_blank', rel: 'noopener noreferrer' }, render(s.segs))
 const render = (segs) =>
-  segs.map((s) =>
-    s.k === 'a' ? link(s) : s.k === 's' ? h(Spoiler, { t: s.t }) : s.k ? h(TAG[s.k], s.segs ? render(s.segs) : s.t) : s.t,
-  )
+  segs.map((s) => (s.k === 'a' ? link(s) : s.k === 's' ? h(Spoiler, { t: s.t }) : s.k ? h(TAG[s.k], s.segs ? render(s.segs) : s.t) : s.t))
 const Inline = (props) => render(props.segs)
 Inline.props = ['segs']
 export default Inline

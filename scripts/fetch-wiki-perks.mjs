@@ -57,7 +57,10 @@ function adoptedClasses(all) {
   const i = process.argv.findIndex((a) => a === '--classes' || a.startsWith('--classes='))
   if (i < 0) return all
   const raw = process.argv[i].includes('=') ? process.argv[i].split('=')[1] : process.argv[i + 1]
-  const picked = (raw || '').split(',').map((s) => s.trim()).filter(Boolean)
+  const picked = (raw || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
   const unknown = picked.filter((c) => !all.includes(c))
   if (!picked.length || unknown.length) {
     throw new Error(`--classes needs known class names (${all.join(', ')}); got ${raw ?? 'nothing'}`)
@@ -145,7 +148,9 @@ async function run() {
     const drift = driftOf(name, c, previous[name])
     if (adopt.includes(name)) {
       if (c.rowsError) throw new Error(`${name}: cannot derive the perk grid (${c.rowsError})`)
-      console.log(`  ${name}: adopted, ${Object.keys(c.perks).length} perks, ${c.prestige.length} prestige, ${drift.grid.length} grid slot(s) changed, ${c.warnings.length} warning(s)`)
+      console.log(
+        `  ${name}: adopted, ${Object.keys(c.perks).length} perks, ${c.prestige.length} prestige, ${drift.grid.length} grid slot(s) changed, ${c.warnings.length} warning(s)`,
+      )
       printDrift(drift)
     } else {
       const grid = c.rowsError ? `grid unreadable (${c.rowsError})` : `${drift.grid.length} grid`

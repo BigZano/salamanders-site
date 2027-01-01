@@ -4,8 +4,7 @@
  * a head is a count. An allowlist, not a filter: every output object is built
  * from named fields, so a field added to the member object later can never
  * ride along. Never included: member id, avatar, company, flags, the
- * Unassigned list, Servitors, the Infirmary. Spec:
- * docs/superpowers/specs/2026-10-14-companies-roster-merge-design.md.
+ * Unassigned list, Servitors, the Infirmary.
  */
 import { rankView } from './rosterCore.js'
 

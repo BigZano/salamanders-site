@@ -47,8 +47,7 @@ then `seal --publish`) requires updating `ARCHIVE_KEY` here and redeploying.
 XVIIILegion members file; Reclusiarchs claim, resolve or escalate (via a
 pre-filled link to High Command's official form); Administrators read and can
 reopen. Roles are checked live against Discord on every request. Reports and
-their `report_events` audit rows are kept permanently. Design:
-`docs/superpowers/specs/2026-09-26-member-reports-design.md`.
+their `report_events` audit rows are kept permanently.
 
 Env: `REPORTS_WEBHOOK_URL` (secret; leadership channel ping, id + link only),
 optional `REPORTER_ROLE_ID` / `RECLUSIARCH_ROLE_ID` overrides.
@@ -88,9 +87,8 @@ is refused with the position of the fault (`company 3, entry 2`), not the text.
 
 ## Deathwatch (`/deathwatch/*`)
 
-The Discord-role-gated Deathwatch area ("Watch Fortress Ebonhold"). Design:
-`docs/superpowers/specs/2026-10-20-deathwatch-design.md`. Access comes from Discord roles, asked live (the bot only
-reads them: it never gives or removes a role), and from what the Watch Commander gives people by hand in
+The Discord-role-gated Deathwatch area ("Watch Fortress Ebonhold"). Access comes from Discord roles, asked live (the bot
+only reads them: it never gives or removes a role), and from what the Watch Commander gives people by hand in
 Administratum → Access (`deathwatch_access`). Commander status comes only from the Commander role. Reads (`/me`,
 `/data`, `/deployment`, `/members`, `GET /access`) reuse a verdict for 30 seconds; every write checks Discord afresh,
 and every access change drops the cached verdicts. Any Discord failure answers 503: the area fails closed.
@@ -142,8 +140,7 @@ image, then restart the API. An image with `deathwatch_access` needs `schema.sql
 ## Reliquarium (`/gallery/*`)
 
 Members-only galleries: gameplay clips polled from a Discord channel, and artwork
-(uploaded on the site, or a picture posted in that channel) approved before anyone sees it. Design:
-`docs/superpowers/specs/2026-11-02-reliquarium-design.md`. Access is the
+(uploaded on the site, or a picture posted in that channel) approved before anyone sees it. Access is the
 XVIIIth Legion role (`REPORTER_ROLE_ID`), or being the guild owner or an
 Administrator. An approver is someone with access who also holds the Reclusiarch,
 Captain, Legion Hierarchy or curator role, or is an Administrator. Roles are asked
@@ -398,20 +395,22 @@ never the Librarius, and prints what Discord answered to each. It is not part of
 
 Run it on the host, from the `server/` folder of the checkout that holds `server/.env` (`<main checkout>`: Bun reads `.env`
 from the working directory, and a worktree has none), with the path of the probe after it. While batch 2 is still in its own
-worktree (`<worktree>`), give the path from there. First a dry run, which prints what it would send and calls nothing:
+worktree (`<worktree>`), give the path from there. `bun` here and below is the Bun on the host's PATH: Bun is not one of
+this repository's dependencies, so `bun install` puts none in `node_modules` (if you keep one there all the same, call it
+by its path, `../node_modules/.bin/bun`). First a dry run, which prints what it would send and calls nothing:
 
 ```sh
-cd <main checkout>/server && ../node_modules/.bin/bun <worktree>/server/src/librariusProbeRun.js --dry-run
+cd <main checkout>/server && bun <worktree>/server/src/librariusProbeRun.js --dry-run
 ```
 
 then the real run, which is the same without `--dry-run`:
 
 ```sh
-cd <main checkout>/server && ../node_modules/.bin/bun <worktree>/server/src/librariusProbeRun.js
+cd <main checkout>/server && bun <worktree>/server/src/librariusProbeRun.js
 ```
 
 and add ` --automod` to it for step 7 as well (a keyword that your moderators' AutoMod alert channel may show). Once batch 2
-has landed on `main`, the path is the merged one, `cd <main checkout>/server && ../node_modules/.bin/bun src/librariusProbeRun.js`,
+has landed on `main`, the path is the merged one, `cd <main checkout>/server && bun src/librariusProbeRun.js`,
 with the same arguments.
 
 | Variable | Value |
@@ -733,7 +732,7 @@ merge of the site's half; the start-up, command and log checks can run as soon a
    path is `src/librariusWebhookSetupRun.js`. First a dry run, which says on the screen what it would call, and calls nothing:
 
    ```sh
-   cd <main checkout>/server && ../node_modules/.bin/bun <worktree>/server/src/librariusWebhookSetupRun.js --dry-run
+   cd <main checkout>/server && bun <worktree>/server/src/librariusWebhookSetupRun.js --dry-run
    ```
 
    To see a run that calls something, without Discord, it can be tried against the e2e stack's Discord mock (optional). The
@@ -743,9 +742,9 @@ merge of the site's half; the start-up, command and log checks can run as soon a
 
    ```sh
    cd "$(mktemp -d)"
-   <main checkout>/node_modules/.bin/bun <worktree>/e2e/discord-mock/server.js &
+   bun <worktree>/e2e/discord-mock/server.js &
    sleep 2
-   DISCORD_API_BASE=http://localhost:4400 DISCORD_BOT_TOKEN=unused-in-e2e DISCORD_GUILD_ID=<e2e guild id> LIBRARIUS_CHANNEL_ID=<e2e forum id> <main checkout>/node_modules/.bin/bun <worktree>/server/src/librariusWebhookSetupRun.js --print-existing
+   DISCORD_API_BASE=http://localhost:4400 DISCORD_BOT_TOKEN=unused-in-e2e DISCORD_GUILD_ID=<e2e guild id> LIBRARIUS_CHANNEL_ID=<e2e forum id> bun <worktree>/server/src/librariusWebhookSetupRun.js --print-existing
    kill %1
    ```
 
@@ -762,7 +761,7 @@ merge of the site's half; the start-up, command and log checks can run as soon a
    cd <main checkout>/server
    sed -i '/^LIBRARIUS_WEBHOOK_URL=$/d' .env
    [ -z "$(tail -c 1 .env)" ] || echo >> .env
-   ../node_modules/.bin/bun <worktree>/server/src/librariusWebhookSetupRun.js >> .env
+   bun <worktree>/server/src/librariusWebhookSetupRun.js >> .env
    grep -c '^LIBRARIUS_WEBHOOK_URL=' .env
    ```
 

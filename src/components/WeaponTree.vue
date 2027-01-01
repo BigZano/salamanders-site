@@ -25,20 +25,14 @@ const canEdit = computed(() => corrections.canEdit && props.data.source === 'bak
 
 // Ids come from each perk's stable `key` (its bake index, or c<id> for an
 // added perk) so a correction removing a perk never shifts saved picks.
-const perks = computed(() =>
-  tree.value.perks.map((p) => ({ ...p, id: `${slug(p.quality)}-${slug(p.name)}-${p.key}` })),
-)
+const perks = computed(() => tree.value.perks.map((p) => ({ ...p, id: `${slug(p.quality)}-${slug(p.name)}-${p.key}` })))
 const correctedOn = (p) =>
   new Date(p.corrected.createdAt).toLocaleDateString(undefined, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
   })
-const tiers = computed(() =>
-  QUALITIES.map((q) => ({ quality: q, perks: perks.value.filter((p) => p.quality === q) })).filter(
-    (t) => t.perks.length,
-  ),
-)
+const tiers = computed(() => QUALITIES.map((q) => ({ quality: q, perks: perks.value.filter((p) => p.quality === q) })).filter((t) => t.perks.length))
 
 const budget = computed(() => planner.weaponBudgets[treeKey.value] ?? props.data.budget ?? 10)
 const selected = computed(() => planner.weaponPerks[treeKey.value] || {})
@@ -89,7 +83,7 @@ watch(
     if (!active && pinned && !p.find((x) => x.id === pinned)) {
       pinnedId.value = null
     }
-  }
+  },
 )
 function onPanelState(s) {
   panelActive.value = s !== 'idle'
@@ -117,13 +111,7 @@ function toggle(p) {
     <div class="wtree-tools">
       <label class="wtree-budget">
         <span>Perk-point budget</span>
-        <input
-          type="number"
-          min="1"
-          max="40"
-          :value="budget"
-          @change="planner.setWeaponBudget(treeKey, $event.target.value)"
-        />
+        <input type="number" min="1" max="40" :value="budget" @change="planner.setWeaponBudget(treeKey, $event.target.value)" />
       </label>
       <span class="wtree-pts" :class="{ full }">{{ used }} / {{ budget }} points</span>
       <button class="wtree-reset" @click="planner.resetWeaponTree(treeKey)">Reset tree</button>
@@ -160,11 +148,7 @@ function toggle(p) {
         <span class="stud wdetail-stud" aria-hidden="true"></span>
         <span class="wdetail-q">{{ inspected.quality }}</span>
         <strong class="wdetail-name">{{ inspected.name }}</strong>
-        <span
-          v-if="inspected.corrected"
-          class="corrected-tag"
-          :title="`Corrected from an in-game check · ${correctedOn(inspected)}`"
-        >
+        <span v-if="inspected.corrected" class="corrected-tag" :title="`Corrected from an in-game check · ${correctedOn(inspected)}`">
           Corrected in game · {{ correctedOn(inspected) }}
         </span>
         <button type="button" class="wdetail-close" aria-label="Close perk details" @click="unpin">×</button>
