@@ -204,7 +204,9 @@ async function layout() {
     built = kit.createScene(w, plan.h, {
       ...plan.options,
       lakeLevel: water.level,
-      ...(kit.pictures ? { mountain: kit.pictures.mountain, riverU: kit.pictures.mountain.meta.riverU, moonImage: kit.pictures.moon } : { painter: kit.painter }),
+      ...(kit.pictures
+        ? { mountain: kit.pictures.mountain, riverU: kit.pictures.mountain.meta.riverU, moonImage: kit.pictures.moon }
+        : { painter: kit.painter }),
       ...(layersOff.length ? { layers: Object.fromEntries(layersOff.map((name) => [name, false])) } : {}),
     })
   } catch (err) {
