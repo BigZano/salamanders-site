@@ -99,6 +99,8 @@ const GATED = [
   'scripts/csp.mjs',
   'scripts/check-csp.mjs',
   'scripts/lib/changed-lines.mjs',
+  'src/lib/history/wordDiff.js',
+  'src/lib/history/ledger.js',
 ]
 
 export default defineConfig({
