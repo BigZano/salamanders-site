@@ -9,16 +9,20 @@
 // the next visit begins a new one. A page left open runs on from one crossing into the next.
 //
 // A trial begins only when the closest pass is seen to happen. A page opened after it (a reload in the middle of a
-// trial, say) opens calm, the moon already going away: no page ever opens into a trial.
+// trial, say) opens calm, the moon already going away: no page ever opens into a trial. Nor does a tab come back into
+// one: a sky not stepped for a while (a hidden tab, a page with no mountain) has seen nothing in between.
 //
 // While a Time of Trial is on, the trial is the moon's clock, and that is all: the moon is where the trial found it,
 // carried on by the trial's own seconds at the sky's true pace. When the trial ends the moon goes on by the
-// visitor's clock again.
+// visitor's clock again, from where the trial left it: a trial on a tab that was away stood still meanwhile, and the
+// moon does not leap when it ends.
 import { pickTier, trialLength, trialLevel } from './trial.js'
 
 export const CYCLE_MS = 15 * 60 * 1000
 /** Where a browser keeps when its crossing began: a time in ms, and nothing else. */
 export const CROSSING_KEY = 'deathfire.crossingBegan'
+/** Longer than this between two steps of the sky, and what the moon did in between was not seen. */
+const UNSEEN_MS = 2000
 
 function keep(storage, ms) {
   try {
@@ -62,6 +66,7 @@ export function createSky({ now = Date.now, storage = null, random = Math.random
   // where the moon is, in crossings: the whole part is which crossing, the rest how far across
   let at = held === null ? (now() - began) / CYCLE_MS : held
   let before = null // how far across the moon was a step ago (null until a step has been taken: nothing seen yet)
+  let steppedAt = -Infinity // when the last step was taken, in ms
   let trialAt = -1 // seconds into the Time of Trial in progress; -1 when none
   let tier = 1 // 1 a trial, 2 a great trial, 3 a cataclysm
   let trialClock = 0 // seconds until the trial throws again
@@ -74,8 +79,12 @@ export function createSky({ now = Date.now, storage = null, random = Math.random
     trialClock = 0
     trialFrom = null
   }
-  /** End the Time of Trial in progress, if there is one. */
+  /** End the Time of Trial in progress, if there is one. The visitor's clock takes the moon on from where it is. */
   function endTrial() {
+    if (trialFrom !== null && held === null) {
+      began = now() - at * CYCLE_MS
+      keep(storage, began)
+    }
     trialAt = -1
     trialFrom = null
   }
@@ -104,9 +113,12 @@ export function createSky({ now = Date.now, storage = null, random = Math.random
     }
     const phase = at - Math.floor(at)
     // The closest pass brings a trial only if it is seen to happen: the moon short of it a step ago, and now at it or
-    // just past. So never as a page opens (nothing was seen a step ago), nor on coming back to a tab long after it.
-    if (live && before !== null && before < 0.5 && phase >= 0.5 && phase < 0.56 && trialAt < 0) startTrial()
+    // just past. So never as a page opens (nothing was seen a step ago), nor on coming back to a tab after it.
+    const t = now()
+    const seen = before !== null && t - steppedAt <= UNSEEN_MS
+    if (live && seen && before < 0.5 && phase >= 0.5 && phase < 0.56 && trialAt < 0) startTrial()
     before = phase
+    steppedAt = t
 
     let trial = 0
     let blast = false

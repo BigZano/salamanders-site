@@ -19,7 +19,7 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
 </script>
 
 <template>
-  <div class="rs-status-block">
+  <div class="rs-status-block surface">
     <ul class="rs-status">
       <li>{{ summary.total }} on the roll</li>
       <li v-if="summary.vacant.length">
@@ -57,11 +57,16 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
 </template>
 
 <style scoped>
+/* On the dense panel: on a phone the block lies over the mountain's crown and river. */
+.rs-status-block {
+  margin-top: 1.4rem;
+  padding: 0.9rem 1rem 0.3rem;
+}
 .rs-status {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem 1.2rem;
-  margin: 1.4rem 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
   font-family: var(--font-mono);

@@ -7,6 +7,7 @@ import { deathfireHeat } from '../lib/deathfireHeat'
 import { loadBaked } from '../lib/deathfire/baked.js'
 import { measureCalm } from '../lib/deathfire/calm.js'
 import { createScene } from '../lib/deathfire/scene.js'
+import { faceFor } from '../lib/deathfire/compose.js'
 import { motionAllowed } from '../lib/doomfire'
 import MountDeathfire from './MountDeathfire.vue'
 
@@ -93,7 +94,7 @@ describe('the mountain behind the home page', () => {
     expect(createScene).toHaveBeenCalledTimes(1)
     const [w, h, options] = createScene.mock.calls[0]
     expect([w, h]).toEqual([1280, 720])
-    expect(options).toMatchObject({ dpr: 1, faceX: 0.14, flip: true, phoneMax: 768, mountain: PICTURES.mountain, riverU: -0.3, moonImage: MOON })
+    expect(options).toMatchObject({ dpr: 1, faceX: faceFor(1280, 720), flip: true, phoneMax: 768, mountain: PICTURES.mountain, riverU: -0.3, moonImage: MOON })
     expect(options.painter).toBeUndefined()
     expect(options.lakeLevel).toBeCloseTo(0.3, 6)
 
@@ -746,5 +747,107 @@ describe('found by the review before the merge', () => {
       await settle()
       expect(textBottoms()).toEqual([309, 372])
     })
+  })
+})
+
+describe('left over from the review, put right after the merge', () => {
+  const resizeTo = async (w, h) => {
+    setWindow(w, h)
+    window.dispatchEvent(new Event('resize'))
+    pass(50)
+    await settle()
+  }
+
+  it('fetches what a scene needs again when it failed to come, and builds then', async () => {
+    loadBaked.mockRejectedValueOnce(new Error('offline'))
+    await start()
+    expect(createScene).not.toHaveBeenCalled()
+    pass(3000)
+    await settle()
+    expect(loadBaked).toHaveBeenCalledTimes(2)
+    expect(createScene).toHaveBeenCalledTimes(1)
+    expect(scene().draw).toHaveBeenCalled()
+  })
+
+  it('gives up fetching after a few tries, and tries again on the next change of window', async () => {
+    loadBaked.mockRejectedValue(new Error('offline'))
+    await start()
+    for (let i = 0; i < 10; i++) {
+      pass(30000)
+      await settle()
+    }
+    const tries = loadBaked.mock.calls.length
+    expect(tries).toBeGreaterThan(1)
+    expect(tries).toBeLessThanOrEqual(4)
+    loadBaked.mockResolvedValue(PICTURES)
+    await resizeTo(1000, 700)
+    expect(createScene).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the scene it has, at its size, when a new one fails to build', async () => {
+    await start()
+    const first = scene()
+    createScene.mockImplementationOnce(() => {
+      throw new Error('out of memory')
+    })
+    await resizeTo(1000, 700)
+    expect(first.dispose).not.toHaveBeenCalled()
+    const cv = wrapper.find('canvas.deathfire-canvas').element
+    expect([cv.width, cv.height]).toEqual([1280, 720])
+    const drawn = first.draw.mock.calls.length
+    pass(100)
+    expect(first.draw.mock.calls.length).toBeGreaterThan(drawn)
+    await resizeTo(1100, 700) // and the next change of window builds as ever
+    expect(scene()).not.toBe(first)
+    expect(first.dispose).toHaveBeenCalledTimes(1)
+  })
+
+  it('hands the old scene\'s memory back only once the new one is built', async () => {
+    await start()
+    const first = scene()
+    createScene.mockImplementationOnce(() => {
+      expect(first.dispose).not.toHaveBeenCalled()
+      const made = { draw: vi.fn(), erupt: vi.fn(), dispose: vi.fn(), heatNow: vi.fn(() => ({ breathe: 0.6, flare: 0 })), info: {} }
+      scenes.push(made)
+      return made
+    })
+    await resizeTo(1000, 700)
+    expect(first.dispose).toHaveBeenCalledTimes(1)
+  })
+
+  it('on a short phone, builds the scene taller than the window, its canvas still the size of the window', async () => {
+    setWindow(360, 600)
+    const section = document.createElement('section')
+    section.className = 'hero'
+    section.innerHTML = '<div class="cta-row"><a>Join</a></div>'
+    section.querySelector('a').getBoundingClientRect = () => ({ bottom: 372 })
+    document.body.appendChild(section)
+    await start()
+    const [w, h] = createScene.mock.calls[0]
+    expect(w).toBe(360)
+    expect(h).toBeGreaterThan(600)
+    const cv = wrapper.find('canvas.deathfire-canvas').element
+    expect([cv.style.width, cv.style.height]).toEqual(['360px', '600px'])
+  })
+
+  it('with reduced motion on a phone, looks at the hero again when fonts came while the first scene was on its way', async () => {
+    setWindow(390, 844)
+    motionAllowed.mockReturnValue(false)
+    const section = document.createElement('section')
+    section.className = 'hero'
+    section.innerHTML = '<div class="cta-row"><a>Join</a><a>Perk builder</a></div>'
+    const [, lower] = section.querySelectorAll('a')
+    lower.getBoundingClientRect = () => ({ bottom: 352 })
+    document.body.appendChild(section)
+    let arrive
+    loadBaked.mockImplementation(() => new Promise((resolve) => (arrive = resolve)))
+    Object.defineProperty(document, 'fonts', { value: { ready: Promise.resolve() }, configurable: true })
+    await start() // the fonts have come; the pictures have not
+    lower.getBoundingClientRect = () => ({ bottom: 371 }) // the lines reflowed when they did
+    arrive(PICTURES)
+    await settle()
+    await settle()
+    expect(createScene.mock.calls.map((call) => call[2].textBottom)).toEqual([352, 371])
+    delete document.fonts
   })
 })

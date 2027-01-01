@@ -32,7 +32,10 @@ const footerLinks = computed(() => links.value.filter((l) => l.to !== '/'))
 .site-footer {
   margin-top: 4rem;
   border-top: 1px solid var(--color-ash);
-  background: rgba(7, 17, 13, 0.6);
+  /* Dense enough that the motto (top) and the fine print (foot) keep 4.5:1 over the brightest lava: on a short page
+     the lake lies under the footer (SiteFooter.test.js). */
+  background: linear-gradient(180deg, rgba(7, 17, 13, 0.86), rgba(7, 17, 13, 0.94));
+  backdrop-filter: blur(8px);
 }
 .footer-inner {
   max-width: 76rem;

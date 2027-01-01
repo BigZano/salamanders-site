@@ -22,6 +22,13 @@ describe('NotFound', () => {
     expect(body.find('code.nf-path').text()).toBe('/no/such/page')
   })
 
+  it('stands on the dense panel, not straight on the drawing behind the page', () => {
+    const plate = show().find('.nf-plate')
+    expect(plate.classes()).toContain('surface')
+    expect(plate.find('header.page-head').exists()).toBe(true)
+    expect(plate.find('.nf-links').exists()).toBe(true)
+  })
+
   it('offers the way home and the Perk Builder at full button size', () => {
     const links = show().findAllComponents(RouterLinkStub)
     expect(links.map((l) => [l.props('to'), l.text()])).toEqual([
